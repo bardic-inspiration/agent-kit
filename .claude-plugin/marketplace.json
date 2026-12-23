@@ -1,0 +1,12 @@
+{
+  "name": "agent-kit",
+  "owner": { "name": "bardic-inspiration", "url": "https://github.com/bardic-inspiration" },
+  "description": "Shared agent process for bardic-inspiration projects.",
+  "plugins": [
+    {
+      "name": "kit",
+      "source": "./",
+      "description": "Shared skills and hooks for spec-driven agent work."
+    }
+  ]
+}

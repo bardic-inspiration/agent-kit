@@ -1,0 +1,6 @@
+{
+  "name": "kit",
+  "description": "Shared skills and hooks for spec-driven agent work.",
+  "author": { "name": "bardic-inspiration" },
+  "repository": "https://github.com/bardic-inspiration/agent-kit"
+}
