@@ -1,0 +1,72 @@
+# Release — builds and publishes `@bardic-inspiration/core` to npm with
+# provenance via npm trusted publishing (OIDC, no stored token) whenever the
+# owner publishes a GitHub release. Refuses to publish if the tag, package.json
+# version, and top CHANGELOG.md section do not name the same version.
+
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Verify release version
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: node --experimental-strip-types --no-warnings scripts/release-check.ts
+
+      - name: Find the Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Chromium
+        id: chromium
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Chromium
+        if: steps.chromium.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Chromium's system libraries
+        if: steps.chromium.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Check
+        run: npm run check
+
+      - name: Build package
+        run: npm run build
+
+      # npm trusted publishing (OIDC) requires npm CLI >= 11.5.1.
+      - name: Ensure npm supports trusted publishing
+        run: |
+          if node -e 'const [maj, min, pat] = process.argv[1].split(".").map((n) => parseInt(n, 10)); process.exit(maj > 11 || (maj === 11 && (min > 5 || (min === 5 && pat >= 1))) ? 0 : 1);' "$(npm -v)"; then
+            echo "npm $(npm -v) supports trusted publishing."
+          else
+            npm install -g npm@^11.5.1
+          fi
+
+      - name: Publish to npm
+        run: npm publish --provenance --access public

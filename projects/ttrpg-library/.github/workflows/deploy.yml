@@ -1,0 +1,88 @@
+# docs/workflow.md#deploy: build production from the latest release tag and the next build from
+# main, and publish both to GitHub Pages in one artifact. The Pages source must be set to GitHub
+# Actions.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: preview
+          fetch-depth: 0
+          fetch-tags: true
+      - id: tag
+        name: Find the latest release tag
+        run: |
+          tag="$(git -C preview tag --list 'v*' --sort=-v:refname | head -n 1)"
+          if [ -z "$tag" ]; then echo "No v* tag to build production from" >&2; exit 1; fi
+          echo "Production builds from $tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+          path: production
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: production/.nvmrc
+          check-latest: true
+          cache: npm
+          cache-dependency-path: production/package-lock.json
+      - run: npm ci
+        working-directory: production
+      - run: npm run validate
+        working-directory: production
+      - run: npm run build
+        working-directory: production
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: preview/.nvmrc
+          check-latest: true
+          cache: npm
+          cache-dependency-path: preview/package-lock.json
+      - run: npm ci
+        working-directory: preview
+      - run: npm run validate
+        working-directory: preview
+      - run: npm run build:next
+        working-directory: preview
+
+      - id: combine
+        name: Combine the two builds
+        run: |
+          mkdir pages
+          cp -R production/site/dist/. pages/
+          rm -rf pages/next
+          cp -R preview/site/dist pages/next
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
