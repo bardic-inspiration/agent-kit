@@ -8,7 +8,7 @@ This file records where that work stands on 2026-12-23. Step one is done: the ra
 - **Recommended:** a proposal from the Dec 23 review, history dig or discussion, not yet decided.
 - **Open:** a question still to answer.
 
-Sources for the findings: the review doc "Agentic coding review: repos and templates" (Dec 23), the discussion that followed it, and the history dig "Uncodified workflows in ttrpg-library and core" (Dec 23), which read all 629 PRs and 482 issues in those two repos plus their full git history.
+Sources for the findings: the review doc "Agentic coding review: repos and templates" (Dec 23), the discussion that followed it, and the history dig [Uncodified workflows in ttrpg-library and core](reports/2026-12-23-uncodified-workflows.md) (Dec 23), which read all 629 PRs and 482 issues in those two repos plus their full git history.
 
 ## Decided
 
