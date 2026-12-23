@@ -8,7 +8,7 @@ This file records where that work stands on 2026-12-23. Step one is done: the ra
 - **Recommended:** a proposal from the Dec 23 review, history dig or discussion, not yet decided.
 - **Open:** a question still to answer.
 
-Sources for the findings: the review doc "Agentic coding review: repos and templates" (Dec 23), the discussion that followed it, and the history dig "Uncodified workflows in ttrpg-library and core" (Dec 23), which read all 629 PRs and 482 issues in those two repos plus their full git history.
+Sources for the findings: the review doc "Agentic coding review: repos and templates" (Dec 23), the discussion that followed it, and the history dig "Uncodified workflows in ttrpg-library and core" (Dec 23), which read all 629 PRs and 482 issues in those two repos plus their full git history. The token figures come from the token review "Wasted tokens in Code sessions" (Dec 23), which read the logs of 41 cloud sessions.
 
 ## Decided
 
@@ -21,6 +21,8 @@ Sources for the findings: the review doc "Agentic coding review: repos and templ
 7. **Merge style by kind of PR, not by repo.** "Rather than restrict merge styles by repo, I think a table specifying what kind of merge for what kind of PR would be more effective." He is wary of that table being only markdown. (Dec 23) See [Merge style](#merge-style) for what enforcement is possible.
 8. **Keep the agent record and the human summary apart.** The full PR description is for agents: the record of what was built and decided. The TL;DR is for Reif, to follow the build on the go. How it works can change, but the split stays, and Anthropic's guidance on writing for agents versus humans should shape it. (Dec 23)
 9. **agent-kit is a GitHub repo** (made by Reif, Dec 23).
+10. **Chunk worker and review sessions; don't auto-compact them.** "Trouble with compaction in worker or review sessions is drift. I'd rather solve via a little more chunking rigor and avoid auto-compact." Compacting orchestrators is more acceptable. (Dec 23) See [Token costs](#token-costs).
+11. **The kit has to work in cloud sessions.** "I primarily work in cloud environments. We need to solve that." (Dec 23) The kit plugin now loads there; see [Kit structure](#kit-structure).
 
 ## Recommended
 
@@ -39,10 +41,11 @@ agent-kit/
 
 - **Codex and Antigravity** read `~/.agents/skills/`. On each device, clone the kit once and link its skills into that folder. Codex's docs say it follows symlinks; on Windows, symlinks need Developer Mode, or use a junction.
 - **Claude Code** does not read `.agents/skills`. It installs the kit as a plugin from this repo, and the skills run namespaced (for example `/kit:sentinel`), so they can't collide with a repo's own copy.
+- **Claude Code in the cloud** gets the kit from the claude.ai account, not from the repo: a marketplace that a repo declares is not added in cloud sessions. Tested Dec 23: with the marketplace and plugin added to Reif's account, a new cloud session loaded the skill, ran the start hook and matched `main`. [README.md](README.md) has the steps. Not tested: how soon a changed kit reaches sessions, workers that sentinel starts, and Codex in the cloud.
 - **Project and stack skills** stay in each repo's `.agents/skills/`, with `.claude/skills` as a symlink to it, the way core does it. The kit holds nothing repo-specific.
-- **Contributors:** a repo whose process calls a kit skill declares the kit in its `.claude/settings.json`; Claude Code offers it once a contributor trusts the folder. Contributors on other tools get a one-line install in the repo's README. Nothing is copied into repos, so nothing drifts.
+- **Contributors:** a repo whose process calls a kit skill declares the kit in its `.claude/settings.json`; Claude Code offers it on their own machine once they trust the folder. Contributors on other tools get a one-line install in the repo's README. Nothing is copied into repos, so nothing drifts. A contributor may still have no kit, so a rule that binds everyone belongs in CI, as a reusable workflow each repo calls.
 - **Skill bodies stay platform-neutral.** sentinel's session-spawning and scheduling calls exist only in Claude Code on the web, so they belong in a `references/` file.
-- Not yet checked: whether cloud sessions pick up a plugin that a repo declares. That is a short test.
+- **No top-level `bin/` folder.** claude.ai refuses to install a plugin that has one, so scripts live inside the skill that uses them.
 
 ### Source of truth
 
@@ -93,6 +96,35 @@ Keep the split, and move the TL;DR to the **top**: GitHub's lists and notificati
 8. **Trim:** maintainer explanations out of CLAUDE.md, no repo-layout trees, wow-lorebook's DECISIONS.md cut to real decisions, a short AGENTS.md for markup and semantic-dungeon-crawler.
 9. **Re-test orchestration against 5.6** before building more harness: sentinel as it is, against one session working the whole track in order, with the same spec and exit criteria; compare tokens, wall time and defects found. Keep the separate reviewer either way.
 
+### Token costs
+
+The token review covered 41 cloud sessions in ttrpg-library and core from Dec 11 to 23, costing $353 in total. Dollar figures are API-equivalent, as Claude Code reports them, not what a subscription pays. Most of the avoidable cost is large sessions kept alive, not repeated instructions.
+
+| # | What costs tokens | Evidence | Fix |
+|---|---|---|---|
+| 1 | Finished sessions kept awake to watch a PR | 108 wake-ups in 37 sessions cost $44 of $311. Six of them came after the one-hour cache had expired and cost $17, because each rewrote its whole context. | Watch until the checks are green, then unsubscribe, cancel check-ins and end. A later conflict gets a fresh session. |
+| 2 | Oversized context, re-read on every call | 15 of 41 sessions passed 400k tokens: 3 of 11 workers, 1 of 4 reviews, 5 of 5 lens reviews on ttrpg-library #925, 1 of 4 orchestrators, 5 of 17 sessions Reif started. | The size budget below. |
+| 3 | Parallel reviews that each learn the same code | The five lens reviews cost $67. Lens A built test tools that lens E reused. | Run the lens that builds the tools first. |
+| 4 | A sub-issue too big for one worker | core #148 ("public cutover") cost $22, against $1.60 to $6.30 for five other core workers, and auto-compacted at about 783k tokens. | In write-spec, split any change that touches every ruleset or every doc. |
+| 5 | Rework after a decision nobody saw | The spec for ttrpg-library #875 kept the creature form's old layout as the agent's own call; the later fix session cost $4.82. | List agent-made decisions at the top of the final PR, and have the PR description check require it. |
+| 6 | Sleeping and polling while checks run | 72 of 1,352 sampled calls, about $4 of $73 in re-reading (estimated). | Set `BASH_DEFAULT_TIMEOUT_MS` to 600000 in the cloud environment. |
+
+**Session end.** Fix 1 replaces the rule in core's AGENTS.md that a PR is the session's "until it's merged or closed". Not all $44 is waste, since some wake-ups read CI results. Claude Code's own PR instructions may also schedule check-ins, so confirm that the new rule stops them.
+
+**Size budget.**
+
+- A worker or review should finish under about 300k tokens. Eight of the 11 workers stayed near or below that.
+- Split finding from fixing: a review session records its findings on the issue, and a fresh worker fixes them.
+- A hook tells a session that passes the budget to push, write its state on the issue and stop, and sentinel starts a fresh one. Not built or tested.
+- Compact orchestrators only, because their state lives in issues and PRs. In core's #103 build, merging one worker and starting the next cost $1.06 to $2.40 at 790k to 900k tokens, and $0.42 to $0.69 after compaction to about 160k.
+- `modelSettings` in `.claude/settings.json` sets `autoCompactWindow` per model, not per role: a low window for the orchestrator's model and 1000000 for the worker and review models. Sessions Reif starts on the orchestrator's model would compact too. Don't set one low window for the whole cloud environment, because it would reach workers and reviews.
+
+**Measure it.** Each session's record holds its total cost, and sentinel already looks sessions up, so it can list cost per sub-issue in the final PR. That also gives review finding 9 its numbers.
+
+**Not worth a rule:** fresh sessions reading the spec, the length of AGENTS.md and CLAUDE.md (about 4k tokens in core, of roughly 90k at session start), and combining back-to-back commands (about 4% of re-reading, estimated).
+
+Limits: for most sessions the review read the last 100 to 500 log entries, not the whole transcript. Local sessions, Codex, Antigravity and other repos are not covered.
+
 ### Codify what the history shows
 
 The history dig of ttrpg-library and core found steps that prose runs today and the history shows being followed unevenly. Most fixes are the move core already made in #173 and #174, which turned "say how the recorded matches changed" into `npm run sim:diff`. Counts come from text matching over PR titles and descriptions, so they are close, not exact. Numbers below are the dig's ranking by value for effort.
@@ -135,7 +167,10 @@ Overlap with the review findings above: candidate 1 and the frontmatter test in 
 - **The fourth platform.** Commit trailers show Claude Code, Codex and Antigravity. The kit's install steps need the fourth.
 - **Nested agent files in `projects/`.** The snapshot keeps each repo's `CLAUDE.md`, `AGENTS.md` and `.claude/skills/` at their original paths. Claude Code can load a nested `CLAUDE.md` when it reads files in that folder, and may discover nested skills, so a session working in agent-kit could pick these up as if they were its own. If that gets in the way while distilling, rename the dot folders inside `projects/` (for example `.claude` to `_claude`) or retire `projects/` once distilled.
 - **Which version of each shared skill becomes canonical.** Diff the ttrpg-library and core copies and take the better parts of each.
-- **How the kit's scripts reach each repo.** Candidates 1 to 3 and 7 are commands (`kit gate`, `kit file-plan`, ...) and reusable workflows. Reusable workflows can be called from this repo directly; the commands need a home every platform can run, such as an npm package or a script folder a repo pins by tag. Not yet decided.
+- **How the kit's scripts reach each repo.** Candidates 1 to 3 and 7 are commands (`kit gate`, `kit file-plan`, ...) and reusable workflows. Reusable workflows can be called from this repo directly; the commands need a home every platform can run, such as an npm package or a script folder a repo pins by tag. Not yet decided. In Claude Code, scripts can ship inside the plugin's skills, but not in a top-level `bin/`.
+- **The plugin's name.** core has its own "kit" (`npm run kit`, `scripts/kit.ts`), and a session there took `/kit:check` for it when the plugin wasn't loaded. Renaming the plugin to `agent-kit` would avoid that, and is easiest before other skills refer to it.
+- **Duplicate skills on the claude.ai account.** `ask-me`, `asking`, `grill-me` and `grilling` load from the account, more versions come from the mattpocock plugin, and repos have their own copies. Turn off the account copies once the kit has the canonical ones.
+- **Permission rules in the cloud.** A repo's `allow` list is ignored in cloud sessions, while `deny` rules and hooks apply, so the kit can't rely on an allow list there.
 - **Hooks outside Claude Code.** Candidate 8 ships the session-start hook in the Claude Code plugin; Codex and Antigravity won't run it, so their sessions need the same steps another way (or the repo's own setup script).
 - **Integration branch prefix (recommended, not decided).** Integration branches get their own prefix, `integration/<parent>-<slug>`, created by `kit branch` or sentinel, and the rulesets and the close-on-merge workflow target `integration/*`. A `dev/` pattern can't tell them apart from ordinary dev branches: next-subissue names sub-issue branches `dev/<short-description>`, and real builds used more than sentinel's default `dev/<parent>-build`. core's #103 build merged 32 PRs (#163 to #168 among them) into `dev/103-game-model`, final PR #169, beside `dev/34-build` and `dev/91-build`; ttrpg-library's campaign page build appears to have used `dev/campaign-page` (PR #909, not checked here). To adopt it:
   - change sentinel's default integration branch name in both copies (ttrpg-library and core);
@@ -147,6 +182,7 @@ Overlap with the review findings above: candidate 1 and the frontmatter test in 
 1. Test the ruleset proposal on this repo: allow merge commits only on main and confirm the merge button and the API both refuse a squash.
 2. Write the policy file format, then the two cheap high-value candidates on top of it: the PR description check (1) and the branch rules as code (4).
 3. Pick canonical versions of the shared skills and lay out `skills/` with the plugin manifest.
-4. Install the kit on one device per platform and confirm each loads it.
+4. Install the kit on one device per platform and confirm each loads it. Done for Claude Code in the cloud.
 5. Rebuild the template from core, pointing at the kit instead of copying skills.
 6. Move each active repo onto the kit, one PR per repo, deleting its copies.
+7. Change the PR-watching rule in core and ttrpg-library ([Token costs](#token-costs), fix 1). It needs nothing else from this plan, so it can go first.
