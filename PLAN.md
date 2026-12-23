@@ -5,10 +5,10 @@ agent-kit will be the one home for Reif's shared agent process: the skills, rule
 This file records where that work stands on 2026-12-23. Step one is done: the raw material is gathered in [`projects/`](projects/SOURCES.md), one folder per source repo, copied verbatim. Nothing is distilled yet. Each item below is marked:
 
 - **Decided:** Reif said so, in his own words, on the date given.
-- **Recommended:** a proposal from the Dec 23 review and discussion, not yet decided.
+- **Recommended:** a proposal from the Dec 23 review, history dig or discussion, not yet decided.
 - **Open:** a question still to answer.
 
-Sources for the findings: the review doc "Agentic coding review: repos and templates" (Dec 23) and the discussion that followed it.
+Sources for the findings: the review doc "Agentic coding review: repos and templates" (Dec 23), the discussion that followed it, and the history dig "Uncodified workflows in ttrpg-library and core" (Dec 23), which read all 629 PRs and 482 issues in those two repos plus their full git history.
 
 ## Decided
 
@@ -62,13 +62,15 @@ Make core's model the default everywhere: `docs/` describes what is built on mai
 
 | Kind of PR | Target | Method | Why |
 |---|---|---|---|
-| Sub-issue PR in an orchestrated build | integration branch (`dev/**`) | squash | one commit per sub-issue, with the PR description as its message |
+| Sub-issue PR in an orchestrated build | integration branch (`dev/*-build`, sentinel's default name) | squash | one commit per sub-issue, with the PR description as its message |
 | Final integration PR | main | merge commit | main keeps every sub-issue commit; `git log --first-parent` shows one line per spec, with the mega-PR description as the merge message |
 | Standalone fix or docs PR | main | merge commit | see below |
 
 Main allows merge commits only. If main allowed squash as well, nothing would stop a final PR from being squashed by mistake, which is the failure this whole section exists to prevent. A standalone PR then lands as a merge commit over its own commits, and `--first-parent` still reads one line per PR.
 
-The table stops being only markdown by living as data that GitHub enforces: the rulesets kept as JSON in this repo (GitHub exports and imports rulesets as JSON), applied to each repo with `gh api` by a small script, with a check that each repo's live rulesets match. Skills that merge should also pass the method explicitly, so the ruleset is a backstop rather than the first line. Rulesets are free on public repos, which all the active ones are.
+The table stops being only markdown by living as data that GitHub enforces. Each repo keeps one policy file, which the PR classifier (history-dig candidate 2, below) also reads; the rulesets are generated from it as JSON (GitHub exports and imports rulesets as JSON), applied to each repo with `gh api` by a small script, and checked against each repo's live rulesets. The same rulesets carry the branch rules from history-dig candidate 4: on main, no deletion or force push and the required checks; on `dev/*-build`, no force push. Skills that merge should also pass the method explicitly, so the ruleset is a backstop rather than the first line. Rulesets are free on public repos, which all the active ones are.
+
+Only the ruleset can enforce the method itself. A PR check runs before anyone picks a method, so the history dig's idea of a check that fails "if a final build PR is set to squash" can only see a method chosen for auto-merge. The check is still useful for that case, and for flagging a final PR that targets the wrong branch.
 
 ### PR descriptions
 
@@ -91,17 +93,57 @@ Keep the split, and move the TL;DR to the **top**: GitHub's lists and notificati
 8. **Trim:** maintainer explanations out of CLAUDE.md, no repo-layout trees, wow-lorebook's DECISIONS.md cut to real decisions, a short AGENTS.md for markup and semantic-dungeon-crawler.
 9. **Re-test orchestration against 5.6** before building more harness: sentinel as it is, against one session working the whole track in order, with the same spec and exit criteria; compare tokens, wall time and defects found. Keep the separate reviewer either way.
 
+### Codify what the history shows
+
+The history dig of ttrpg-library and core found steps that prose runs today and the history shows being followed unevenly. Most fixes are the move core already made in #173 and #174, which turned "say how the recorded matches changed" into `npm run sim:diff`. Counts come from text matching over PR titles and descriptions, so they are close, not exact. Numbers below are the dig's ranking by value for effort.
+
+**Principle: CI may read the branch, base, changed paths and title, but never a label.** Labels become display only, written last and read by nothing. This comes from what broke in ttrpg-library's label setup (Oct 30 to Dec 5):
+
+- The branch prefixes (`gen/`, `revise/`, `manual/`, `dev/`, `spike/`) held up, and so did the labels `actions/labeler` derived from prefixes and paths.
+- Labels read by CI raced: the labeler wrote with `GITHUB_TOKEN`, which starts no new workflow run, so every dev PR touching content failed its first run until someone toggled the label (#185). The fix polled the API for up to a minute.
+- CI depended on agents remembering labels: #608 ran the full build, tests and a11y only on PRs labeled `milestone`, so a forgotten label closed a milestone on partial checks, silently.
+- Labels used as state went stale: `in-progress` is still on 13 closed issues, and `queue` needed its own spec change (#358).
+- #616 removed 2,601 lines of label machinery. What survived reads only computed values: the `guard` job reads the branch prefix and paths, and full builds key on a `release:` title prefix.
+
+**Shared, for the kit.** Each is a script or reusable workflow here, configured per repo by the policy file above.
+
+| # | Candidate | Value / effort | Evidence and form |
+|---|---|---|---|
+| 1 | PR description check, with the Testing section written by a script | High / low | 404 ttrpg-library PRs retype the same four commands under Testing; the "needs the owner" heading appears under eight names; in core, 7 of 98 PRs lack the required TL;DR and 21 lack Testing. A script runs the checks and prints Testing; a workflow fails a description that lacks the policy's headings, keeps template comments, has an empty `Closes #`, or has a `!` title without `BREAKING CHANGE:`. |
+| 2 | One classifier for branch, base and title | High / medium | ttrpg-library's AGENTS.md spells out in prose which checks a docs-only change needs while `scripts/lane` computes the same for CI. One script reads the policy file and returns the PR's kind (content, dev, integration step, final build PR, release, spike); CI picks jobs from it and a local `verify` runs the same set. A companion `kit branch <kind> <issue>` names branches. |
+| 3 | sentinel's merge gate and bookkeeping as scripts | High / medium | 152 PRs merged into integration branches by sentinel's prose loop, each sub-issue then closed by hand because GitHub won't close issues on merges outside the default branch. `kit gate <pr>` (sentinel step 4), a workflow that closes `Closes #N` issues on merge into `dev/**`, `kit next <parent>` (next open sub-issue and open dependencies), `kit final-pr <parent>` (drafts the final PR with every `Closes` line and the decisions from merged PRs). sentinel becomes a thin loop around them. |
+| 4 | Branch rules on GitHub as code | High / low | core has no ruleset or branch protection; ttrpg-library's integration branches have none. Force-push denies live in `.claude/settings.json`, which only Claude Code reads, while the history has Codex and Antigravity commits (#616 is co-authored by Antigravity). Folded into [Merge style](#merge-style). |
+| 7 | A script that files a plan's issues for write-spec | Medium / low | write-spec has filed 130 sub-issues through five manual API passes (plan, tasks, rewrite `Depends on` numbers, link by internal id, verify the count). `kit file-plan <dir>` takes drafted bodies with placeholders like `T1` and does all five. |
+| 8 | One session-start hook and a branch cleanup workflow | Medium / low | The two hooks already drifted (`npm install --no-save` against `npm ci`; 3 force-push patterns against 6); ttrpg-library has 21 leftover remote branches. The hook installs from the lockfile, fetches `origin/main` and warns on a stale branch; a weekly workflow deletes old `spike/` and screenshot branches whose PR is closed. |
+| 10 | One way to find a local Chromium | Medium-low / low | Each repo wrote its own fallback; 44 ttrpg-library PRs say no browser was available. Move core's finder here. Candidate 5 removes most of the need. |
+| 11 | A release-prepare script (npm repos) | Low-medium / low | core's release is about ten prose steps. `kit release prepare` does the version bump, version sync and a changelog draft with PR links; the agent rewrites the lines for users. |
+| 13 | A claim-origin helper for review-build | Low / low | review-build asks the reviewer to find limit words in the diff and trace each with `git log -S`. A script lists them and prints where each first appeared; the judgment stays in the skill. |
+
+**Project-specific, staying in their repos.**
+
+| # | Repo | Candidate | Value / effort | Evidence and form |
+|---|---|---|---|---|
+| 5 | ttrpg-library | Screenshots and layout checks in CI | High / medium | 155 PRs report checking pages at 390, 820 and 1440px by hand, each session writing its own throwaway Playwright script; 44 couldn't take screenshots because the cloud machine blocks the browser download; 10 `dev/*-screenshots` branches are left on GitHub. A CI job on PRs touching `site/` runs `snapshots` at three widths, fails on sideways scroll or console errors, and uploads the images as an artifact. The pattern could later become a kit template for any site repo. |
+| 6 | ttrpg-library | The content self-review moved into the validator and CI | Medium-high / low | Sessions tick eight self-review items by hand. Run `npm test` on content PRs, add a validator rule for IDs (392 of 2,035 entries don't match the rule as written, mostly component ids that carry their parent's prefix, which the rule doesn't mention), and have `pr-summary` print the Entries and Warnings sections. What's left is judgment. |
+| 9 | ttrpg-library | A mention linker for SRD text | Medium / medium | Seven PRs added links to 828 entries by hand under an exact rule in `docs/content-model.md`. `npm run link-mentions` applies it; `--check` reports misses as warnings. |
+| 12 | core | `sim:diff` written by CI | Low-medium / low | 29 of 104 core PRs regenerate the recorded matches and paste `sim:diff` by hand. CI writes it to the run summary when `data/matches.jsonl` changes. |
+
+Overlap with the review findings above: candidate 1 and the frontmatter test in finding 7 are both "CI reads what agents write"; candidate 3 needs finding 5's CI on integration branches to be more than a local gate; candidate 6 is finding 7 applied to ttrpg-library's content lane.
+
 ## Open
 
 - **The fourth platform.** Commit trailers show Claude Code, Codex and Antigravity. The kit's install steps need the fourth.
 - **Nested agent files in `projects/`.** The snapshot keeps each repo's `CLAUDE.md`, `AGENTS.md` and `.claude/skills/` at their original paths. Claude Code can load a nested `CLAUDE.md` when it reads files in that folder, and may discover nested skills, so a session working in agent-kit could pick these up as if they were its own. If that gets in the way while distilling, rename the dot folders inside `projects/` (for example `.claude` to `_claude`) or retire `projects/` once distilled.
 - **Which version of each shared skill becomes canonical.** Diff the ttrpg-library and core copies and take the better parts of each.
-- **Workflows not yet codified.** A separate task is digging through ttrpg-library's and core's commit histories for repeated workflows that could become skills, hooks, scripts or CI; its findings feed this plan.
+- **How the kit's scripts reach each repo.** Candidates 1 to 3 and 7 are commands (`kit gate`, `kit file-plan`, ...) and reusable workflows. Reusable workflows can be called from this repo directly; the commands need a home every platform can run, such as an npm package or a script folder a repo pins by tag. Not yet decided.
+- **Hooks outside Claude Code.** Candidate 8 ships the session-start hook in the Claude Code plugin; Codex and Antigravity won't run it, so their sessions need the same steps another way (or the repo's own setup script).
+- **Integration branch names.** sentinel defaults to `dev/<parent>-build`, but next-subissue also names sub-issue branches `dev/<short-description>`, so `dev/**` matches both. The rulesets and the close-on-merge workflow should target `dev/*-build`; confirm no build used another name.
 
 ## Next
 
 1. Test the ruleset proposal on this repo: allow merge commits only on main and confirm the merge button and the API both refuse a squash.
-2. Pick canonical versions of the shared skills and lay out `skills/` with the plugin manifest.
-3. Install the kit on one device per platform and confirm each loads it.
-4. Rebuild the template from core, pointing at the kit instead of copying skills.
-5. Move each active repo onto the kit, one PR per repo, deleting its copies.
+2. Write the policy file format, then the two cheap high-value candidates on top of it: the PR description check (1) and the branch rules as code (4).
+3. Pick canonical versions of the shared skills and lay out `skills/` with the plugin manifest.
+4. Install the kit on one device per platform and confirm each loads it.
+5. Rebuild the template from core, pointing at the kit instead of copying skills.
+6. Move each active repo onto the kit, one PR per repo, deleting its copies.
