@@ -8,7 +8,7 @@ This file records where that work stands on 2026-12-23. Step one is done: the ra
 - **Recommended:** a proposal from the Dec 23 review, history dig or discussion, not yet decided.
 - **Open:** a question still to answer.
 
-Sources for the findings: the review doc "Agentic coding review: repos and templates" (Dec 23), the discussion that followed it, and the history dig "Uncodified workflows in ttrpg-library and core" (Dec 23), which read all 629 PRs and 482 issues in those two repos plus their full git history. The token figures come from the token review "Wasted tokens in Code sessions" (Dec 23), which read the logs of 41 cloud sessions.
+Sources for the findings: the review doc "Agentic coding review: repos and templates" (Dec 23), the discussion that followed it, and the history dig "Uncodified workflows in ttrpg-library and core" (Dec 23), which read all 629 PRs and 482 issues in those two repos plus their full git history.
 
 ## Decided
 
@@ -98,7 +98,7 @@ Keep the split, and move the TL;DR to the **top**: GitHub's lists and notificati
 
 ### Token costs
 
-The token review covered 41 cloud sessions in ttrpg-library and core from Dec 11 to 23, costing $353 in total. Dollar figures are API-equivalent, as Claude Code reports them, not what a subscription pays. Most of the avoidable cost is large sessions kept alive, not repeated instructions.
+The token review ("Wasted tokens in Code sessions", Dec 23) read the logs of 41 cloud sessions in ttrpg-library and core from Dec 11 to 23, costing $353 in total. Dollar figures are API-equivalent, as Claude Code reports them, not what a subscription pays. Most of the avoidable cost is large sessions kept alive, not repeated instructions.
 
 | # | What costs tokens | Evidence | Fix |
 |---|---|---|---|
