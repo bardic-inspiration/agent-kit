@@ -1,0 +1,17 @@
+{
+  "description": "Say which copy of the kit this session loaded.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/check/scripts/stamp.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
