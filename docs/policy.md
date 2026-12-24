@@ -15,7 +15,7 @@
 | `title` | Conventional Commits, 72 characters | The title's `pattern`, a `help` line for when it doesn't match, and its `max` length. |
 | `requiredChecks` | none | Check names GitHub must see pass before a merge. |
 | `strictChecks` | `true` | Whether a branch must be up to date with `main` to merge. |
-| `budget` | `300000` | Upper limit for worker and reviewer context. Hand over earlier for smaller windows or early compaction. |
+| `budget` | `500000` | Upper limit for worker and reviewer context. Hand over earlier for smaller windows or early compaction. |
 | `cleanup` | `spike/**` and `**/*-screenshots`, 14 days | Throwaway branches to delete once their PRs are closed and they are that old. |
 | `defaultBranch` | `main` | |
 | `kinds` | see [Kinds of PR](process.md#kinds-of-pr) | Changes to the built-in kinds, and a repo's own. |

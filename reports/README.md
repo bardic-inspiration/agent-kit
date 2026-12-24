@@ -33,7 +33,7 @@ R, H and T number the findings as their reports do: the coding review's prioriti
 | H8. Session-start hooks had drifted; 21 stale branches. | One hook that reads the repo's setup command, and a weekly cleanup of throwaway branches. | [`hooks/`](../hooks/hooks.json), `kit clean-branches` |
 | H13. Reviewers traced limit words by hand. | A command lists each limit in a diff and the commit that first said it. | `kit claims` |
 | T1. $44 of $311 went on finished sessions woken to watch a PR. | Sessions watch until the checks are green, then stop. | `next-subissue`, template |
-| T2. 15 of 41 sessions passed 400k tokens. | A hook tells workers and reviewers past 300k to hand over; sentinel starts a fresh one. | [`budget`](../docs/policy.md#keys) |
+| T2. 15 of 41 sessions passed 400k tokens. | A hook tells workers and reviewers past their budget to hand over; sentinel starts a fresh one. | [`budget`](../docs/policy.md#keys) |
 | T4. One sub-issue was too big for a worker. | `write-spec` splits any change that touches every ruleset, page or doc. | `write-spec` |
 | T5. The owner found out about an agent's decision after the merge. | "For the owner" is the second section of every PR, required by the check. | `kit check-pr` |
 | Nothing recorded what a build costs. | The final PR lists each session's cost. | `sentinel` |
