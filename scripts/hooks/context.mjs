@@ -38,6 +38,8 @@ export function context(path, budget) {
   const { prompt, tokens, window } = reader(start, end);
   const role = /^kit-role: (worker|review)\s*$/m.exec(prompt)?.[1];
   if (!role) return null;
+  // Claude Code can run the hook before it has written the first reply, so no usage means a new session.
+  if (reader === claude && tokens === undefined) return null;
   // Leave room to finish a step and write the handover. The actual compaction point may be earlier.
   const limit = Number.isSafeInteger(window) && window > 0 ? Math.min(budget, Math.floor(window * 0.75)) : budget;
   return { role, limit, tokens: Number.isSafeInteger(tokens) && tokens > 0 ? tokens : null };

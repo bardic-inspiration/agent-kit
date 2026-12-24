@@ -48,6 +48,7 @@ describe('kit advance', () => {
     const { open, comment, turn, state, github } = plan(t);
     let text = turn();
     assert.match(text, /^start: #101 Store \(build; sonnet, medium\)\n {2}\| kit-role: worker\n {2}\| \n {2}\| Run agent-kit's `next-subissue` skill for sub-issue #101 of plan #100\. The base branch is `integration\/100-saves`/);
+    assert.match(text, /If you run out of room before you finish, comment on #101 .*`Status: handed over`/);
     assert.match(text, /blocked: #104 Review both, by #102, #103\nprogress: 0 of 4 done$/);
     assert.match(turn({ working: '101' }), /^working: #101 Store\n/);
 
@@ -60,6 +61,7 @@ describe('kit advance', () => {
     open(3, 'Closes #103');
     text = turn();
     assert.match(text, /^merged: PR 2 .*\nmerged: PR 3 .*\nstart: #104 Review both \(review; opus, medium\)\n {2}\| kit-role: review/);
+    assert.match(text, /If you run out of room before you finish, comment on #104 .*`Status: handed over`/);
 
     comment(104, 'It drops a save.\n\n**Verdict: fix**', '2027-02-01T00:00:00Z');
     text = turn();
