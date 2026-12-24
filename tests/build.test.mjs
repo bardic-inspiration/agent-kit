@@ -109,7 +109,8 @@ describe('kit gate', () => {
     git('push', '-q', 'origin', 'integration/43-plan');
     git('switch', '-q', 'main');
     const github = fakeGitHub({
-      issues: [{ number: 12, title: 'Task' }],
+      issues: [{ number: 12, title: 'Task' }, { number: 43, title: 'Plan' }],
+      subIssues: { 43: [12] },
       pulls: [pull({ body: description(), files: Object.keys(change), head: { sha }, base: { ref: 'integration/43-plan' }, ...fields })],
       checkRuns: [{ name: 'gate', status: 'completed', conclusion: 'success' }],
       ...extra,
@@ -162,6 +163,17 @@ describe('kit gate', () => {
     assert.equal(running.run().error.exitCode, 3);
     const absent = build(t, { policy: { requiredChecks: ['gate'] }, github: { checkRuns: [] } });
     assert.match(absent.run().error.message, /waiting for gate \(not started\)/);
+  });
+
+  it('refuses a step that does not lead to its task', (t) => {
+    const says = (Summary, extra) => build(t, { fields: { body: description({ Summary }) }, github: extra }).run().error?.message ?? 'passed';
+    assert.match(says('It works.'), /Name the sub-issue of #43/);
+    assert.match(says('Closes #99'), /Name the sub-issue of #43/);
+    assert.match(says('Part of #12.'), /Name the sub-issue of #43/, 'a build must close its issue');
+    assert.match(says('Part of #43.'), /Name the sub-issue of #43/, 'a task is still open, so this is no fix of the last review');
+    assert.equal(says('Part of #43.', { issues: [{ number: 12, state: 'closed' }, { number: 43 }] }), 'passed');
+    const flow = '```json flow\n{"sessions":{"12":{"type":"review"}}}\n```';
+    assert.equal(says('Part of #12.', { issues: [{ number: 12 }, { number: 43, body: flow }] }), 'passed');
   });
 
   it('fails on a poor description before it runs anything', (t) => {

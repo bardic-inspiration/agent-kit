@@ -15,6 +15,8 @@ By Reif, on December 23, 2026:
 7. **The agent record and the human summary stay apart.** The full description is for agents; the TL;DR is for Reif, on the go.
 8. **Worker and review sessions are chunked, not compacted.** "Trouble with compaction in worker or review sessions is drift." Compacting orchestrators is more acceptable.
 
+9. **The orchestrator stays an agent, and calls scripts.** It is there to improvise and to see inside sessions, "just enough padding to catch a snag that could interrupt a build overnight". Decided on December 24, when moving its loop to GitHub Actions was proposed.
+
 On December 24, Reif left most open questions to the kit's author, who decided:
 
 | Question | Decision | Why |
@@ -57,4 +59,4 @@ One PR each, with `/agent-kit:adopt`. core and ttrpg-library land every PR by sq
 ## Open
 
 - **The fourth platform.** Commits show Claude Code, Codex and Antigravity. Any agent that reads `~/.agents/skills/` is covered; another needs its own install steps.
-- **Untested:** a whole sentinel run, one that follows a flow with parallel lanes, whether the sessions it starts load the kit, Codex in the cloud, and a repo calling the kit's workflows from outside.
+- **Untested:** a whole sentinel run, one that follows a flow with parallel lanes, writing "blocked by" links on GitHub, whether the sessions it starts load the kit, Codex in the cloud, and a repo calling the kit's workflows from outside.

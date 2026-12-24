@@ -36,8 +36,11 @@ function ancestors(needs) {
   return found;
 }
 
-/** Every problem in a flow as written, in words that say how to fix it. */
-export function flowProblems(raw) {
+/**
+ * Every problem in a flow as written, in words that say how to fix it. A filed flow has no "needs",
+ * so the checks on how its sessions connect wait until the issues' links have been read.
+ */
+export function flowProblems(raw, { filed = false } = {}) {
   if (!isObject(raw) || !isObject(raw.sessions) || Object.keys(raw.sessions).length === 0) return ['A flow needs "sessions": an object with one entry per session.'];
   const problems = unknown(raw, FLOW_KEYS).map((key) => `Unknown key "${key}". Known keys: ${FLOW_KEYS.join(', ')}.`);
   if ('name' in raw && typeof raw.name !== 'string') problems.push('"name" must be text.');
@@ -66,6 +69,10 @@ export function flowProblems(raw) {
       problems.push(`${key}: "needs" must be a session or a list of them.`);
       continue;
     }
+    if (filed) {
+      if ('needs' in session) problems.push(`${key}: a filed flow has no "needs". Set "blocked by" on issue #${key} instead.`);
+      continue;
+    }
     for (const need of asList(session.needs)) {
       if (keys.includes(need)) needs[key].push(need);
       else problems.push(`${key} needs ${need}, which isn't in the flow.`);
@@ -73,6 +80,7 @@ export function flowProblems(raw) {
     if (type === 'review' && asList(session.needs).length === 0) problems.push(`${key} is a review and needs nothing, so it has nothing to review.`);
   }
 
+  if (filed) return problems;
   const before = ancestors(needs);
   const looped = keys.filter((key) => before[key].has(key));
   if (looped.length > 0) problems.push(`${looped.join(', ')} wait for each other. To go back after a review, give the review "revise".`);
@@ -120,11 +128,8 @@ const BLOCK = /^```json flow[ \t]*\r?\n([\s\S]*?)\r?\n```[ \t]*$/m;
 export const flowBlock = (raw) => `\`\`\`json flow\n${JSON.stringify(raw, null, 2)}\n\`\`\``;
 export const flowText = (body) => BLOCK.exec(body ?? '')?.[1];
 
-/** A drafted flow as it is filed: sessions named by issue number, and titles left to the issues. */
-export function withIssueNumbers({ $schema, ...raw }, numbers) {
-  const sessions = Object.entries(raw.sessions).map(([key, { title, ...session }]) => [
-    numbers[key],
-    { ...session, ...('needs' in session && { needs: asList(session.needs).map((need) => String(numbers[need])) }) },
-  ]);
-  return { ...raw, sessions: Object.fromEntries(sessions) };
-}
+/** A drafted flow as it is filed: sessions named by issue number. The issues hold the titles and, as "blocked by" links, the needs. */
+export const withIssueNumbers = ({ $schema, ...raw }, numbers) => ({
+  ...raw,
+  sessions: Object.fromEntries(Object.entries(raw.sessions).map(([key, { title, needs, ...session }]) => [numbers[key], session])),
+});

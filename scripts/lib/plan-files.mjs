@@ -23,14 +23,14 @@ function readDraft(path, key) {
 }
 
 /** A flow from its text, once it holds. `where` names it in the error. */
-export function parseFlow(text, where) {
+export function parseFlow(text, where, options) {
   let raw;
   try {
     raw = JSON.parse(text);
   } catch (error) {
     throw new KitError(`The flow in ${where} is not valid JSON: ${error.message}`);
   }
-  const problems = flowProblems(raw);
+  const problems = flowProblems(raw, options);
   if (problems.length > 0) throw new KitError(`The flow in ${where} needs fixing:\n${problems.map((problem) => `  - ${problem}`).join('\n')}`);
   return raw;
 }

@@ -5,7 +5,7 @@ import { KitError } from '../lib/errors.mjs';
 import { agentOf, resolveFlow } from '../lib/flow.mjs';
 import { connect } from '../lib/github.mjs';
 import { readFlow, readPlan } from '../lib/plan-files.mjs';
-import { planFlow, pullsFor } from '../lib/plan-issue.mjs';
+import { planFlow, pullsFor } from '../lib/run.mjs';
 
 const part = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 

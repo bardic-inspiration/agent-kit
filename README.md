@@ -63,9 +63,10 @@ The skills run these for you, and CI runs some of them too. `node scripts/kit.mj
 | `kit classify [<pr>]` | Says what kind of PR this is |
 | `kit policy` | Prints this repo's kinds of PR and how each merges |
 | `kit branch <type> <issue or words>` | Names a branch, and makes it |
-| `kit file-plan <folder>` | Files drafted issues as a plan with ordered sub-issues |
+| `kit file-plan <folder>` | Files drafted issues as a plan with ordered sub-issues, their links checked and pinned |
 | `kit flow <folder or plan>` | Checks a plan's flow and draws it as one HTML page |
 | `kit next <plan>` | Finds what a plan can start next and what blocks the rest |
+| `kit advance <plan>` | Merges what passes, closes what is done, and says which sessions to start |
 | `kit gate <pr> [--merge]` | Checks a PR as merged; merges it and closes its issues |
 | `kit final-pr <plan>` | Drafts a build's final PR from its merged PRs |
 | `kit close-issues <pr>` | Closes the issues a merged PR names |

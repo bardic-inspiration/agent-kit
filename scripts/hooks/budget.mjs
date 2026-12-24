@@ -39,6 +39,6 @@ runHook(({ event, policy }) => {
   writeFileSync(memo, String(tokens));
   tell(
     'PostToolUse',
-    `This session holds ${Math.round(tokens / 1000)}k tokens of context, past its budget of ${Math.round(policy.budget / 1000)}k. Hand over now: finish the step in hand, commit and push it, then comment on the issue you were given with what is done, what is left and anything you learned that the branch doesn't show. End your turn there. A fresh session continues from that comment.`,
+    `This session holds ${Math.round(tokens / 1000)}k tokens of context, past its budget of ${Math.round(policy.budget / 1000)}k. Hand over now: finish the step in hand, commit and push it, then comment on the issue you were given with what is done, what is left and anything you learned that the branch doesn't show, ending with the line "Status: handed over". End your turn there. A fresh session continues from that comment.`,
   );
 });

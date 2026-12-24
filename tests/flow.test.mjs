@@ -80,14 +80,22 @@ describe('a flow', () => {
 });
 
 describe('kit file-plan with a flow', () => {
-  it('puts the flow in the plan issue, by issue number and without titles', (t) => {
+  it('puts the flow in the plan issue by number, and its needs in "blocked by" links', (t) => {
     const { github } = filed(t);
     const { body } = github.state.issues.get(100);
     assert.match(body, /^Start with #101\.\n\n## Flow\n\n```json flow\n/);
     assert.deepEqual(JSON.parse(flowText(body)), {
-      sessions: { 101: {}, 102: { needs: ['101'], lane: 'data', model: 'opus' }, 103: { needs: ['101'], lane: 'interface' }, 104: { type: 'review', needs: ['101', '102', '103'], revise: 2 } },
+      sessions: { 101: {}, 102: { lane: 'data', model: 'opus' }, 103: { lane: 'interface' }, 104: { type: 'review', revise: 2 } },
     });
+    assert.deepEqual(github.state.blockedBy, { 102: [101], 103: [101], 104: [101, 102, 103] });
     assert.deepEqual(github.state.subIssues, { 100: [101, 102, 103, 104] });
+  });
+  it('links nothing twice when it runs again', (t) => {
+    const folder = tempFolder(t);
+    write(folder, drafts());
+    const github = fakeGitHub();
+    for (let run = 0; run < 2; run += 1) assert.equal(printed(() => filePlan({ args: [folder], options: {}, github })).error, undefined);
+    assert.deepEqual(github.state.blockedBy[104], [101, 102, 103]);
   });
   it('files nothing when the flow and the drafts disagree', (t) => {
     const folder = tempFolder(t);
@@ -135,6 +143,22 @@ describe('kit next on a plan with a flow', () => {
     assert.match(ask(github).text, /not in the flow: #200 Late idea/);
     github.state.subIssues[100].splice(1, 1);
     assert.match(ask(github).error.message, /names #102, which isn't a sub-issue/);
+  });
+  it('follows "blocked by" as it is changed on GitHub, and waits for issues outside the plan', (t) => {
+    const { github, close } = filed(t);
+    github.state.issues.set(300, { number: 300, title: 'Elsewhere', state: 'open' });
+    github.state.blockedBy[101] = [300];
+    assert.match(ask(github).text, /^waiting: #101 Add the store, for #300\n/);
+    close(300);
+    assert.match(ask(github).text, /^ready: #101/);
+    github.state.blockedBy[101] = [104];
+    assert.match(ask(github).error.message, /wait for each other/);
+  });
+  it('refuses needs written into a filed flow, where nothing would follow them', (t) => {
+    const { github } = filed(t);
+    const plan = github.state.issues.get(100);
+    plan.body = plan.body.replace('"lane": "data"', '"lane": "data", "needs": "101"');
+    assert.match(ask(github).error.message, /102: a filed flow has no "needs"\. Set "blocked by" on issue #102/);
   });
   it('reads a body edited on GitHub, and says where broken JSON is', (t) => {
     const { github } = filed(t);

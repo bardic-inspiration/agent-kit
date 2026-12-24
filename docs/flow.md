@@ -2,7 +2,7 @@
 
 A flow says which sessions build a plan, what each one waits for, and which agent runs it. A plan whose tasks run one after another needs none. Write one when some of the work can run side by side, when a review belongs in the middle, or when a task needs an agent other than the usual one.
 
-It is one JSON file, `flow.json`, beside the drafts that [`write-spec`](../skills/write-spec/SKILL.md) files. `kit file-plan` moves it into the plan issue, with real issue numbers, and there [`sentinel`](../skills/sentinel/SKILL.md) reads it.
+It is one JSON file, `flow.json`, beside the drafts that [`write-spec`](../skills/write-spec/SKILL.md) files. `kit file-plan` turns its `needs` into GitHub's own "blocked by" links between the issues, and puts the rest, under real issue numbers, in the plan issue. From then on GitHub holds it all, and [`sentinel`](../skills/sentinel/SKILL.md) reads it there.
 
 ```json
 {
@@ -43,11 +43,11 @@ T2 and T3 both need T1, so they start together once it is done: that is a split.
 | `owner` | Waits for the owner to decide or do something | none | none | none |
 <!-- /types -->
 
-Every session is a sub-issue of the plan, and is done when that issue is closed. A review or research session posts its result there as a comment. An `owner` session is closed by the owner.
+Every session is a sub-issue of the plan, and is done when that issue is closed. A review or research session posts its result there as a comment, which ends with a line the scripts read: `Verdict: pass`, `Verdict: fix` or `Status: answered`. Only comments by people and apps with access to the repo count. An `owner` session is closed by the owner.
 
 ## Revisions
 
-`needs` can't go in a circle. Going back after a review is the review's `revise`: its findings go to a fresh session that fixes them in one PR, then a fresh reviewer checks the fix. That ends when a review finds nothing to fix or the revisions are used up, and what is left goes to the owner. After the last revision there is no further review, so `1` means review, then fix.
+`needs` can't go in a circle. Going back after a review is the review's `revise`: its findings go to a fresh session that fixes them in one PR, which says `Part of #` the review's issue. Then a fresh reviewer checks the fix. That ends when a review finds nothing to fix or the revisions are used up, and what is left goes to the owner. After the last revision there is no further review, so `1` means review, then fix.
 
 A flow ends in one review that everything leads to. The final PR follows it.
 
@@ -57,7 +57,7 @@ A flow ends in one review that everything leads to. The final PR follows it.
 
 ## Changing a filed flow
 
-Edit the block in the plan issue. A new session needs a sub-issue of the plan as well as its entry; until it has the entry, `kit next` lists it as "not in the flow" and nothing builds it.
+Change what a session waits for with "blocked by" on its issue, and its type or agent in the block in the plan issue. An issue outside the plan can block a session too. A new session needs a sub-issue of the plan and an entry in the block; until it has both, `kit next` lists it as "not in the flow" and nothing builds it.
 
 ## Where the format comes from
 

@@ -17,7 +17,7 @@ One sub-issue, one PR, one session. The plan gives the order, the sub-issue give
 ## Steps
 
 1. **Find the task.** `kit next <plan>` gives the next open sub-issue, what blocks it and any open PR for it. For a plan with a [flow](../../docs/flow.md) it lists every session that is ready: take the first `build` with no open PR. Stop and say so when something blocks it or nothing is left. When a PR or a handover comment shows an earlier session began it, continue on that branch.
-2. **Read** the sub-issue and its comments, the spec section it builds, and the docs both cite. Where the plan's flow has it wait for a `research` or `owner` session, read the answer on that issue too. Read what they cite, not the whole plan.
+2. **Read** the sub-issue and its comments, the spec section it links to, and the docs both cite. Where the plan's flow has it wait for a `research` or `owner` session, read the answer on that issue too. Read what they cite, not the whole plan.
 3. **Branch** from the base: `kit branch <type> <sub-issue> --base <base> --create`. Keep the branch your platform assigned instead if it can't push to another.
 4. **Build what the task asks.** Write its acceptance criteria as tests first. Move what you built from the spec into `docs/` in the same PR. Before you repeat a limit or a workaround that an issue or doc states, check it against the code.
 
@@ -27,7 +27,7 @@ One sub-issue, one PR, one session. The plan gives the order, the sub-issue give
 
    - **TL;DR:** what changes, for someone who won't read the diff.
    - **For the owner:** each call you made that they might reverse, or `None.`
-   - **Summary:** what and why, the spec section, and `Closes #<sub-issue>`.
+   - **Summary:** what and why, the link to the spec section, and `Closes #<sub-issue>`, without which the gate can't tell what the PR builds.
    - **Testing:** `kit verify`'s lines, which tests are new, and what you checked by hand.
 
    `kit check-pr <pr>` says what the description lacks.
@@ -35,7 +35,7 @@ One sub-issue, one PR, one session. The plan gives the order, the sub-issue give
 
 ## Handing over
 
-When a notice says the session has outgrown its context budget, or you can see the task won't fit, finish the step in hand and push it. Comment on the sub-issue with what is done, what is left, and what you learned that the branch doesn't show. End there.
+When a notice says the session has outgrown its context budget, or you can see the task won't fit, finish the step in hand and push it. Comment on the sub-issue with what is done, what is left, and what you learned that the branch doesn't show. End the comment with a line of its own, `Status: handed over`, and end there.
 
 ## Report
 
