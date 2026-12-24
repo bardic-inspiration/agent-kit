@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, resolve, sep } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KitError } from '../lib/errors.mjs';
 
@@ -32,7 +32,8 @@ export function pack({ cwd, args }) {
 
   const outDir = resolve(cwd, args[0]);
   const kitRoot = resolve(KIT);
-  if (outDir === kitRoot || outDir.startsWith(kitRoot + sep)) {
+  const rel = relative(kitRoot, outDir);
+  if (rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))) {
     throw new KitError('Choose an output folder outside the agent-kit repository.', 2);
   }
   mkdirSync(outDir, { recursive: true });

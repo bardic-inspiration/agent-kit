@@ -66,10 +66,13 @@ describe('Antigravity plugin', () => {
   });
 
   it('passes native agy plugin validate when Antigravity CLI is installed', (t) => {
-    const version = spawnSync('agy', ['--version'], { cwd: KIT, encoding: 'utf8', timeout: 15000, stdio: 'pipe' });
-    if (version.error?.code === 'ENOENT') return t.skip('Install Antigravity CLI (agy) to test native plugin validation');
+    const opts = { cwd: KIT, encoding: 'utf8', timeout: 15000, stdio: 'pipe', shell: process.platform === 'win32' };
+    const version = spawnSync('agy', ['--version'], opts);
+    if (version.error?.code === 'ENOENT' || (process.platform === 'win32' && version.status !== 0 && /not recognized|cannot find/i.test(version.stderr ?? ''))) {
+      return t.skip('Install Antigravity CLI (agy) to test native plugin validation');
+    }
     assert.equal(version.status, 0, version.stderr);
-    const validate = spawnSync('agy', ['plugin', 'validate', '.'], { cwd: KIT, encoding: 'utf8', timeout: 15000, stdio: 'pipe' });
+    const validate = spawnSync('agy', ['plugin', 'validate', '.'], opts);
     assert.equal(validate.status, 0, validate.stderr || validate.stdout);
   });
 });

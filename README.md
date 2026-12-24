@@ -62,7 +62,7 @@ Validate or inspect with `agy plugin validate .` and `agy plugin list`, then inv
 1. **Personal skills (every Remote project):** pack self-contained skill folders and upload them via **Plugins > Skills > + Add Skill**:
 
    ```bash
-   node scripts/kit.mjs pack ~/agent-kit-packed
+   node scripts/kit.mjs pack ../agent-kit-packed
    ```
 
 2. **Repo-attached (per Remote project):** attach `bardic-inspiration/agent-kit` as a GitHub repository resource on the project. Remote Agents discovers all 9 skills through [`.agents/skills.json`](.agents/skills.json) (note that attaching the repo also injects `agent-kit/AGENTS.md` into session rules).

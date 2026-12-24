@@ -24,7 +24,12 @@ export function stampOf(root) {
   return hash.digest('hex').slice(0, 8);
 }
 
-const isMain = Boolean(process.argv[1]) && existsSync(process.argv[1]) && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]);
+const samePath = (a, b) => {
+  const left = realpathSync.native(a);
+  const right = realpathSync.native(b);
+  return process.platform === 'win32' ? left.toLowerCase() === right.toLowerCase() : left === right;
+};
+const isMain = Boolean(process.argv[1]) && existsSync(process.argv[1]) && samePath(fileURLToPath(import.meta.url), process.argv[1]);
 
 if (isMain) {
   const args = process.argv.slice(2);
