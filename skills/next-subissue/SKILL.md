@@ -35,7 +35,7 @@ One sub-issue, one PR, one session. The plan gives the order, the sub-issue give
 
 ## Handing over
 
-Check the remaining context before each large step. When a notice says the session has outgrown its context budget, or you can see the task won't fit, finish the step in hand and push it. Record the branch, commit, PR, check results and next command. Comment on the sub-issue when authorized, otherwise reply here, with what is done, what is left, and what you learned that the branch doesn't show. End the comment with a line of its own, `Status: handed over`, and end there.
+Check the remaining context before each large step. When a notice says the session has outgrown its context budget, or you can see the task won't fit, finish the step in hand and push it. Record the branch, commit, PR, check results and next command. Comment on the sub-issue with what is done, what is left, and what you learned that the branch doesn't show: the next session looks only there. Reply here instead only if you can't post. End the comment with a line of its own, `Status: handed over`, and end there.
 
 ## Report
 

@@ -79,6 +79,24 @@ describe('the context budget', () => {
     assert.notEqual(at(27_001), '');
   });
   it('covers reviewers', (t) => assert.notEqual(session(t, { prompt: 'kit-role: review\nGo', tokens: 2000 }), ''));
+  it('sends every handover to the issue, where the next session looks for it', (t) => {
+    for (const role of ['worker', 'review']) {
+      const notice = JSON.parse(session(t, { prompt: `kit-role: ${role}\nGo`, tokens: 2000 })).hookSpecificOutput.additionalContext;
+      assert.match(notice, /comment on the issue you were given.*ending with the line "Status: handed over"/, role);
+      assert.doesNotMatch(notice, /when authorized/, role);
+    }
+  });
+  it('says nothing before Claude Code has recorded any usage, and still speaks up later', (t) => {
+    const { cwd } = repo(t, { [POLICY]: { budget: 1000 } });
+    const event = { cwd, session_id: randomUUID(), transcript_path: join(tempFolder(t), 'transcript.jsonl') };
+    const prompt = { type: 'user', message: { content: 'kit-role: worker\n\nBuild it.' } };
+    const after = (...entries) => {
+      write(join(event.transcript_path, '..'), { 'transcript.jsonl': [prompt, ...entries].map((entry) => JSON.stringify(entry)).join('\n') });
+      return runHook('budget', event);
+    };
+    assert.deepEqual([after().stdout, after().stderr], ['', '']);
+    assert.match(after({ type: 'assistant', message: { usage: { input_tokens: 2000 } } }).stdout, /Hand over now/);
+  });
   it('leaves other sessions alone', (t) => assert.equal(session(t, { prompt: 'Fix the header', tokens: 2000 }), ''));
   it('leaves subagents alone', (t) => assert.equal(session(t, { tokens: 2000, agent_id: 'a1' }), ''));
 });

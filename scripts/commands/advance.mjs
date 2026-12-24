@@ -25,7 +25,8 @@ function promptFor(job, { number, parent, branch, skill, verdict, fix, handover,
     research: `${skill ? `Run ${named(skill)} for` : 'Answer the question in'} ${task}, working from \`${branch}\`. Change no file, and post the answer as one comment on #${number}. End the comment with a line of its own: \`Status: answered\`.`,
   }[job];
   const earlier = handover ? ` An earlier session handed over in ${handover.url}: continue from there${pull ? `, on the branch of PR #${pull.number}` : ''}.` : '';
-  return `kit-role: ${job === 'review' ? 'review' : 'worker'}\n\n${text}${earlier}`;
+  const unfinished = ` If you run out of room before you finish, comment on #${number} with what is done and what is left, ending with a line of its own: \`Status: handed over\`. A handover that is only in your reply is lost.`;
+  return `kit-role: ${job === 'review' ? 'review' : 'worker'}\n\n${text}${unfinished}${earlier}`;
 }
 
 /** Tries to merge a PR. A failure goes on the PR, once per commit, so that its author and the next run both see it. */
