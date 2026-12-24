@@ -8,6 +8,7 @@ What the December 2026 reviews of Reif's repos found, and what became of each fi
 | [Uncodified workflows](2026-12-23-uncodified-workflows.md) | Dec 23 | All 629 PRs and 482 issues of ttrpg-library and core |
 | [Wasted tokens](2026-12-23-wasted-tokens.md) | Dec 23 | 41 cloud sessions, Dec 11 to 23, costing $353 |
 | [Sources](2026-12-23-sources.md) | Dec 23 | The files the kit was distilled from, by repo and commit |
+| [Codex compatibility](2026-12-24-codex-compatibility.md) | Dec 24 | Native plugin discovery, hooks, everyday skills and a seven-step integration plan |
 
 R, H and T number the findings as their reports do: the coding review's prioritized changes, the history dig's candidates, and the token review's fixes.
 
