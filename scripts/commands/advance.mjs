@@ -11,21 +11,25 @@ import { pullsFor, readRun, reviewStands, statusIn, trustedComments, waitsFor } 
 
 const ROUNDS = 3;
 const USAGE = 'kit advance <plan issue> [--working <sub-issues>] [--branch <branch>] [--skill <worker skill>]';
-const named = (skill) => (Object.values(TYPES).some((type) => type.skill === skill) ? `agent-kit's \`${skill}\` skill` : `the \`${skill}\` skill`);
+const named = (skill) => (skill === 'handover' || Object.values(TYPES).some((type) => type.skill === skill) ? `agent-kit's \`${skill}\` skill` : `the \`${skill}\` skill`);
 
 /** What a new session is told, so that the orchestrator only has to pass it on. */
 function promptFor(job, { number, parent, branch, skill, verdict, fix, handover, pull }) {
   const task = number === parent ? `plan #${parent}` : `sub-issue #${number} of plan #${parent}`;
   const ending = 'An orchestrator merges the PR, so end your turn once its checks are green, or once you have handed over or are blocked.';
-  const base = `The base branch is \`${branch}\`: branch from it and open the PR into it. You may push to a new branch for this.`;
+  const builds = job === 'build' || job === 'fix';
+  const base = handover && builds
+    ? `The base branch is \`${branch}\`: open the PR into it. You may push to the earlier session's branch.`
+    : `The base branch is \`${branch}\`: branch from it and open the PR into it. You may push to a new branch for this.`;
   const text = {
     build: `Run ${named(skill)} for ${task}. ${base} The PR says \`Closes #${number}\`. ${ending}`,
     fix: `Fix the findings in ${verdict?.url}, in one PR. ${base} Check each finding against the code first, and say in the PR which you did not fix and why. The PR says \`Part of #${number}\` and closes no issue. ${ending}`,
     review: `Run ${named(skill)} on \`${branch}\` against ${task}.${fix ? ` An earlier review is in ${verdict.url}, and PR #${fix.number} fixes it: review what that PR changed, and whether it settles the findings.` : ''} Report only: change no file, and post the findings as one comment on #${number}. End the comment with a line of its own: \`Verdict: fix\` when a finding should be fixed before the build merges, otherwise \`Verdict: pass\`.`,
     research: `${skill ? `Run ${named(skill)} for` : 'Answer the question in'} ${task}, working from \`${branch}\`. Change no file, and post the answer as one comment on #${number}. End the comment with a line of its own: \`Status: answered\`.`,
   }[job];
-  const earlier = handover ? ` An earlier session handed over in ${handover.url}: continue from there${pull ? `, on the branch of PR #${pull.number}` : ''}.` : '';
-  const unfinished = ` If you run out of room before you finish, comment on #${number} with what is done and what is left, ending with a line of its own: \`Status: handed over\`. A handover that is only in your reply is lost.`;
+  const where = pull ? `, on the branch of PR #${pull.number}` : builds ? ', on the branch it names, or on a new one from the base if it names none' : '';
+  const earlier = handover ? ` An earlier session handed over in ${handover.url}: continue from there${where}. Take over as ${named('handover')} says.` : '';
+  const unfinished = ` If you run out of room before you finish, comment on #${number} with what is done and what is left, ending with a line of its own: \`Status: handed over\`. A handover that is only in your reply is lost.${builds ? ' A PR that waits only for its checks or its merge is finished: leave that line out.' : ''}`;
   return `kit-role: ${job === 'review' ? 'review' : 'worker'}\n\n${text}${unfinished}${earlier}`;
 }
 

@@ -44,7 +44,7 @@
     },
     "requiredChecks": { "$ref": "#/$defs/strings", "description": "Names of the checks GitHub must see pass before a merge" },
     "strictChecks": { "type": "boolean", "description": "Whether a branch must be up to date with the default branch to merge", "default": true },
-    "budget": { "type": "integer", "description": "Tokens of context after which a worker or review session hands over", "default": 300000 },
+    "budget": { "type": "integer", "description": "Tokens of context after which a worker or review session hands over", "default": 500000 },
     "cleanup": {
       "type": "object",
       "additionalProperties": false,

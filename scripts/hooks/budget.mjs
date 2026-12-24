@@ -33,6 +33,6 @@ runHook(({ event, root, policy, host }) => {
   writeFileSync(memo, String(tokens));
   const next = role === 'review'
     ? 'Change nothing. Then comment on the issue you were given with your findings, their evidence, the revisions reviewed and what remains unchecked'
-    : 'Finish the step in hand, commit and push it, then comment on the issue you were given with what is done, what is left and anything the branch does not show';
-  tell(hookEventName, `This session holds ${Math.round(tokens / 1000)}k tokens of context, past its budget of ${Math.round(limit / 1000)}k. Hand over now. ${next}, ending with the line "Status: handed over". Put it in your reply only if you have no issue or can't post there. Then stop: a fresh session continues from that comment.`, host);
+    : 'If your PR waits only for its checks or its merge, you are finished: say so in your reply and stop, without a handover. Otherwise finish the step in hand, commit and push it, then comment on the issue you were given with each acceptance criterion as met, not met or not checked, each design rule the work breaks, what is left and anything the branch does not show';
+  tell(hookEventName, `This session holds ${Math.round(tokens / 1000)}k tokens of context, past its budget of ${Math.round(limit / 1000)}k. Hand over now. ${next}, ending with the line "Status: handed over". Put it in your reply only if you have no issue or can't post there. Then stop: a fresh session continues from that comment. The kit's \`handover\` skill has the steps.`, host);
 });

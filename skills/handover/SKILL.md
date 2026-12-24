@@ -1,0 +1,50 @@
+---
+name: handover
+description: Pass unfinished work to a fresh session, or take over work another session left, without losing what it knew. Use when a session runs out of room or is told to hand over, when continuing from a handover comment, and when starting the session that will.
+---
+
+# Handover
+
+A fresh session has the branch, the issue and what was written down, and nothing else. What a session says it is unsure of carries over well. What gets lost is what nobody mentioned: a rule broken on the way, a criterion skipped. So each side goes through the criteria and rules one by one.
+
+## Handing over
+
+1. **Check that work is left.** A PR that waits only for its checks or its merge is finished. Say so in your reply and end there, with no handover and no status line: that line starts another session where the merge should be.
+2. **Leave the work where it can be found.** Finish the step in hand, commit it and push it. A reviewer changes nothing.
+3. **Read your whole diff** from the base against the acceptance criteria and the rules the design sets for every task. Fix what is small, and write down the rest.
+4. **Comment on the issue,** where the next session looks. Reply instead only if you have no issue or can't post there.
+
+```markdown
+**Branch:** `<branch>` at `<commit>`, into `<base>`. PR #<number>, or no PR yet.
+
+**Criteria,** every one, in the issue's order:
+- <criterion>: met. <The test or output that shows it.>
+- <criterion>: not met. <Why, and what someone would see.>
+- <criterion>: not checked. <The command that would check it.>
+
+**Rules** of the design that the work breaks, or that you haven't checked it against:
+
+**Left,** in order, starting with the next command:
+
+**Not on the branch:** suspicions, what you tried that failed, calls the owner might reverse, and each measurement with the commit it was taken at.
+
+Status: handed over
+```
+
+"All built" is no substitute for the list: it tells the next session to stop looking. A reviewer lists the findings with their evidence, the revisions reviewed and what remains unchecked in place of the criteria and rules, and ends with the same line.
+
+## Taking over
+
+1. **Continue on the branch the handover names,** and confirm that its last commit is the one named. Start a new branch from the base only if it names none.
+2. **Read the task and its design on the base.** Building a section deletes it from the branch, so there it is already gone: `git show origin/<base>:<spec file>`.
+3. **Read the whole diff** from the base, `git diff origin/<base>...HEAD`, against each criterion and each rule the design sets for every task. The handover is a set of claims, so look hardest at what it doesn't mention. Do this before you open the PR.
+4. **Settle what is unchecked, then do what is left.** Repeat a measurement only when something it measures has changed since.
+5. **Write the PR from what you saw.** Say that a criterion is met by naming what shows it, not by repeating its words. One that isn't met goes under "For the owner", with its own reason.
+
+## Starting the next session
+
+For whoever starts it, such as an orchestrator:
+
+- **Name the branch and commit** to continue from, and link the handover.
+- **Repeat the standing instructions** the first session had. The new one never saw them.
+- **Pass on claims as claims:** "the handover says every step is built", unless you checked it yourself.

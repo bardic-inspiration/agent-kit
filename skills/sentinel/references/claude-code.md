@@ -32,4 +32,4 @@ A plan's flow names the model and effort of each of its sessions; a fix after a 
 
 ## Context
 
-Lines starting `kit-role:` mark a session as a worker or reviewer. The kit's budget hook reads them and tells such a session to hand over once its context passes the budget in `.agents/kit.json` (300k tokens by default). Compaction is for orchestrators only: a compacted worker can drift from its spec, while the orchestrator's state is all on GitHub.
+Lines starting `kit-role:` mark a session as a worker or reviewer. The kit's budget hook reads them and tells such a session to hand over once its context passes the budget in `.agents/kit.json` (500k tokens by default). Compaction is for orchestrators only: a compacted worker can drift from its spec, while the orchestrator's state is all on GitHub.

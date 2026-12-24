@@ -27,7 +27,7 @@ The orchestrator of a plan. `kit advance` does the bookkeeping: it merges, close
 
    - **Making progress:** leave it alone.
    - **Asking something:** answer from the plan, the spec or the code, with the reason. Only what the repo's stop list reserves for the owner waits for them.
-   - **Going in circles, off its task, or held up by its environment:** send one message that names what you see and the way past it. If the next check shows no change, have it hand over, or start a fresh session with what you learned.
+   - **Going in circles, off its task, or held up by its environment:** send one message that names what you see and the way past it. If the next check shows no change, have it [hand over](../handover/SKILL.md), or start a fresh session with what you learned.
    - **Idle with no PR, comment or handover:** ask once for what is missing.
    - **Finished, or failed for good:** it no longer counts as working.
 3. **Run `kit advance <plan> --working <sub-issues>`,** naming those whose session is still at work. Add `--skill` and `--branch` if you were given them. Act on each line:
@@ -35,7 +35,7 @@ The orchestrator of a plan. `kit advance` does the bookkeeping: it merges, close
    | Line | Do |
    |---|---|
    | `merged`, `closed`, `working`, `waiting`, `blocked` | Nothing. |
-   | `start` | Start a session with the model, effort and prompt printed. Add to the prompt what you know that it needs. If its last session is only idle, message that one instead. |
+   | `start` | Start a session with the model, effort and prompt printed. Add to the prompt what you know that it needs. If its last session is only idle, message that one instead. If it continues a handover, start it as [`handover`](../handover/SKILL.md#starting-the-next-session) says. |
    | `failed` | The gate's output is on the PR. Tell its session to fix it, or start one if it is gone. |
    | `stuck` | Three commits failed the gate. Read why. Start one fresh session with your own diagnosis if you have one; otherwise leave it for the owner. |
    | `error` | GitHub or the command failed, not the PR. Try again at the next check. |
