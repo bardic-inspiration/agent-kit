@@ -41,7 +41,7 @@ describe('skills', () => {
     });
   }
 
-  it('reach the command line through a linked folder, as Codex and Antigravity install them', (t) => {
+  it('reach the command line through a linked folder, as used by Antigravity', (t) => {
     const folder = tempFolder(t);
     for (const name of skills.filter((skill) => existsSync(join(KIT, 'skills', skill, 'scripts/kit.mjs')))) {
       symlinkSync(join(KIT, 'skills', name), join(folder, name), 'junction');
@@ -124,4 +124,12 @@ it('every relative link leads to a file', () => {
     }
   }
   assert.deepEqual(broken, []);
+});
+
+it('stamps the same kit through a linked skill, including from its logical working directory', (t) => {
+  const folder = tempFolder(t);
+  symlinkSync(join(KIT, 'skills/check'), join(folder, 'linked check'), 'junction');
+  const stamp = execFileSync(process.execPath, [join(KIT, 'skills/check/scripts/stamp.mjs')], { encoding: 'utf8' });
+  assert.match(stamp, /^agent-kit loaded, stamp [a-f0-9]{8}\n$/);
+  assert.equal(execFileSync('bash', ['-c', 'cd "linked check" && bash scripts/stamp.sh'], { cwd: folder, encoding: 'utf8' }), stamp);
 });

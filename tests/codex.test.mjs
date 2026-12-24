@@ -1,48 +1,24 @@
 // Real discovery, in an empty home. No authentication, model turns or changes to hook trust.
 import assert from 'node:assert/strict';
-import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { createInterface } from 'node:readline';
+import { discover } from '../skills/check/scripts/codex.mjs';
+import { pathToFileURL } from 'node:url';
 import { it } from 'node:test';
 import { KIT, repo, tempFolder, write } from './helpers.mjs';
 
 const plugin = 'agent-kit@agent-kit';
 
-async function discover(cwd, env) {
-  const child = spawn('codex', ['app-server'], { cwd, env, timeout: 15000 });
-  const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
-  let errors = '';
-  child.stderr.on('data', (chunk) => { errors = (errors + chunk).slice(-1000); });
-  const send = (message) => child.stdin.write(JSON.stringify(message) + '\n');
-  async function request(id, method, params) {
-    send({ id, method, params });
-    while (true) {
-      const { done, value } = await lines.next();
-      if (done) throw new Error(`No reply to ${method}: ${errors}`);
-      const reply = JSON.parse(value);
-      if (reply.id !== id) continue;
-      if (reply.error) throw new Error(reply.error.message);
-      return reply.result;
-    }
-  }
-  try {
-    await request(1, 'initialize', { clientInfo: { name: 'agent-kit', version: '1' } });
-    send({ method: 'initialized' });
-    const skills = await request(2, 'skills/list', { cwds: [cwd], forceReload: true });
-    const hooks = await request(3, 'hooks/list', { cwds: [cwd] });
-    return { skills: skills.data[0].skills, hooks: hooks.data[0].hooks.filter((h) => h.pluginId === plugin) };
-  } finally {
-    child.stdin.end();
-    child.kill();
-  }
+for (const mode of ['local', 'git']) {
+  it(`Codex installs, discovers, refreshes and removes a ${mode} plugin alongside a project skill`, (t) => exercise(t, mode));
 }
 
-it('Codex installs, discovers, refreshes and removes the plugin alongside a project skill', async (t) => {
+async function exercise(t, mode) {
   const home = tempFolder(t);
   const env = { PATH: process.env.PATH, HOME: home, USERPROFILE: home, CODEX_HOME: join(home, '.codex') };
   mkdirSync(env.CODEX_HOME);
-  const source = join(home, 'kit source');
+
   const { cwd } = repo(t, {
     '.agents/kit.json': { checks: ['echo target-policy'] },
     '.agents/skills/check/SKILL.md': '---\nname: check\ndescription: Project checks\n---\nLocal check.',
@@ -53,10 +29,22 @@ it('Codex installs, discovers, refreshes and removes the plugin alongside a proj
   assert.equal(version.status, 0, version.stderr);
   t.diagnostic(version.stdout.trim());
   const run = (...args) => execFileSync('codex', ['plugin', ...args], options);
+  const market = repo(t);
+  const source = market.cwd;
   for (const item of ['.claude-plugin', 'agents', 'docs', 'hooks', 'scripts', 'skills']) {
     cpSync(join(KIT, item), join(source, item), { recursive: true });
   }
-  run('marketplace', 'add', source);
+  if (mode === 'git') {
+    // Exercise Git snapshots without a network connection or a real remote.
+    const url = 'https://example.invalid/test/agent-kit.git';
+    env.GIT_CONFIG_COUNT = '1';
+    env.GIT_CONFIG_KEY_0 = `url.${pathToFileURL(source)}.insteadOf`;
+    env.GIT_CONFIG_VALUE_0 = url;
+    market.commit('install', {});
+    run('marketplace', 'add', url);
+  } else {
+    run('marketplace', 'add', source);
+  }
   run('add', plugin);
   const { skills, hooks } = await discover(cwd, env);
   const kit = skills.filter((skill) => skill.pluginId === plugin && skill.enabled);
@@ -65,6 +53,8 @@ it('Codex installs, discovers, refreshes and removes the plugin alongside a proj
   const folder = dirname(kit.find((s) => s.name === 'agent-kit:next-subissue').path);
   assert.ok(folder.startsWith(join(env.CODEX_HOME, 'plugins')));
   assert.match(execFileSync(process.execPath, [join(folder, 'scripts/kit.mjs'), 'policy'], options), /target-policy/);
+  const stamp = (root) => execFileSync(process.execPath, [join(root, 'skills/check/scripts/stamp.mjs')], options);
+  assert.equal(stamp(join(folder, '../..')), stamp(KIT));
   assert.deepEqual(hooks.map((h) => h.eventName).sort(), ['postToolUse', 'sessionStart', 'sessionStart', 'stop']);
   for (const hook of hooks) {
     assert.equal(hook.trustStatus, 'untrusted');
@@ -74,6 +64,10 @@ it('Codex installs, discovers, refreshes and removes the plugin alongside a proj
 
   const path = 'skills/check/SKILL.md';
   write(source, { [path]: readFileSync(join(source, path), 'utf8').replace(/^description:.+$/m, 'description: Refreshed check') });
+  if (mode === 'git') {
+    market.commit('refresh', {});
+    run('marketplace', 'upgrade', 'agent-kit');
+  }
   run('add', plugin);
   const refreshed = await discover(cwd, env);
   assert.equal(refreshed.skills.find((s) => s.name === 'agent-kit:check').description, 'Refreshed check');
@@ -83,4 +77,4 @@ it('Codex installs, discovers, refreshes and removes the plugin alongside a proj
   assert.equal(removed.hooks.length, 0);
   assert.equal(existsSync(folder), false);
   run('marketplace', 'remove', 'agent-kit');
-});
+}

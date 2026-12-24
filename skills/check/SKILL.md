@@ -1,12 +1,13 @@
 ---
 name: check
-description: Report whether this session has the shared agent-kit, whether its hook ran, and whether its copy matches the kit's main branch. Use when asked if the kit is loaded, up to date or working.
+description: Report which copy of agent-kit this session sees, whether it is current and what is known about its hooks. Use when asked whether the kit is loaded or working.
 ---
 
-Report three facts, one line each. Change nothing.
+Report each item briefly. Leave installs, trust and project files alone. Mark unavailable evidence **unknown** and say why. For Codex read [the inspection steps](references/codex.md).
 
-1. **Loaded:** run `bash scripts/stamp.sh` from this skill's folder and give the stamp and the folder it ran from.
-2. **Hook:** say whether an `agent-kit loaded, stamp ...` line was in your context when the session started. If it was, say whether its stamp matches step 1. If you can't see one, say the hook did not run.
-3. **Current:** clone `https://github.com/bardic-inspiration/agent-kit` at depth 1 into a new temporary folder, run `skills/check/scripts/stamp.sh` there, and say whether it matches step 1. If the clone fails, say so; don't guess.
-
-A platform without plugin hooks, such as Codex or Antigravity, fails step 2 by design. Say that instead of reporting a fault.
+1. **Loaded copy.** Give the skill name and resolved folder from this session. From that folder run `node scripts/stamp.mjs`. If reading a checkout manually, label it as such. List any competing copies.
+2. **Freshness.** Clone `https://github.com/bardic-inspiration/agent-kit` with `--depth 1 --branch main` into a new temporary directory if accessible. Run the same installed script with the absolute clone path as its argument. Compare the two stamps and report the upstream commit. A difference can also mean local edits. Remove only your temporary clone.
+3. **Capabilities.** Check the target's policy, available kit skills, Node 22, git and authenticated GitHub access without printing credentials. Identify usable alternatives when a dependency is missing.
+4. **Registration and trust.** Report events, enabled commands and trust separately where the host exposes them. A manifest only describes intended registration.
+5. **Observed execution.** Compare any `agent-kit loaded, stamp ...` in the original startup context with step 1. Distinguish manual probes from startup. Report evidence for each other hook separately. Silence leaves execution unknown.
+6. **Recovery.** Give the applicable update or installation steps from the [README](../../README.md#install) and advise checking again in a fresh session.

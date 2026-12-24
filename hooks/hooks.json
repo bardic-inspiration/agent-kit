@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/check/scripts/stamp.sh\"",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/skills/check/scripts/stamp.mjs\"",
             "timeout": 10
           },
           {
