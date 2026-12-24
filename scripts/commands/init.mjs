@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { gitIn } from '../lib/shell.mjs';
 
 const KIT = join(dirname(fileURLToPath(import.meta.url)), '../..');
-const TEMPLATE = join(KIT, 'skills/adopt/template');
+const TEMPLATE = existsSync(join(KIT, 'skills/adopt/template')) ? join(KIT, 'skills/adopt/template') : join(KIT, '../template');
 
 const filesIn = (folder) => readdirSync(folder, { recursive: true }).filter((path) => statSync(join(folder, path)).isFile()).map((path) => path.replaceAll('\\', '/'));
 
@@ -27,7 +27,11 @@ export function init({ cwd }) {
   }
   for (const target of kept) console.log(`kept     ${target} (compare with ${relative(root, TEMPLATE) || TEMPLATE})`);
 
-  const shared = readdirSync(join(KIT, 'skills'));
+  const shared = existsSync(join(KIT, 'skills'))
+    ? readdirSync(join(KIT, 'skills'))
+    : existsSync(join(KIT, 'skills.json'))
+      ? JSON.parse(readFileSync(join(KIT, 'skills.json'), 'utf8'))
+      : [];
   for (const folder of ['.agents/skills', '.claude/skills']) {
     if (!existsSync(join(root, folder))) continue;
     for (const skill of readdirSync(join(root, folder)).filter((name) => shared.includes(name))) console.log(`own copy ${folder}/${skill} (the kit has this skill)`);

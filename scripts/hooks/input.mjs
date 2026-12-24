@@ -12,8 +12,15 @@ export function hookInput() {
   const root = gitIn(event.cwd).try('rev-parse', '--show-toplevel');
   if (!root) return null;
   const policy = loadPolicy(root);
-  return policy.found ? { event, root, policy } : null;
+  if (!policy.found) return null;
+  const isAntigravity = 'conversationId' in event || 'hookEventName' in event || 'transcriptPath' in event || 'continuationActive' in event;
+  return { event, root, policy, host: isAntigravity ? 'antigravity' : 'claude' };
 }
+
+export const sessionId = (event) => event.session_id ?? event.conversationId;
+export const transcriptPath = (event) => event.transcript_path ?? event.transcriptPath;
+export const isSubagent = (event) => Boolean(event.agent_id || (event.rootConversationId && event.conversationId && event.conversationId !== event.rootConversationId));
+export const injectStep = (text) => ({ injectSteps: [{ systemMessage: { systemMessage: text } }] });
 
 /** The first or last part of a file, for transcripts too long to read on every call. */
 export function readPart(path, bytes, from) {
@@ -29,7 +36,8 @@ export function readPart(path, bytes, from) {
   }
 }
 
-export const tell = (hookEventName, additionalContext) => console.log(JSON.stringify({ hookSpecificOutput: { hookEventName, additionalContext } }));
+export const tell = (hookEventName, additionalContext, host = 'claude') =>
+  console.log(JSON.stringify(host === 'antigravity' ? injectStep(additionalContext) : { hookSpecificOutput: { hookEventName, additionalContext } }));
 
 /** A hook must never get in a session's way: a fault is reported on stderr and the session goes on. */
 export function runHook(hook) {

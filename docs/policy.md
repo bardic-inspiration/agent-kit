@@ -6,7 +6,7 @@
 
 | Key | Default | Means |
 |---|---|---|
-| `setup` | none | Commands that prepare a fresh checkout, such as `npm ci`. Run by `kit gate` and on [startup](process.md#session-hooks) when needed. |
+| `setup` | none | Commands that prepare a fresh checkout, such as `npm ci`. Run by `kit gate` and on [startup](process.md#session-hooks) when needed. Antigravity Remote Agents natively runs `<repo>/.agents/environment.json` (adoption template sync tracked in `#7`). |
 | `checks` | none | The full gate, run by `kit verify` and `kit gate`. |
 | `docsChecks` | none | What a docs-only change runs in place of `checks`. |
 | `quickChecks` | none | Fast commands, such as a typecheck. The Stop hook checks changed code and requests a correction on failure. |

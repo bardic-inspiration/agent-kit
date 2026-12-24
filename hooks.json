@@ -1,0 +1,30 @@
+{
+  "agent-kit": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ./skills/check/scripts/stamp.mjs --antigravity",
+        "timeout": 10
+      },
+      {
+        "type": "command",
+        "command": "node ./scripts/hooks/session-start.mjs",
+        "timeout": 600
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./scripts/hooks/budget.mjs",
+        "timeout": 10
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./scripts/hooks/quick-checks.mjs",
+        "timeout": 600
+      }
+    ]
+  }
+}

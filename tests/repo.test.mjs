@@ -14,19 +14,36 @@ const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclud
   .filter((path) => path && existsSync(join(KIT, path)));
 const skills = readdirSync(join(KIT, 'skills'));
 
-/** Frontmatter of the simple kind the kit uses: one `key: value` per line. */
+function checkScalar(path, key, value) {
+  // YAML ends an unquoted value at " #" and rejects ": ", which once cut a skill's description short.
+  const quoted = /^'(?:[^']|'')*'$|^"(?:[^"\\]|\\.)*"$/.test(value);
+  assert.ok(quoted || !/ #|: |^[&*!|>%@`'"[{]/.test(value), `${path}: quote the value of "${key}"`);
+  return value;
+}
+
+/** Frontmatter of the simple kind the kit uses: one `key: value` per line, or `key:` with `  - item` lines. */
 function frontmatter(path) {
   const block = /^---\n([\s\S]*?)\n---\n/.exec(read(path))?.[1];
   assert.ok(block, `${path} has no frontmatter`);
-  return Object.fromEntries(
-    block.split('\n').map((line) => {
-      const [, key, value] = /^([\w-]+): (.+)$/.exec(line) ?? assert.fail(`${path}: "${line}" is not "key: value" on one line`);
-      // YAML ends an unquoted value at " #" and rejects ": ", which once cut a skill's description short.
-      const quoted = /^'(?:[^']|'')*'$|^"(?:[^"\\]|\\.)*"$/.test(value);
-      assert.ok(quoted || !/ #|: |^[&*!|>%@`'"[{]/.test(value), `${path}: quote the value of "${key}"`);
-      return [key, value];
-    }),
-  );
+  const data = {};
+  let listKey = null;
+  for (const line of block.split('\n')) {
+    const item = /^  - (.+)$/.exec(line);
+    if (item && listKey) {
+      data[listKey].push(checkScalar(path, listKey, item[1]));
+      continue;
+    }
+    listKey = null;
+    const listStart = /^([\w-]+):$/.exec(line);
+    if (listStart) {
+      listKey = listStart[1];
+      data[listKey] = [];
+      continue;
+    }
+    const [, key, value] = /^([\w-]+): (.+)$/.exec(line) ?? assert.fail(`${path}: "${line}" is not "key: value" on one line`);
+    data[key] = checkScalar(path, key, value);
+  }
+  return data;
 }
 
 describe('skills', () => {
@@ -35,13 +52,17 @@ describe('skills', () => {
       const path = `skills/${name}/SKILL.md`;
       const { name: declared, description } = frontmatter(path);
       assert.equal(declared, name);
+      assert.equal(typeof description, 'string');
       assert.ok(description.length <= 1024, `the description is ${description.length} characters`);
-      // Calls that exist in Claude Code alone belong in references/claude-code.md.
-      assert.doesNotMatch(read(path), /create_session|send_later|send_message|subscribe_pr_activity|SendUserFile|AskUserQuestion|\$\{CLAUDE_/);
+      // Calls that exist on one platform alone belong in references/.
+      assert.doesNotMatch(
+        read(path),
+        /create_session|send_later|send_message|subscribe_pr_activity|SendUserFile|AskUserQuestion|\$\{CLAUDE_|invoke_subagent|manage_subagents|define_subagent|ask_question|update_steps|update_focus|\$\{PLUGIN_ROOT\}|\$\{PLUGIN_DATA\}/,
+      );
     });
   }
 
-  it('reach the command line through a linked folder, as used by Antigravity', (t) => {
+  it('reach the command line through a linked folder, as used by agents that link skills', (t) => {
     const folder = tempFolder(t);
     for (const name of skills.filter((skill) => existsSync(join(KIT, 'skills', skill, 'scripts/kit.mjs')))) {
       symlinkSync(join(KIT, 'skills', name), join(folder, name), 'junction');
@@ -63,11 +84,15 @@ describe('skills', () => {
 
 describe('the plugin', () => {
   const plugin = JSON.parse(read('.claude-plugin/plugin.json'));
+  const antigravity = JSON.parse(read('.antigravity-plugin/plugin.json'));
   const marketplace = JSON.parse(read('.claude-plugin/marketplace.json'));
 
   it('has no top-level bin/, which claude.ai refuses, and no version, which would hold installs back', () => {
     assert.equal(existsSync(join(KIT, 'bin')), false);
     assert.equal('version' in plugin, false);
+    assert.equal('version' in antigravity, false);
+    assert.equal(antigravity.name, plugin.name);
+    assert.match(antigravity.name, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   });
   it('is listed in the marketplace under its own name, and every old name leads to it', () => {
     assert.deepEqual(marketplace.plugins.map((entry) => entry.name), [plugin.name]);
@@ -75,16 +100,45 @@ describe('the plugin', () => {
   });
   it('registers hooks that exist', () => {
     for (const [, path] of read('hooks/hooks.json').matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/([^"\\]+)/g)) assert.ok(existsSync(join(KIT, path)), path);
+    const rootHooks = JSON.parse(read('hooks.json'));
+    const group = rootHooks[antigravity.name];
+    assert.ok(group && typeof group === 'object');
+    for (const eventName of ['SessionStart', 'PreInvocation', 'Stop']) {
+      assert.ok(Array.isArray(group[eventName]) && group[eventName].length > 0, `hooks.json ${eventName} must be a non-empty flat array`);
+      for (const handler of group[eventName]) {
+        assert.equal(typeof handler.command, 'string');
+        assert.equal('matcher' in handler, false);
+        assert.equal('hooks' in handler, false);
+        for (const [, path] of handler.command.matchAll(/(?:^|\s)\.\/([^\s"']+)/g)) assert.ok(existsSync(join(KIT, path)), path);
+      }
+    }
   });
   it('has subagents with a name, a model family and a description', () => {
-    for (const file of readdirSync(join(KIT, 'agents'))) {
-      const agent = frontmatter(`agents/${file}`);
-      assert.equal(agent.name, basename(file, '.md'));
+    assert.ok(Array.isArray(plugin.agents) && plugin.agents.length > 0);
+    for (const rel of plugin.agents) {
+      const path = rel.replace(/^\.\//, '');
+      assert.ok(existsSync(join(KIT, path)), rel);
+      const agent = frontmatter(path);
+      assert.equal(agent.name, basename(path, '.md'));
+      assert.equal(typeof agent.description, 'string');
+      assert.equal(typeof agent.tools, 'string');
       assert.match(agent.model, /^(haiku|sonnet|opus)$/);
+    }
+    const topAgents = readdirSync(join(KIT, 'agents'), { withFileTypes: true }).filter((entry) => entry.isFile() && entry.name.endsWith('.md'));
+    assert.ok(topAgents.length > 0);
+    for (const entry of topAgents) {
+      const agent = frontmatter(`agents/${entry.name}`);
+      assert.equal(agent.name, basename(entry.name, '.md'));
+      assert.equal(typeof agent.description, 'string');
+      assert.match(agent.model, /^(inherit|flash_lite|flash|pro)$/);
+      assert.equal(agent.mainAgent, 'false');
+      assert.equal(agent.subagent, 'true');
+      assert.ok(Array.isArray(agent.tools) && agent.tools.length > 0);
+      for (const tool of agent.tools) assert.doesNotMatch(tool, /^(Read|Grep|Glob|Bash|Edit|Write|Agent)$/);
     }
   });
   it('holds agent instructions at the root only, because a session that reads a nested one obeys it', () => {
-    const nested = files.filter((path) => /\/(AGENTS|CLAUDE)\.md$|\/\.(claude|agents)\//.test(path));
+    const nested = files.filter((path) => /\/(AGENTS|CLAUDE|GEMINI)\.md$|\/\.(claude|agents|gemini)\//.test(path));
     assert.deepEqual(nested, []);
   });
 });
@@ -111,7 +165,7 @@ it("a flow's types, agents and limits are the same in the code, the docs and the
 });
 
 it('no file names a model version', () => {
-  const versioned = files.filter((path) => !path.startsWith('reports/') && !path.startsWith('tests/') && /claude-(opus|sonnet|haiku|fable)-\d/.test(read(path)));
+  const versioned = files.filter((path) => !path.startsWith('reports/') && !path.startsWith('tests/') && /claude-(opus|sonnet|haiku|fable)-\d|gemini-\d|gpt-\d/.test(read(path)));
   assert.deepEqual(versioned, []);
 });
 

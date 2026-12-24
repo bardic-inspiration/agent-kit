@@ -31,7 +31,7 @@ async function exercise(t, mode) {
   const run = (...args) => execFileSync('codex', ['plugin', ...args], options);
   const market = repo(t);
   const source = market.cwd;
-  for (const item of ['.claude-plugin', 'agents', 'docs', 'hooks', 'scripts', 'skills']) {
+  for (const item of ['.claude-plugin', '.antigravity-plugin', 'agents', 'docs', 'hooks', 'hooks.json', 'scripts', 'skills']) {
     cpSync(join(KIT, item), join(source, item), { recursive: true });
   }
   if (mode === 'git') {

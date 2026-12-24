@@ -15,8 +15,14 @@ function fingerprint(git, root) {
   return hash.digest('hex');
 }
 
-runHook(({ event, root, policy }) => {
-  if (event.stop_hook_active || policy.quickChecks.length === 0) return;
+runHook(({ event, root, policy, host }) => {
+  if (policy.quickChecks.length === 0) return;
+  if (host === 'antigravity') {
+    if (event.continuationActive) return;
+    if (event.terminationReason && event.terminationReason !== 'NO_TOOL_CALL') return;
+  } else if (event.stop_hook_active) {
+    return;
+  }
   const git = gitIn(root);
   const pull = localPull(git, policy);
   if (pull.paths.length === 0 || classify(policy, pull).docsOnly) return;
@@ -24,13 +30,15 @@ runHook(({ event, root, policy }) => {
   const memo = join(git('rev-parse', '--path-format=absolute', '--git-dir'), 'kit-quick-checks');
   const work = fingerprint(git, root);
   const previous = existsSync(memo) ? readFileSync(memo, 'utf8') : '';
+  const retried = host === 'antigravity' ? event.continuationActive : event.stop_hook_active;
   // Hosts without the retry flag must not keep blocking identical work forever.
-  if (previous === work || (event.stop_hook_active == null && previous === 'blocked:' + work)) return;
+  if (previous === work || (retried == null && previous === 'blocked:' + work)) return;
   for (const command of policy.quickChecks) {
     const result = runCommand(command, { cwd: root, tail: 40 });
     if (!result.ok) {
-      if (event.stop_hook_active == null) writeFileSync(memo, 'blocked:' + work);
-      return console.log(JSON.stringify({ decision: 'block', reason: `\`${command}\` fails on the work so far. Fix the cause, or say why it can't be fixed here.\n\n${result.output}` }));
+      if (retried == null) writeFileSync(memo, 'blocked:' + work);
+      const decision = host === 'antigravity' ? 'continue' : 'block';
+      return console.log(JSON.stringify({ decision, reason: `\`${command}\` fails on the work so far. Fix the cause, or say why it can't be fixed here.\n\n${result.output}` }));
     }
   }
   writeFileSync(memo, work);

@@ -58,5 +58,6 @@ One PR each, with `/agent-kit:adopt`. core and ttrpg-library land every PR by sq
 
 ## Open
 
+- **Antigravity built, live host verification left:** native plugin manifest (`.antigravity-plugin/plugin.json`), root `hooks.json`, native subagents (`agents/`), `.agents/skills.json`, standalone `kit pack`, and `references/antigravity.md` guides are in place. Live `agy plugin validate` and a Remote Agents run still need verification on a host with Antigravity installed; Antigravity transcript parsing (`PreInvocation` token count) is tracked in `#9`, and portable flows/adoption/Sentinel (`environment.json` template sync, non-Claude orchestration) in `#7`.
 - **The fourth platform.** Commits show Claude Code, Codex and Antigravity. Any agent that reads `~/.agents/skills/` is covered; another needs its own install steps.
 - **Untested:** a whole sentinel run, one that follows a flow with parallel lanes, writing "blocked by" links on GitHub, whether the sessions it starts load the kit, Codex in the cloud, and a repo calling the kit's workflows from outside.

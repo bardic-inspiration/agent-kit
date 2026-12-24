@@ -18,7 +18,7 @@ The process bardic-inspiration projects share, for people and their coding agent
 | `adopt` | You want a repo, new or old, on the kit. |
 | `check` | You want to know whether the kit is loaded and current. |
 
-In Claude Code their names start with `agent-kit:`, as in `/agent-kit:sentinel #43`. Two read-only subagents come along: `reader` for wide searches and `ci-triage` for long failing logs.
+When installed as a plugin, their names start with `agent-kit:`, as in `/agent-kit:check` (or `$agent-kit:check` in Codex). Two read-only subagents come along: `reader` for wide searches and `ci-triage` for long failing logs.
 
 ## Install
 
@@ -47,7 +47,27 @@ Start a fresh session in the target project. Look for nine names under `agent-ki
 
 **Hosted Codex.** Check the host's skill list in a fresh session. A CLI installed inside a cloud machine only proves discovery for that CLI. Where plugin installation is unavailable, keep a complete checkout alongside the project, point the agent at the relevant `skills/<name>/SKILL.md` and run its scripts by absolute path from the project. Follow the manual checks and handover instructions. Hosted plugin sync is unverified.
 
-**Antigravity and other agents that read `~/.agents/skills/`.** Clone the kit and link its skills:
+**Antigravity (local App, CLI and IDE extensions).** Install the native plugin from GitHub or a local clone:
+
+```bash
+agy plugin install https://github.com/bardic-inspiration/agent-kit
+# Or, from a local clone:
+# agy plugin install ~/agent-kit
+```
+
+Validate or inspect with `agy plugin validate .` and `agy plugin list`, then invoke `/agent-kit:check` in a session (plugin namespacing keeps the kit's skills separate from Antigravity's built-in `/grill-me`). Global installs via `agy plugin install` are trusted; workspace-level installs need Workspace Trust. To update, reinstall with `agy plugin install https://github.com/bardic-inspiration/agent-kit` (or `git -C ~/agent-kit pull` and reinstall from the clone), then check again in a fresh session.
+
+**Antigravity Remote Agents (cloud).** Local and GitHub plugins do not carry over to Remote Agents, and plugin hooks do not run there. Choose either route:
+
+1. **Personal skills (every Remote project):** pack self-contained skill folders and upload them via **Plugins > Skills > + Add Skill**:
+
+   ```bash
+   node scripts/kit.mjs pack ../agent-kit-packed
+   ```
+
+2. **Repo-attached (per Remote project):** attach `bardic-inspiration/agent-kit` as a GitHub repository resource on the project. Remote Agents discovers all 9 skills through [`.agents/skills.json`](.agents/skills.json) (note that attaching the repo also injects `agent-kit/AGENTS.md` into session rules).
+
+**Other agents that read `~/.agents/skills/`.** Clone the kit and link its skills:
 
 ```bash
 git clone https://github.com/bardic-inspiration/agent-kit ~/agent-kit
@@ -91,5 +111,6 @@ The skills run these for you, and CI runs some of them too. `node scripts/kit.mj
 | `kit rulesets [show, check or apply]` | Compares GitHub's branch rules with the policy, or sets them |
 | `kit clean-branches [--delete]` | Lists finished throwaway branches, or deletes them |
 | `kit init` | Adds the starting files to a repo |
+| `kit pack <folder>` | Packs self-contained skill folders for upload |
 
 To change the kit, read [`AGENTS.md`](AGENTS.md).
