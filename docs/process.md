@@ -75,7 +75,21 @@ The rest is for the sessions that come after: a complete **Summary**, and **Test
 | How a PR into `main` merges, no force push, required checks | GitHub ruleset | Everyone |
 | Title, description, allowed paths, no spikes | The kit's workflow in CI | Everyone |
 | Step PRs squash, only after the full gate, and name their task | `kit gate --merge` | Sentinel |
-| Context budget, quick checks, session setup | Plugin hooks | Claude Code with the kit |
+| Context budget, quick checks, session setup | Plugin hooks | Hosts that deliver [compatible events](#session-hooks) and allow the hooks |
 | Everything else | Prose in a skill or `AGENTS.md` | Agents that read it |
 
 A rule that must hold for everyone belongs in the first two rows, because a contributor may not have the kit.
+
+## Session hooks
+
+Only the stamp runs without a project policy. Inspect the repository and its policy commands before allowing hooks. The Codex CLI test checks registration and untrusted status. Tests feed simulated events to the scripts. Execution by Codex, including tool matching, context injection and stop retries, remains unverified. Use these fallbacks whenever a hook is unavailable or silent.
+
+- **Startup.** Check the branch against the intended remote base. Inspect the environment's setup log or dependencies before running missing policy setup steps. Claude remote sessions keep their automatic setup. Codex may already be provisioned, so setup runs automatically only if the launcher supplies `AGENT_KIT_SETUP=needed` to the hook. Use `ready` to skip setup on either host. A successful setup is remembered for the latest session ID and commands in this worktree. A failure is reported and can be retried.
+- **Context.** Start a bounded session with `kit-role: worker` or `kit-role: review` on its own line in the first user message. After Bash calls the hook samples Claude message usage or Codex rollout events. For Codex it uses the last call and caps the budget at 75% of a reported context window, reserving a quarter for finishing and handover. This estimate cannot predict compaction. Missing transcripts, an unreadable first prompt or different event formats can leave the hook silent. Check available space at every milestone and before long logs. If unknown, work one small section at a time, keep a checkpoint and hand over before starting a section that might overflow. A reviewer records evidence and remaining scope without committing or pushing.
+- **Stop.** Run the policy's quick checks manually before stopping if delivery is uncertain. Fix failures and rerun, or report the blocker. The hook skips a retry marked `stop_hook_active`. Without that flag it requests a correction once per unchanged failing snapshot. A successful check is reused until work changes. Always run full verification before pushing.
+
+## One task in Codex
+
+Use the namespaced skills from the [installation guide](../README.md#install). Start with [planning](../skills/write-spec/references/codex.md), then [build one filed task](../skills/next-subissue/references/codex.md) and give the PR to a [fresh reviewer](../skills/review-build/references/codex.md). For interviews keep the shared one-question cadence. For [evaluation](../skills/evaluate/references/codex.md) carry the evidence into the next round.
+
+Run `node --test tests/everyday.test.mjs` to rehearse the handoff. It files a fixture plan, verifies an assigned branch against an integration branch, follows a failing check through a correction and verifies the merged result without merging. A separate clone recovers the deleted spec, traces a claim and identifies an unsettled rounding rule. Git and the skill scripts run locally. GitHub and CI are simulated. This tests the available operations, leaving live publication and independent model judgment unverified.

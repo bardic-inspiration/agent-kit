@@ -9,7 +9,7 @@ The output is a spec PR and a filed plan, ready for [`next-subissue`](../next-su
 
 Design and order live apart. The **design** goes into the repo's spec (`SPEC.md` or `spec/`), where it stays until it is built. The **plan issue** holds only the order: which task builds which part, and what depends on what.
 
-`kit` below is `node <this skill's folder>/scripts/kit.mjs`, run from inside the repo. For steps that depend on your platform, read [`references/claude-code.md`](references/claude-code.md) if you are Claude Code.
+`kit` below is `node <this skill's folder>/scripts/kit.mjs`, run from inside the repo. For steps that depend on your platform, read [`references/claude-code.md`](references/claude-code.md) if you are Claude Code. In Codex read [the Codex steps](references/codex.md) before starting.
 
 ## 1. Inventory
 
@@ -31,7 +31,7 @@ Done when every choice is decided or is an open question in the spec that no tas
 
 ## 4. Write the design
 
-On a `docs/` branch, add the design to the spec in the present tense, each section naming the plan that builds it. For each piece:
+On a `docs/` branch (or the branch the host requires), add the design to the spec in the present tense, each section naming the plan that builds it. For each piece:
 
 - **What** it is and why, in terms of who uses it.
 - **Shape:** exact names, types, paths and keys wherever they are new.
@@ -43,7 +43,7 @@ Tasks point at the spec and never restate it. Commit and push the branch before 
 ## 5. Divide
 
 - **One task is one PR** that leaves the branch working, with its part of the design moved from the spec into `docs/`.
-- **Size each for one session of about 200k tokens.** A change that touches every ruleset, every page or every doc is several tasks, split by what it touches.
+- **Size each for one session.** Stay below the project budget and the available space before compaction, including research, verification and handover. Use 200k tokens only as an upper planning estimate when that fits. With unknown limits, split at the smallest independently testable change. A change that touches every ruleset, every page or every doc is several tasks, split by what it touches.
 - **A task depends on another only when it uses what that one builds.** Foundations first, then their consumers, then cleanup. Among equals, lowest risk first.
 - **Run in order, or as a flow.** Tasks run one at a time by default. Write a [flow](../../docs/flow.md) when tasks can run side by side, a review is worth having before the end, or a task needs a different agent.
 

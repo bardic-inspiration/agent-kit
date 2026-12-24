@@ -30,7 +30,24 @@ In Claude Code their names start with `agent-kit:`, as in `/agent-kit:sentinel #
 claude plugin install agent-kit --marketplace bardic-inspiration/agent-kit
 ```
 
-**Codex, Antigravity and other agents that read `~/.agents/skills/`.** Clone the kit and link its skills:
+**Codex CLI.** Install the native plugin. Choose one marketplace source.
+
+```bash
+codex plugin marketplace add https://github.com/bardic-inspiration/agent-kit.git
+# Or, for an existing local checkout, use this instead of the line above
+# codex plugin marketplace add /absolute/path/to/agent-kit
+codex plugin add agent-kit@agent-kit
+```
+
+Start a fresh session in the target project. Look for nine names under `agent-kit:` and invoke `$agent-kit:check`. A project can keep its own `check`. Plain skill links failed discovery on the [tested CLI](reports/2026-12-24-codex-compatibility.md). Review hook commands before deciding whether to trust them. Skills work independently of hook trust.
+
+- For a Git source, run `codex plugin marketplace upgrade agent-kit`. For a checkout, update its files first. In both cases run `codex plugin add agent-kit@agent-kit` again to refresh the cached copy, then restart and check.
+- For a missing or stale copy inspect `codex plugin marketplace list` and `codex plugin list`. To reinstall or switch sources, remove the cached plugin with `codex plugin remove agent-kit@agent-kit`, then `codex plugin marketplace remove agent-kit` and install again. Keep project skills intact.
+- Run `node --test tests/codex.test.mjs` in this repo for isolated local and Git installation tests (the Git URL resolves to a disposable local repo). They skip if Codex is absent and use no account or model turn.
+
+**Hosted Codex.** Check the host's skill list in a fresh session. A CLI installed inside a cloud machine only proves discovery for that CLI. Where plugin installation is unavailable, keep a complete checkout alongside the project, point the agent at the relevant `skills/<name>/SKILL.md` and run its scripts by absolute path from the project. Follow the manual checks and handover instructions. Hosted plugin sync is unverified.
+
+**Antigravity and other agents that read `~/.agents/skills/`.** Clone the kit and link its skills:
 
 ```bash
 git clone https://github.com/bardic-inspiration/agent-kit ~/agent-kit
@@ -44,7 +61,7 @@ New-Item -ItemType Directory -Force "$HOME\.agents\skills" | Out-Null
 Get-ChildItem "$HOME\agent-kit\skills" | ForEach-Object { New-Item -ItemType Junction -Path "$HOME\.agents\skills\$($_.Name)" -Target $_.FullName }
 ```
 
-`git -C ~/agent-kit pull` updates them. The hooks run in Claude Code only.
+`git -C ~/agent-kit pull` updates them. Links alone do not install hooks.
 
 The scripts need Node 22, git and the [GitHub CLI](https://cli.github.com), signed in.
 

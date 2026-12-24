@@ -1,16 +1,26 @@
 // SessionStart: in a cloud session, runs the policy's setup so its checks can run; everywhere, says
 // when the branch is one that work shouldn't start from.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { gitIn, runCommand } from '../lib/shell.mjs';
 import { runHook } from './input.mjs';
 
-runHook(({ root, policy }) => {
+runHook(({ event, root, policy }) => {
   const git = gitIn(root);
   const notes = [];
 
-  if (process.env.CLAUDE_CODE_REMOTE === 'true') {
-    for (const command of policy.setup) {
-      const result = runCommand(command, { cwd: root, tail: 20 });
-      if (!result.ok) notes.push(`Setup failed, so checks may not run: \`${command}\`\n${result.output}`);
+  // Codex can be local or pre-provisioned. Only run setup on an explicit signal.
+  const setup = process.env.AGENT_KIT_SETUP;
+  const needed = setup === 'needed' || (!setup && process.env.CLAUDE_CODE_REMOTE === 'true');
+  if (needed && policy.setup.length) {
+    const memo = join(git('rev-parse', '--path-format=absolute', '--git-dir'), 'kit-setup');
+    const key = JSON.stringify([event.session_id, policy.setup]);
+    if (!event.session_id || !existsSync(memo) || readFileSync(memo, 'utf8') !== key) {
+      for (const command of policy.setup) {
+        const result = runCommand(command, { cwd: root, tail: 20 });
+        if (!result.ok) notes.push(`Setup failed, so checks may not run: \`${command}\`\n${result.output}`);
+      }
+      if (event.session_id && !notes.length) writeFileSync(memo, key);
     }
   }
 

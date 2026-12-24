@@ -23,10 +23,15 @@ runHook(({ event, root, policy }) => {
 
   const memo = join(git('rev-parse', '--path-format=absolute', '--git-dir'), 'kit-quick-checks');
   const work = fingerprint(git, root);
-  if (existsSync(memo) && readFileSync(memo, 'utf8') === work) return;
+  const previous = existsSync(memo) ? readFileSync(memo, 'utf8') : '';
+  // Hosts without the retry flag must not keep blocking identical work forever.
+  if (previous === work || (event.stop_hook_active == null && previous === 'blocked:' + work)) return;
   for (const command of policy.quickChecks) {
     const result = runCommand(command, { cwd: root, tail: 40 });
-    if (!result.ok) return console.log(JSON.stringify({ decision: 'block', reason: `\`${command}\` fails on the work so far. Fix the cause, or say why it can't be fixed here.\n\n${result.output}` }));
+    if (!result.ok) {
+      if (event.stop_hook_active == null) writeFileSync(memo, 'blocked:' + work);
+      return console.log(JSON.stringify({ decision: 'block', reason: `\`${command}\` fails on the work so far. Fix the cause, or say why it can't be fixed here.\n\n${result.output}` }));
+    }
   }
   writeFileSync(memo, work);
 });
