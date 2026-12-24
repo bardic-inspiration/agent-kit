@@ -57,7 +57,7 @@ export function printed(run) {
 }
 
 export const runHook = (name, event, env = {}) =>
-  spawnSync(process.execPath, [join(KIT, 'scripts/hooks', `${name}.mjs`)], { input: JSON.stringify(event), encoding: 'utf8', env: { ...process.env, CLAUDE_CODE_REMOTE: '', ...env } });
+  spawnSync(process.execPath, [join(KIT, 'scripts/hooks', `${name}.mjs`)], { input: JSON.stringify(event), encoding: 'utf8', env: { ...process.env, CLAUDE_CODE_REMOTE: '', AGENT_KIT_SETUP: '', ...env } });
 
 // Later than any date a test writes, and later with each merge.
 let merges = 0;

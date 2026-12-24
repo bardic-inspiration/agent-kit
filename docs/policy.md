@@ -6,16 +6,16 @@
 
 | Key | Default | Means |
 |---|---|---|
-| `setup` | none | Commands that prepare a fresh checkout, such as `npm ci`. Run at the start of a cloud session and by `kit gate`. |
+| `setup` | none | Commands that prepare a fresh checkout, such as `npm ci`. Run by `kit gate` and on [startup](process.md#session-hooks) when needed. |
 | `checks` | none | The full gate, run by `kit verify` and `kit gate`. |
 | `docsChecks` | none | What a docs-only change runs in place of `checks`. |
-| `quickChecks` | none | Fast commands, such as a typecheck. Claude Code runs them before a turn ends when files have changed, and goes on working if one fails. |
+| `quickChecks` | none | Fast commands, such as a typecheck. The Stop hook checks changed code and requests a correction on failure. |
 | `docs` | `{ "paths": ["**/*.md"], "except": [] }` | Which paths count as documentation. Except any that a test or build reads. |
 | `groups` | none | Named sets of paths. CI gets the names a PR touches, to choose jobs by. |
 | `title` | Conventional Commits, 72 characters | The title's `pattern`, a `help` line for when it doesn't match, and its `max` length. |
 | `requiredChecks` | none | Check names GitHub must see pass before a merge. |
 | `strictChecks` | `true` | Whether a branch must be up to date with `main` to merge. |
-| `budget` | `300000` | Tokens of context after which a worker or reviewer is told to hand over. |
+| `budget` | `300000` | Upper limit for worker and reviewer context. Hand over earlier for smaller windows or early compaction. |
 | `cleanup` | `spike/**` and `**/*-screenshots`, 14 days | Throwaway branches to delete once their PRs are closed and they are that old. |
 | `defaultBranch` | `main` | |
 | `kinds` | see [Kinds of PR](process.md#kinds-of-pr) | Changes to the built-in kinds, and a repo's own. |

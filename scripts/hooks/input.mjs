@@ -3,11 +3,12 @@ import { loadPolicy } from '../lib/policy.mjs';
 import { gitIn } from '../lib/shell.mjs';
 
 /**
- * The event Claude Code passes on stdin, with the repo's root and policy. Null when the repo has no
+ * The event the host passes on stdin, with the repo's root and policy. Null when the repo has no
  * policy file: the plugin loads in every session, and its hooks act only where a repo opted in.
  */
 export function hookInput() {
   const event = JSON.parse(readFileSync(0, 'utf8'));
+  if (typeof event?.cwd !== 'string' || !event.cwd) return null;
   const root = gitIn(event.cwd).try('rev-parse', '--show-toplevel');
   if (!root) return null;
   const policy = loadPolicy(root);

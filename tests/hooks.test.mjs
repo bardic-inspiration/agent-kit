@@ -109,3 +109,57 @@ describe('quick checks', () => {
     assert.equal(readFileSync(join(cwd, '.git/runs'), 'utf8'), 'xx');
   });
 });
+
+describe('Codex hook fixtures (simulated events)', () => {
+  it('requires a setup signal and retries failures without repeating successful setup', (t) => {
+    const { cwd } = repo(t, {
+      [POLICY]: { setup: 'node setup.js' },
+      'setup.js': "const fs = require('fs'); fs.appendFileSync('.git/runs','x'); if (!fs.existsSync('ready')) process.exit(1)",
+    });
+    const event = { hook_event_name: 'SessionStart', source: 'startup', session_id: randomUUID(), cwd };
+    const start = (setup) => runHook('session-start', event, { AGENT_KIT_SETUP: setup });
+    start('');
+    start('ready');
+    assert.equal(existsSync(join(cwd, '.git/runs')), false);
+    assert.match(start('needed').stdout, /Setup failed/);
+    write(cwd, { ready: '' });
+    assert.doesNotMatch(start('needed').stdout, /Setup failed/);
+    start('needed');
+    assert.equal(readFileSync(join(cwd, '.git/runs'), 'utf8'), 'xx');
+  });
+
+  it('uses last-call usage, reserves handover space and leaves reviewers read-only', (t) => {
+    const { cwd } = repo(t, { [POLICY]: {} });
+    const event = { hook_event_name: 'PostToolUse', tool_name: 'Bash', session_id: randomUUID(), cwd, transcript_path: join(cwd, 'rollout.jsonl') };
+    function at(total_tokens, message = 'kit-role: review\nInspect this branch') {
+      const info = { model_context_window: 100000, total_token_usage: { total_tokens: 900000 }, last_token_usage: { total_tokens } };
+      const entries = [{ type: 'session_meta' }, { type: 'event_msg', payload: { type: 'user_message', message } }, { type: 'event_msg', payload: { type: 'token_count', info } }];
+      write(cwd, { 'rollout.jsonl': entries.map((entry) => JSON.stringify(entry)).join('\n') + '\n{' });
+      return runHook('budget', event).stdout;
+    }
+    assert.equal(at(90000, 'Ordinary session'), '');
+    assert.match(at(undefined), /usage unknown/);
+    assert.equal(at(undefined), '');
+    assert.equal(at(74000), '');
+    const notice = at(75000);
+    assert.match(notice, /Change nothing/);
+    assert.doesNotMatch(notice, /commit|push/);
+    assert.equal(at(76000), '');
+    event.session_id = randomUUID();
+    assert.match(at(80000, 'kit-role: worker'), /commit and push/);
+  });
+
+  it('blocks a failed stop once, accepts a fix and checks a later change', (t) => {
+    const { cwd } = repo(t, { [POLICY]: { quickChecks: 'node test.js' } });
+    const stop = (stop_hook_active) => runHook('quick-checks', { hook_event_name: 'Stop', session_id: 'worker', cwd, stop_hook_active }).stdout;
+    write(cwd, { 'test.js': 'process.exit(1)' });
+    assert.equal(JSON.parse(stop(false)).decision, 'block');
+    assert.equal(stop(true), '');
+    assert.equal(JSON.parse(stop()).decision, 'block');
+    assert.equal(stop(), '');
+    write(cwd, { 'test.js': 'process.exit(0)' });
+    assert.equal(stop(false), '');
+    write(cwd, { 'test.js': 'process.exit(2)' });
+    assert.equal(JSON.parse(stop(false)).decision, 'block');
+  });
+});
