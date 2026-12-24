@@ -2,12 +2,14 @@
 //
 //   plan.md            the plan itself (left out when it extends an existing plan issue)
 //   T1.md, T2.md ...   its tasks, in build order
-//   <lane>/lane.md     a lane, and the tasks beside it, for work that runs in parallel
+//   flow.json          which tasks run side by side, and who runs each (left out when they run in order)
+//   <lane>/lane.md     a lane with a parent issue of its own, and its tasks; for a plan with no flow
 //
 // Bodies refer to each other as #PLAN, #T1 or #<lane>, and get the real numbers when filed.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { KitError } from './errors.mjs';
+import { flowProblems } from './flow.mjs';
 
 const byName = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 // Not preceded by a path, so a link such as docs/x.md#api is left alone.
@@ -18,6 +20,25 @@ function readDraft(path, key) {
   const title = /^#\s+(.+)$/.exec(first)?.[1].trim();
   if (!title) throw new KitError(`${path} must start with "# <issue title>".`);
   return { key, title, body: rest.join('\n').trim(), children: [] };
+}
+
+/** A flow from its text, once it holds. `where` names it in the error. */
+export function parseFlow(text, where) {
+  let raw;
+  try {
+    raw = JSON.parse(text);
+  } catch (error) {
+    throw new KitError(`The flow in ${where} is not valid JSON: ${error.message}`);
+  }
+  const problems = flowProblems(raw);
+  if (problems.length > 0) throw new KitError(`The flow in ${where} needs fixing:\n${problems.map((problem) => `  - ${problem}`).join('\n')}`);
+  return raw;
+}
+
+/** The drafted flow, or undefined when the plan's tasks simply run in order. */
+export function readFlow(folder) {
+  const path = join(folder, 'flow.json');
+  return existsSync(path) ? parseFlow(readFileSync(path, 'utf8'), path) : undefined;
 }
 
 export function readPlan(folder) {
@@ -33,6 +54,7 @@ export function readPlan(folder) {
     .filter((name) => statSync(join(folder, name)).isDirectory())
     .map((name) => ({ ...readDraft(join(folder, name, 'lane.md'), name), children: tasksIn(join(folder, name)) }));
   plan.children = [...tasksIn(folder), ...lanes];
+  plan.flow = readFlow(folder);
   return plan;
 }
 
@@ -57,6 +79,20 @@ export function planProblems(plan) {
       const at = siblings.findIndex((sibling) => sibling.key === reference);
       if (at >= siblings.indexOf(node) && at !== -1) problems.push(`${node.key} depends on ${reference}, which is built ${reference === node.key ? 'by itself' : 'later'}.`);
     }
+  }
+  if (plan.flow) problems.push(...flowMismatches(plan));
+  return problems;
+}
+
+/** Where a flow and the drafts beside it disagree. The flow alone says what waits for what. */
+function flowMismatches({ flow, children }) {
+  const problems = [];
+  const sessions = Object.keys(flow.sessions);
+  for (const key of sessions.filter((session) => !children.some((node) => node.key === session))) problems.push(`flow.json has ${key}, which has no file.`);
+  for (const node of children) {
+    if (node.children.length > 0) problems.push(`${node.key}/ is a lane folder: put its tasks beside flow.json, and give them "lane": "${node.key}" there.`);
+    else if (!sessions.includes(node.key)) problems.push(`${node.key} isn't in flow.json.`);
+    if (/^.*\bdepends on\b.*#/im.test(node.body)) problems.push(`${node.key} has a "Depends on" line: leave it out, because flow.json says what each session needs.`);
   }
   return problems;
 }

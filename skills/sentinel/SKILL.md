@@ -13,6 +13,8 @@ The orchestrator of a plan. It starts workers, gates and merges what they finish
 
 `#<plan> [<worker skill>] [<integration branch>]`: the plan issue, the skill each worker runs (`next-subissue` by default), and a branch to use in place of a new one.
 
+A plan may hold a [flow](../../docs/flow.md), which says what runs side by side, what kind of session each sub-issue is and which agent runs it. `kit next` reads it. Then read "Plans with a flow" below too; the worker skill comes from the flow.
+
 ## Standing rules
 
 - **Your authority is the integration branch.** `kit gate --merge` refuses PRs that a person merges, and the final PR is one of them.
@@ -49,6 +51,21 @@ The orchestrator of a plan. It starts workers, gates and merges what they finish
    When it reports findings to fix, start one worker: "Fix the findings in <comment link>, in one PR into `<integration branch>`. Check each against the code first, and say in the PR which you did not fix and why." Gate and merge that PR as in step 4. What is still open goes to the owner in the final PR. One round of review is the limit.
 6. **Open the final PR.** `kit final-pr <plan>` drafts it from what the merged PRs recorded. Replace every comment left in the draft, check out the integration branch and run `kit verify` for its Testing section, and open the PR into the default branch, titled for the plan. Lead "For the owner" with the calls most worth reversing. Add a Cost section listing each session's cost where your platform reports it. `kit check-pr <pr>` must pass.
 7. **Report** in one message: the final PR, and what needs the owner. Schedule nothing further.
+
+## Plans with a flow
+
+`kit next <plan>` prints a `ready` line for every sub-issue that can start now, with its type and agent, and a `waiting` line for the rest. The steps above hold, with these changes:
+
+- **Start every ready session** that isn't running, on the integration branch as it is then, with the model and effort its line gives. Each check covers all running sessions. After each merge or closed sub-issue, run `kit next` again and start what became ready.
+- **Merge one PR at a time.** When the gate says another PR now conflicts, its worker merges the integration branch in.
+- **`build`:** steps 3 and 4, with the skill the line names.
+- **`review`:** start a reviewer as in step 5, with the skill the line names: "Run the `<skill>` skill for sub-issue #<n> of plan #<plan>, on `<integration branch>`. Report only: change no file, and post the findings as one comment on #<n>." If there are findings to fix and fewer fixes so far than its `revise`, start a worker as in step 5, whose PR says `Part of #<n>` and closes nothing, and merge that PR. If a revision is still left, start a fresh reviewer on what the fix changed, and repeat. Close #<n> when a review finds nothing to fix, or the last revision has merged. The comments and merged PRs that name #<n> show how many revisions are used.
+- **`research`:** "kit-role: worker. Answer the question in #<n>. Change no file, and post the answer as one comment on #<n>." Close #<n> once it is posted.
+- **`owner`:** start nothing. Carry on with the rest. When only these are left to start and nothing is running, report what each needs and stop; the owner closes the issue and runs sentinel again.
+- **A stop condition stops one session,** and what waits for it. Finish the others, then report.
+- **Skip step 5.** The flow ends in its own review. When `kit next` says `next: none`, go to step 6.
+
+Close a sub-issue with `gh api -X PATCH repos/{owner}/{repo}/issues/<n> -f state=closed -f state_reason=completed`.
 
 ## Stop conditions
 

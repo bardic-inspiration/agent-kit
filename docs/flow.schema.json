@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "agent-kit flow",
+  "description": "Which sessions build a plan, what each waits for, and which agent runs it. docs/flow.md describes each key.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sessions"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "description": "What the page is called; the plan's title by default" },
+    "sessions": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "One entry per session, named by its draft (T1) or, once filed, its issue number",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": { "type": "string", "description": "For a sketch; the draft's or issue's title replaces it" },
+          "type": { "enum": ["build", "review", "research", "owner"], "default": "build" },
+          "needs": { "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }], "description": "The sessions that must be done before this one starts" },
+          "lane": { "type": "string", "description": "A name to group it under in the graph; it changes nothing else" },
+          "model": { "type": "string", "pattern": "^[a-z]+$", "description": "A model family, with no version" },
+          "effort": { "enum": ["low", "medium", "high", "xhigh", "max"] },
+          "skill": { "type": "string", "description": "The skill the session runs" },
+          "revise": { "type": "integer", "minimum": 0, "maximum": 3, "default": 1, "description": "For a review: how many times its findings are fixed" }
+        }
+      }
+    }
+  }
+}

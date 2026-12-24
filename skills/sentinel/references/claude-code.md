@@ -6,7 +6,8 @@ Sentinel needs a cloud session: starting and scheduling sessions exists only the
 
 | To | Call |
 |---|---|
-| Start a session | `create_session` with `source_url` the repository, `source_revision` the integration branch, and the model and effort below |
+| Start a session | `create_session` with `source_url` the repository, `source_revision` the integration branch, a `title` that starts with the sub-issue's number, and the model and effort below or from the flow |
+| Find the sessions you started | `list_sessions` with `children: true` |
 | Check later | `send_later`, 20 minutes out, then end the turn |
 | See how a session stands | `get_session`; its `status_bucket` says working, blocked, completed or failed |
 | Message a worker | `send_message` |
@@ -15,7 +16,7 @@ Sentinel needs a cloud session: starting and scheduling sessions exists only the
 
 Name kit skills in prompts by their full name, such as `/agent-kit:next-subissue`.
 
-Each `send_later` message must stand on its own: the plan, the worker skill, the integration branch, the worker's session id, its sub-issue, how many rounds its PR has failed, and "continue the agent-kit:sentinel skill at step 4".
+Each `send_later` message must stand on its own: the plan, the worker skill, the integration branch, the worker's session id, its sub-issue, how many rounds its PR has failed, and "continue the agent-kit:sentinel skill at step 4". With a flow, one message covers every running session, with these facts for each.
 
 Give `kit gate` a timeout of 600000 ms, or run it in the background; it runs the repo's full checks.
 
@@ -26,7 +27,7 @@ Give `kit gate` a timeout of 600000 ms, or run it in the background; it runs the
 | Worker | `sonnet` | `medium` | The task arrives specified, with testable criteria and a gate behind it. |
 | Reviewer | `opus` | `medium` | It has to doubt what the plan and the builders took for granted, over the whole build. |
 
-Name the family, never a version, so each role follows its family's latest model. The orchestrator runs on whatever the owner started it with.
+A plan's flow names the model and effort of each of its sessions; a fix after a review runs on the worker's. Name the family, never a version, so each role follows its family's latest model. The orchestrator runs on whatever the owner started it with.
 
 ## Context
 

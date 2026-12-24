@@ -1,13 +1,14 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { KitError } from '../lib/errors.mjs';
+import { flowBlock, withIssueNumbers } from '../lib/flow.mjs';
 import { connect } from '../lib/github.mjs';
 import { flatten, planProblems, readPlan, withNumbers } from '../lib/plan-files.mjs';
 import { subIssues } from '../lib/plan-issue.mjs';
 
 /**
  * Files a drafted plan: creates the issues, replaces #T1-style references with real numbers, links
- * the sub-issues in order and checks the result. What has been filed is kept in filed.json beside the
+ * the sub-issues in order and checks the result. A flow goes into the plan issue. What has been filed is kept in filed.json beside the
  * drafts, so a run that stops halfway can be repeated without filing anything twice.
  */
 export function filePlan({ cwd, args, options, github }) {
@@ -16,6 +17,7 @@ export function filePlan({ cwd, args, options, github }) {
   const plan = readPlan(folder);
   const problems = planProblems(plan);
   if (!plan.title && !options.plan) problems.push('There is no plan.md: write one, or pass --plan <existing issue>.');
+  if (plan.flow && options.plan) problems.push("An existing plan's flow is in its issue: add the new sessions there, and leave flow.json out.");
   if (problems.length > 0) throw new KitError(`The drafts need fixing before anything is filed:\n${problems.map((problem) => `  - ${problem}`).join('\n')}`);
 
   const print = (node, depth = 0) => {
@@ -41,7 +43,8 @@ export function filePlan({ cwd, args, options, github }) {
 
   const numbers = Object.fromEntries(Object.entries(filed).map(([key, issue]) => [key, issue.number]));
   for (const node of flatten(plan)) {
-    if (node.title) api.patch(`/issues/${filed[node.key].number}`, { title: node.title, body: withNumbers(node.body, numbers) });
+    const flow = node.flow ? `\n\n## Flow\n\n${flowBlock(withIssueNumbers(node.flow, numbers))}` : '';
+    if (node.title) api.patch(`/issues/${filed[node.key].number}`, { title: node.title, body: withNumbers(node.body, numbers) + flow });
   }
 
   for (const parent of flatten(plan).filter((node) => node.children.length > 0)) {

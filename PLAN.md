@@ -34,7 +34,7 @@ On December 24, Reif left most open questions to the kit's author, who decided:
 1. **Add the renamed plugin on claude.ai,** in place of `kit`, and run `/agent-kit:check` in a new session.
 2. **Turn on this repo's rules:** `node scripts/kit.mjs rulesets apply`. Then try to squash a PR, from the button and through the API. A [community thread](https://github.com/orgs/community/discussions/184410) says the button can still offer a method that a ruleset forbids.
 3. **Move core onto the kit,** as the first of the repos below.
-4. **Run one plan with sentinel on core, then run the experiment:** a similar plan built by one long session, with the same reviewer. Compare cost, time and defects found. Add no more to the orchestration until then.
+4. **Run one plan with sentinel on core, then run the experiment:** a similar plan built by one long session, with the same reviewer. Compare cost, time and defects found. Reif asked for [flows](docs/flow.md) on December 24, ahead of this; add nothing else to the orchestration until then.
 5. **Turn off the account copies** of `ask-me`, `asking`, `grill-me` and `grilling`.
 6. **Set `BASH_DEFAULT_TIMEOUT_MS` to `600000`** in the cloud environment, so that long checks aren't polled.
 7. **Install on one device per platform** and confirm that each loads the skills.
@@ -57,4 +57,4 @@ One PR each, with `/agent-kit:adopt`. core and ttrpg-library land every PR by sq
 ## Open
 
 - **The fourth platform.** Commits show Claude Code, Codex and Antigravity. Any agent that reads `~/.agents/skills/` is covered; another needs its own install steps.
-- **Untested:** a whole sentinel run, whether the sessions it starts load the kit, Codex in the cloud, and a repo calling the kit's workflows from outside.
+- **Untested:** a whole sentinel run, one that follows a flow with parallel lanes, whether the sessions it starts load the kit, Codex in the cloud, and a repo calling the kit's workflows from outside.

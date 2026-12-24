@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flow</title>
+<meta name="claude:search" content="A flow chart of the agent sessions that build a plan: which run side by side, which wait, and where reviews send work back. Select a session to see its agent and what it waits for, or edit the JSON and watch the graph change.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b1020,#e8ecfa);--soft:light-dark(#525b78,#9da7c6);--line:light-dark(#8e98b8,#5c678c);--zone:light-dark(#eef2ff,#141a30);--card:light-dark(#fff,#1b2340);--strip:light-dark(#1240e0,#16206b);
+--build:light-dark(#1240e0,#8ea6ff);--review:light-dark(#b0125f,#ff8fc0);--research:light-dark(#00707a,#5fd4dd);--owner:light-dark(#a84300,#ffa766)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+header{background:var(--strip);color:#fff;padding:18px max(16px,3vw)}
+h1{margin:0;font-size:clamp(22px,4vw,32px);line-height:1.1}
+header p{margin:6px 0 0}
+main{padding:0 max(16px,3vw) 40px}
+.graph{overflow-x:auto;padding:20px 0}
+.stage{position:relative;margin:0 auto}
+.stage svg{position:absolute;inset:0;overflow:visible;pointer-events:none}
+.lane{position:absolute;background:var(--zone);border-radius:10px;padding:5px 12px;font-size:14px;font-weight:600;color:var(--soft)}
+.card{position:absolute;display:flex;flex-direction:column;gap:2px;text-align:start;font:inherit;font-size:14px;line-height:1.3;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;cursor:pointer}
+.card b{flex:none;display:-webkit-box;-webkit-line-clamp:var(--lines,2);-webkit-box-orient:vertical;overflow:hidden}
+.card small{font-size:13px;color:var(--soft);margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:var(--type)}
+.card.ready{border-color:var(--type);box-shadow:0 0 0 2px var(--type)}
+.card.done{border-style:dashed;background:transparent}.card.done b{color:var(--soft)}
+.card[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
+.end{position:absolute;display:grid;place-items:center;background:var(--ink);color:var(--bg);border-radius:20px;font-size:14px;font-weight:600}
+path{fill:none;stroke:var(--line);stroke-width:1.6}path.on{stroke:var(--ink);stroke-width:2.6}path.loop{stroke:var(--review)}
+marker path{fill:var(--line);stroke:none}marker.on path{fill:var(--ink)}marker.loop path{fill:var(--review)}
+#detail{position:sticky;bottom:0;max-height:45vh;overflow-y:auto;background:var(--bg);border-top:1px solid var(--line);padding:14px 0}
+@media(max-width:640px){.stage{--lines:3}}
+h2{margin:0 0 4px;font-size:20px;line-height:1.25}#detail p{margin:0 0 12px;color:var(--soft)}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 18px;margin:0}dt{color:var(--soft)}dd{margin:0}
+a{color:var(--build)}
+details{border-top:1px solid var(--line)}summary{padding:12px 0;font-weight:600;cursor:pointer}
+textarea{width:100%;height:min(60vh,520px);font:16px/1.45 ui-monospace,monospace;color:inherit;background:var(--zone);border:1px solid var(--line);border-radius:8px;padding:12px;resize:vertical;white-space:pre;overflow:auto}
+#copy{min-height:44px;margin-top:8px;padding:0 18px;font:inherit;font-weight:600;color:#fff;background:var(--strip);border:0;border-radius:8px;cursor:pointer}
+#problems{margin:0;padding:0 0 0 20px;color:var(--review)}#problems:not(:empty){padding-block:12px}
+:focus-visible{outline:3px solid var(--build);outline-offset:3px}
+</style>
+</head>
+<body>
+<header><h1 id="name"></h1><p id="sum"></p></header>
+<main>
+<ul id="problems" role="status"></ul>
+<div class="graph" id="graph"><div class="stage" id="stage"></div></div>
+<section id="detail" aria-live="polite"></section>
+<details><summary>Edit the flow</summary>
+<textarea id="json" aria-label="The flow as JSON" spellcheck="false" autocapitalize="off"></textarea>
+<button id="copy" type="button">Copy JSON</button>
+</details>
+</main>
+<script>/*DAGRE*/</script>
+<script type="module">
+/*RULES*/
+
+const data = /*DATA*/;
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+const svg = (tag, attributes, ...children) => {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  node.append(...children);
+  return node;
+};
+const narrow = matchMedia('(max-width: 640px)');
+const cardSize = () => (narrow.matches ? { width: 158, height: 118 } : { width: 208, height: 100 });
+const LOOP = 26; // room beside a review for the arrow that sends work back
+const END = ' end';
+const label = (key) => (data.issues?.[key] ? `#${key}` : key);
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+let sessions = [];
+let selected;
+
+/** Dagre's points, joined by curves that pass through the middle of each segment. */
+function curve(points) {
+  let d = `M${points[0].x},${points[0].y}`;
+  for (let i = 1; i < points.length - 1; i += 1) {
+    const to = i === points.length - 2 ? points[i + 1] : { x: (points[i].x + points[i + 1].x) / 2, y: (points[i].y + points[i + 1].y) / 2 };
+    d += `Q${points[i].x},${points[i].y} ${to.x},${to.y}`;
+  }
+  return d;
+}
+
+function layout(CARD) {
+  const graph = new dagre.graphlib.Graph({ compound: true }).setGraph({ rankdir: 'TB', nodesep: narrow.matches ? 14 : 28, ranksep: 46, marginx: 4, marginy: 4 }).setDefaultEdgeLabel(() => ({}));
+  const step = Object.fromEntries(sessions.map((session) => [session.key, session.step]));
+  for (const session of sessions) {
+    graph.setNode(session.key, { width: CARD.width + (session.revise ? 2 * LOOP : 0), height: CARD.height });
+    if (session.lane) {
+      graph.setNode(`lane ${session.lane}`, {});
+      graph.setParent(session.key, `lane ${session.lane}`);
+    }
+    for (const need of session.direct) graph.setEdge(need, session.key, { minlen: session.step - step[need] }); // so a row is a step
+  }
+  graph.setNode(END, { width: 110, height: 40 });
+  for (const { key } of sessions.filter((session) => !sessions.some((other) => other.needs.includes(session.key)))) graph.setEdge(key, END);
+  dagre.layout(graph);
+  return graph;
+}
+
+function card(session, { x, y }, CARD) {
+  const state = data.issues?.[session.key]?.state;
+  const node = el('button', { type: 'button', className: `card ${state ?? ''}`, onclick: () => select(session.key) },
+    el('span', { className: 'top' }, el('span', { textContent: `${label(session.key)} ${session.type}` }), el('span', { textContent: state === 'done' ? '✓ done' : (state ?? '') })),
+    el('b', { textContent: session.title || session.key }),
+    el('small', { textContent: [session.type === 'owner' ? 'you' : `${session.model} ${session.effort}`, session.type === 'review' && (session.revise ? `revise ×${session.revise}` : 'report only')].filter(Boolean).join(' · ') }));
+  node.dataset.key = session.key;
+  node.style.cssText = `left:${x - CARD.width / 2}px;top:${y - CARD.height / 2}px;width:${CARD.width}px;height:${CARD.height}px;--type:var(--${session.type})`;
+  return node;
+}
+
+function draw() {
+  const CARD = cardSize();
+  const graph = layout(CARD);
+  const { width, height } = graph.graph();
+  const arrow = (name) => svg('marker', { id: `to-${name}`, class: name, viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 8, markerHeight: 8, markerUnits: 'userSpaceOnUse', orient: 'auto' }, svg('path', { d: 'M0,0L8,4L0,8z' }));
+  const lines = svg('svg', { width, height, 'aria-hidden': true }, svg('defs', {}, arrow('line'), arrow('on'), arrow('loop')));
+  for (const edge of graph.edges()) {
+    const [from, to] = [graph.node(edge.v), graph.node(edge.w)];
+    // Dagre aims at the box it was given, which for a review is wider than its card.
+    const points = [{ x: from.x, y: from.y + from.height / 2 }, ...graph.edge(edge).points.slice(1, -1), { x: to.x, y: to.y - to.height / 2 }];
+    const path = svg('path', { d: curve(points), 'marker-end': 'url(#to-line)' });
+    Object.assign(path.dataset, { from: edge.v, to: edge.w });
+    lines.append(path);
+  }
+  const cards = sessions.map((session) => {
+    const at = graph.node(session.key);
+    if (session.revise) {
+      const x = at.x + CARD.width / 2;
+      lines.append(svg('path', { class: 'loop', d: `M${x},${at.y + 24}C${x + LOOP * 1.4},${at.y + 30} ${x + LOOP * 1.4},${at.y - 30} ${x + 2},${at.y - 24}`, 'marker-end': 'url(#to-loop)' }));
+    }
+    return card(session, at, CARD);
+  });
+  const lanes = [...new Set(sessions.map((session) => session.lane).filter(Boolean))].map((lane) => {
+    const box = graph.node(`lane ${lane}`);
+    const node = el('div', { className: 'lane', textContent: lane });
+    node.style.cssText = `left:${box.x - box.width / 2}px;top:${box.y - box.height / 2}px;width:${box.width}px;height:${box.height}px`;
+    return node;
+  });
+  const last = graph.node(END);
+  const end = el('div', { className: 'end', textContent: 'Final PR' });
+  end.style.cssText = `left:${last.x - 55}px;top:${last.y - 20}px;width:110px;height:40px`;
+  $('stage').replaceChildren(...lanes, lines, ...cards, end);
+  Object.assign($('stage').style, { width: `${width}px`, height: `${height}px` });
+  fit();
+}
+
+/** Shrinks a wide graph to the page, down to where its text is still readable; past that it scrolls. */
+function fit() {
+  $('stage').style.zoom = Math.max(0.75, Math.min(1, $('graph').clientWidth / parseFloat($('stage').style.width)));
+}
+
+function select(key) {
+  selected = key;
+  const session = sessions.find((candidate) => candidate.key === key);
+  for (const node of document.querySelectorAll('.card')) node.setAttribute('aria-pressed', node.dataset.key === key);
+  for (const path of document.querySelectorAll('path[data-from]')) {
+    const on = path.dataset.from === key || path.dataset.to === key;
+    path.classList.toggle('on', on);
+    path.setAttribute('marker-end', `url(#to-${on ? 'on' : 'line'})`);
+  }
+  if (!session) return $('detail').replaceChildren(el('p', { textContent: 'Select a session to see who runs it and what it waits for.' }));
+  const name = (other) => `${label(other)} ${sessions.find((candidate) => candidate.key === other).title}`.trim();
+  const issue = data.issues?.[key];
+  const links = [issue && [`Issue #${key}`, issue.url], ...(issue?.pulls ?? []).map((pull) => [`PR #${pull.number}`, pull.url])].filter(Boolean);
+  const rows = [
+    ['Run by', agentOf(session)],
+    ['Waits for', session.needs.map(name).join(', ') || 'nothing'],
+    ['Then', sessions.filter((other) => other.needs.includes(key)).map((other) => name(other.key)).join(', ') || 'the final PR'],
+    session.type === 'review' && ['Findings', session.revise ? `Fixed in up to ${plural(session.revise, 'revision')}. What is left goes to the owner.` : 'Go to the owner as they are.'],
+    session.lane && ['Lane', session.lane],
+    links.length > 0 && ['On GitHub', el('span', {}, ...links.flatMap(([text, href], i) => [i ? ', ' : '', el('a', { textContent: text, href, target: '_blank', rel: 'noopener' })]))],
+  ].filter(Boolean);
+  $('detail').replaceChildren(
+    el('h2', { textContent: name(key) }),
+    el('p', { textContent: `${session.type}: ${TYPES[session.type].about}.` }),
+    el('dl', {}, ...rows.flatMap(([term, value]) => [el('dt', { textContent: term }), el('dd', {}, value)])));
+}
+
+function show(raw) {
+  const problems = flowProblems(raw);
+  $('problems').replaceChildren(...problems.map((problem) => el('li', { textContent: problem })));
+  if (problems.length > 0) return;
+  sessions = resolveFlow(raw, data.titles);
+  $('name').textContent = document.title = raw.name ?? data.name;
+  const steps = Math.max(...sessions.map((session) => session.step));
+  const widest = Math.max(...sessions.map(({ step }) => sessions.filter((other) => other.step === step).length));
+  const done = data.issues && sessions.filter(({ key }) => data.issues[key]?.state === 'done').length;
+  $('sum').textContent = [plural(sessions.length, 'session'), plural(steps, 'step'), widest > 1 ? `${widest} side by side at the widest` : 'one at a time', data.issues && `${done} done as of ${new Date(data.asOf).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`].filter(Boolean).join(' · ');
+  draw();
+  select(sessions.some(({ key }) => key === selected) ? selected : undefined);
+}
+
+$('json').value = JSON.stringify(data.raw, null, 2);
+$('json').addEventListener('input', () => {
+  try {
+    show(JSON.parse($('json').value));
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    $('problems').replaceChildren(el('li', { textContent: `Not valid JSON yet: ${error.message}` }));
+  }
+});
+$('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('json').value);
+    $('copy').textContent = 'Copied';
+  } catch {
+    $('json').select();
+    $('copy').textContent = 'Selected: copy it by hand';
+  }
+  setTimeout(() => { $('copy').textContent = 'Copy JSON'; }, 2000);
+});
+show(data.raw);
+const resized = new ResizeObserver(fit);
+resized.observe($('graph'));
+narrow.addEventListener('change', () => { draw(); select(selected); });
+// A graph wider than the page opens where it starts, not at its left edge.
+$('stage').querySelector('.card').scrollIntoView({ block: 'nearest', inline: 'center' });
+</script>
+</body>
+</html>

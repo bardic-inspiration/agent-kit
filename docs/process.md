@@ -9,6 +9,8 @@ ask-me -> write-spec -> sentinel -> next-subissue, once per task -> review-build
 
 A small change skips all of it: branch, build, open a PR.
 
+Tasks run one at a time unless the plan holds a [flow](flow.md), which lets them run side by side, puts reviews and revisions between them, and names the agent for each.
+
 ## Where things are written
 
 `docs/` describes what is built, in the present tense. `SPEC.md` holds what is designed and not yet built, and shrinks as it ships: the PR that builds a section moves it into `docs/`. A plan issue holds the order of a build. Decisions and their reasons are in PR descriptions. No file records history or status, so no file goes stale by standing still.

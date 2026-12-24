@@ -2,7 +2,8 @@ import { loadPolicy } from '../lib/policy.mjs';
 import { closedIssues, sectionText } from '../lib/description.mjs';
 import { KitError } from '../lib/errors.mjs';
 import { connect } from '../lib/github.mjs';
-import { closeLinkedIssues, dependencies, subIssues } from '../lib/plan-issue.mjs';
+import { agentOf } from '../lib/flow.mjs';
+import { closeLinkedIssues, dependencies, planFlow, pullsFor, subIssues } from '../lib/plan-issue.mjs';
 import { readPull } from '../lib/pull-request.mjs';
 
 const issueNumber = (args, usage) => {
@@ -11,17 +12,36 @@ const issueNumber = (args, usage) => {
   return Number(number);
 };
 
+/** Every session of a flow that can start now, who runs it and the open PR for it, then what the rest wait for. */
+function nextInFlow({ sessions, states, outside }, github) {
+  const pulls = github.list('/pulls?state=open');
+  const list = (keys) => keys.map((key) => `#${key}`).join(', ');
+  for (const session of sessions.filter(({ key }) => states[key] === 'ready')) {
+    const about = [session.type, session.lane && `lane ${session.lane}`, agentOf(session), session.revise !== undefined && `revise ${session.revise}`].filter(Boolean).join('; ');
+    const open = pullsFor(pulls, Number(session.key)).map((pull) => `#${pull.number} into ${pull.base.ref}`).join(', ');
+    console.log(`ready: #${session.key} ${session.title} (${about})${open ? `, open PR: ${open}` : ''}`);
+  }
+  for (const { key, title, needs } of sessions.filter((session) => states[session.key] === 'waiting')) {
+    console.log(`waiting: #${key} ${title}, for ${list(needs.filter((need) => states[need] !== 'done'))}`);
+  }
+  for (const task of outside.filter(({ state }) => state === 'open')) console.log(`not in the flow: #${task.number} ${task.title}`);
+  const done = sessions.filter(({ key }) => states[key] === 'done').length;
+  console.log(done === sessions.length ? `next: none\nprogress: all ${done} closed` : `progress: ${done} of ${sessions.length} closed`);
+}
+
 /** The next open sub-issue of a plan, what blocks it, and the open PR that already builds it, if any. */
 export function next({ cwd, args, github = connect(cwd) }) {
   const parent = issueNumber(args, 'kit next <plan issue>');
   const tasks = subIssues(github, parent);
   if (tasks.length === 0) throw new KitError(`#${parent} has no sub-issues.`);
+  const flow = planFlow(github, parent, tasks);
+  if (flow) return nextInFlow(flow, github);
   const done = tasks.filter((task) => task.state === 'closed').length;
   const task = tasks.find((candidate) => candidate.state === 'open');
   if (!task) return console.log(`next: none\nprogress: all ${tasks.length} closed`);
 
   const blockers = dependencies(task.body).filter((number) => (tasks.find((other) => other.number === number) ?? github.get(`/issues/${number}`)).state === 'open');
-  const pulls = github.list('/pulls?state=open').filter((pull) => closedIssues(pull.body ?? '').includes(task.number));
+  const pulls = pullsFor(github.list('/pulls?state=open'), task.number);
   console.log(`next: #${task.number} ${task.title}`);
   console.log(`blocked by: ${blockers.map((number) => `#${number}`).join(', ') || 'nothing'}`);
   console.log(`open PR: ${pulls.map((pull) => `#${pull.number} into ${pull.base.ref}`).join(', ') || 'none'}`);

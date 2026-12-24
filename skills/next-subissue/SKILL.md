@@ -16,8 +16,8 @@ One sub-issue, one PR, one session. The plan gives the order, the sub-issue give
 
 ## Steps
 
-1. **Find the task.** `kit next <plan>` gives the next open sub-issue, what blocks it and any open PR for it. Stop and say so when something blocks it or nothing is left. When a PR or a handover comment shows an earlier session began it, continue on that branch.
-2. **Read** the sub-issue and its comments, the spec section it builds, and the docs both cite. Read what they cite, not the whole plan.
+1. **Find the task.** `kit next <plan>` gives the next open sub-issue, what blocks it and any open PR for it. For a plan with a [flow](../../docs/flow.md) it lists every session that is ready: take the first `build` with no open PR. Stop and say so when something blocks it or nothing is left. When a PR or a handover comment shows an earlier session began it, continue on that branch.
+2. **Read** the sub-issue and its comments, the spec section it builds, and the docs both cite. Where the plan's flow has it wait for a `research` or `owner` session, read the answer on that issue too. Read what they cite, not the whole plan.
 3. **Branch** from the base: `kit branch <type> <sub-issue> --base <base> --create`. Keep the branch your platform assigned instead if it can't push to another.
 4. **Build what the task asks.** Write its acceptance criteria as tests first. Move what you built from the spec into `docs/` in the same PR. Before you repeat a limit or a workaround that an issue or doc states, check it against the code.
 
