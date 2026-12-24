@@ -108,7 +108,7 @@ The skills run these for you, and CI runs some of them too. `node scripts/kit.mj
 | `kit final-pr <plan>` | Drafts a build's final PR from its merged PRs |
 | `kit close-issues <pr>` | Closes the issues a merged PR names |
 | `kit claims [<base>]` | Lists the limits a diff states and where each came from |
-| `kit rulesets [show, check or apply]` | Compares GitHub's branch rules with the policy, or sets them |
+| `kit rulesets [show, script, check or apply]` | Compares GitHub's branch rules with the policy, sets them, or prints the `gh` script that does |
 | `kit clean-branches [--delete]` | Lists finished throwaway branches, or deletes them |
 | `kit init` | Adds the starting files to a repo |
 | `kit pack <folder>` | Packs self-contained skill folders for upload |

@@ -34,7 +34,7 @@ const COMMANDS = {
   'close-issues': [closeIssues, '<pr>', 'Close the issues a merged PR names', {}],
   claims: [claims, '[<base>]', 'List the limits a diff states and where each came from', {}],
   policy: [policy, '', "Print this repo's kinds of PR and how each merges", {}],
-  rulesets: [rulesets, '[show | check | apply]', "Compare GitHub's branch rules with the policy, or set them", {}],
+  rulesets: [rulesets, '[show | script | check | apply]', "Compare GitHub's branch rules with the policy, or set them", {}],
   'clean-branches': [cleanBranches, '[--delete]', 'List finished throwaway branches, or delete them', { delete: flag }],
   init: [init, '', "Add the kit's starting files to this repo", {}],
   pack: [pack, '<folder>', 'Pack self-contained skill folders for upload (Antigravity Remote Agents, hosted tools)', {}],

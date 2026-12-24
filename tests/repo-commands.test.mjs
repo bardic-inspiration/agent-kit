@@ -1,4 +1,5 @@
 // The commands that look at a checkout or at GitHub's settings.
+import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -7,6 +8,7 @@ import { slugify, branch } from '../scripts/commands/branch.mjs';
 import { claims } from '../scripts/commands/claims.mjs';
 import { cleanBranches } from '../scripts/commands/clean-branches.mjs';
 import { init } from '../scripts/commands/init.mjs';
+import { rulesets } from '../scripts/commands/rulesets.mjs';
 import { verify } from '../scripts/commands/verify.mjs';
 import { resolvePolicy } from '../scripts/lib/policy.mjs';
 import { desiredRulesets, desiredSettings, differences } from '../scripts/lib/rulesets.mjs';
@@ -123,4 +125,22 @@ it('kit init adds what is missing, keeps what is there, and points out copies of
   assert.match(text, /own copy \.claude\/skills\/ask-me/);
   assert.doesNotMatch(text, /skills\/generate/);
   assert.match(text, /to fill {2}\.agents\/kit\.json: \{\{INSTALL\}\}, \{\{CHECK\}\}/);
+});
+
+describe('kit rulesets script', () => {
+  const script = (t) => {
+    const { cwd } = repo(t);
+    return printed(() => rulesets({ cwd, args: ['script'], github: { slug: 'o/r' } })).text;
+  };
+
+  it('sends what apply would, updating a ruleset that exists and creating one that does not', { skip: process.platform === 'win32' }, (t) => {
+    // A stand-in for gh: it knows one ruleset, and logs every write with its body.
+    const gh = 'gh() { case "$*" in *--jq*default*) echo 7;; *--jq*) ;; *) echo "$3 $4"; cat >&2;; esac; }\n';
+    const run = spawnSync('bash', ['-c', gh + script(t).replaceAll(' >/dev/null', '')], { encoding: 'utf8' });
+    assert.equal(run.status, 0, run.stderr);
+    assert.match(run.stdout, /^PATCH repos\/o\/r\nPUT repos\/o\/r\/rulesets\/7\nPOST repos\/o\/r\/rulesets\n/);
+    const policy = resolvePolicy({});
+    const sent = JSON.parse(`[${run.stderr.trim().replaceAll('}\n{', '},\n{')}]`);
+    assert.deepEqual(sent, [desiredSettings(policy), ...desiredRulesets(policy)]);
+  });
 });
