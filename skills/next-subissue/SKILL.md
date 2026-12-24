@@ -7,7 +7,7 @@ description: Build the next open sub-issue of a plan as one PR and see it to gre
 
 One sub-issue, one PR, one session. The plan gives the order, the sub-issue gives the task, and the repo's `AGENTS.md` says how work is done there.
 
-`kit` below is `node <this skill's folder>/scripts/kit.mjs`, run from inside the repo. For watching a PR, read [`references/claude-code.md`](references/claude-code.md) if you are Claude Code.
+`kit` below is `node <this skill's folder>/scripts/kit.mjs`, run from inside the repo. For watching a PR, read [`references/claude-code.md`](references/claude-code.md) if you are Claude Code. In Codex read [the Codex steps](references/codex.md) before starting.
 
 ## Inputs
 
@@ -18,7 +18,7 @@ One sub-issue, one PR, one session. The plan gives the order, the sub-issue give
 
 1. **Find the task.** `kit next <plan>` gives the next open sub-issue, what blocks it and any open PR for it. For a plan with a [flow](../../docs/flow.md) it lists every session that is ready: take the first `build` with no open PR. Stop and say so when something blocks it or nothing is left. When a PR or a handover comment shows an earlier session began it, continue on that branch.
 2. **Read** the sub-issue and its comments, the spec section it links to, and the docs both cite. Where the plan's flow has it wait for a `research` or `owner` session, read the answer on that issue too. Read what they cite, not the whole plan.
-3. **Branch** from the base: `kit branch <type> <sub-issue> --base <base> --create`. Keep the branch your platform assigned instead if it can't push to another.
+3. **Branch** from the base: `kit branch <type> <sub-issue> --base <base> --create`. Keep an existing task branch on resumption, or the branch your platform requires. Confirm it includes the intended base before editing.
 4. **Build what the task asks.** Write its acceptance criteria as tests first. Move what you built from the spec into `docs/` in the same PR. Before you repeat a limit or a workaround that an issue or doc states, check it against the code.
 
    Decide small choices yourself and record them. Stop only for what the repo's stop list names: say what you need on the sub-issue and end there. Other work you notice becomes its own issue.
@@ -35,7 +35,7 @@ One sub-issue, one PR, one session. The plan gives the order, the sub-issue give
 
 ## Handing over
 
-When a notice says the session has outgrown its context budget, or you can see the task won't fit, finish the step in hand and push it. Comment on the sub-issue with what is done, what is left, and what you learned that the branch doesn't show. End the comment with a line of its own, `Status: handed over`, and end there.
+Check the remaining context before each large step. When a notice says the session has outgrown its context budget, or you can see the task won't fit, finish the step in hand and push it. Record the branch, commit, PR, check results and next command. Comment on the sub-issue when authorized, otherwise reply here, with what is done, what is left, and what you learned that the branch doesn't show. End the comment with a line of its own, `Status: handed over`, and end there.
 
 ## Report
 

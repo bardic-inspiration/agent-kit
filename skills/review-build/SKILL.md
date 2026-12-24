@@ -11,6 +11,8 @@ Sessions build on what earlier ones wrote down, so a wrong note hardens into a r
 
 `kit` below is `node <this skill's folder>/scripts/kit.mjs`, run from inside the repo with the target checked out.
 
+In Codex read [the Codex steps](references/codex.md) before starting.
+
 ## Inputs
 
 - **Target:** a PR, or a branch and its base. For a branch, review the whole diff from the base, including what earlier reviews passed.
