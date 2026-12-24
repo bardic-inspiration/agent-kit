@@ -13,7 +13,7 @@ One PR per repo. Afterwards the repo holds only what is particular to it, and ta
 ## Steps
 
 1. **Add the starting files.** On a new branch, run `kit init`. It adds the files that are missing, keeps every file that exists, and lists three things: kept files to compare with the template, the repo's own copies of kit skills, and slots to fill.
-2. **Fill the slots** from the repo itself: its real install, check and run commands, and its real invariants. Ask the owner for a purpose or an invariant you can't find. Remove a line that doesn't apply. In `ci.yml`, set up the toolchain the way the repo already does.
+2. **Fill the slots** from the repo itself: its real install, check and run commands. Ask the owner for a purpose you can't find. Take invariants only from what the repo already states, and don't invent any: if it states none, replace the slot with `None defined yet.` and leave them for the owner to define, noted under "For the owner" in the PR. Remove any other line that doesn't apply. In `ci.yml`, set up the toolchain the way the repo already does.
 3. **Write the policy.** `.agents/kit.json` holds only what differs from the defaults, which `kit policy` prints. Move into it whatever the repo's own docs or scripts say about branch prefixes, title forms, allowed paths, docs-only changes and which checks run when.
 4. **Merge the kept files** in an existing repo:
    - **`AGENTS.md`:** take the template's structure, and keep every rule an agent couldn't work out alone: commands, invariants, the stop list, the Never list, odd facts about the stack. Cut what restates Git, GitHub or the code. Aim for under 100 lines.
