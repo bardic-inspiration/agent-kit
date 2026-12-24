@@ -62,7 +62,7 @@ The rest is for the sessions that come after: a complete **Summary**, and **Test
 
 ## Sessions
 
-- **One task, one session.** A worker that outgrows its context budget pushes, says on the issue what is left, and stops; a fresh one continues. Workers and reviewers aren't compacted, because a compacted session drifts from its spec.
+- **One task, one session.** A worker that outgrows its context budget pushes, answers each criterion on the issue, and stops; a fresh one reads the whole diff and continues ([`handover`](../skills/handover/SKILL.md)). Workers and reviewers aren't compacted, because a compacted session drifts from its spec.
 - **A session ends when its PR is green.** Waiting for the merge costs more than starting fresh if a conflict comes later.
 - **Whoever builds doesn't review, and whoever reviews doesn't fix.**
 - **Scripts do the bookkeeping, agents the judging.** `kit advance` merges, closes, counts and says what to start. Sentinel looks inside the sessions and gets the build past what no script foresaw.

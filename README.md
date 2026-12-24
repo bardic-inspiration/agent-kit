@@ -14,6 +14,7 @@ The process bardic-inspiration projects share, for people and their coding agent
 | `next-subissue` | You want the next task of a plan built. |
 | `sentinel` | You want a whole plan built while you are away. Cloud sessions of Claude Code only. |
 | `review-build` | A PR or a finished build needs a review that changes nothing. |
+| `handover` | A session is running out of room, or you want to continue what another one left. |
 | `evaluate` | You want work scored against criteria, and scored again later. |
 | `adopt` | You want a repo, new or old, on the kit. |
 | `check` | You want to know whether the kit is loaded and current. |
@@ -39,7 +40,7 @@ codex plugin marketplace add https://github.com/bardic-inspiration/agent-kit.git
 codex plugin add agent-kit@agent-kit
 ```
 
-Start a fresh session in the target project. Look for nine names under `agent-kit:` and invoke `$agent-kit:check`. A project can keep its own `check`. Plain skill links failed discovery on the [tested CLI](reports/2026-12-24-codex-compatibility.md). Review hook commands before deciding whether to trust them. Skills work independently of hook trust.
+Start a fresh session in the target project. Look for ten names under `agent-kit:` and invoke `$agent-kit:check`. A project can keep its own `check`. Plain skill links failed discovery on the [tested CLI](reports/2026-12-24-codex-compatibility.md). Review hook commands before deciding whether to trust them. Skills work independently of hook trust.
 
 - For a Git source, run `codex plugin marketplace upgrade agent-kit`. For a checkout, update its files first. In both cases run `codex plugin add agent-kit@agent-kit` again to refresh the cached copy, then restart and check.
 - For a missing or stale copy inspect `codex plugin marketplace list` and `codex plugin list`. To reinstall or switch sources, remove the cached plugin with `codex plugin remove agent-kit@agent-kit`, then `codex plugin marketplace remove agent-kit` and install again. Keep project skills intact.
@@ -65,7 +66,7 @@ Validate or inspect with `agy plugin validate .` and `agy plugin list`, then inv
    node scripts/kit.mjs pack ../agent-kit-packed
    ```
 
-2. **Repo-attached (per Remote project):** attach `bardic-inspiration/agent-kit` as a GitHub repository resource on the project. Remote Agents discovers all 9 skills through [`.agents/skills.json`](.agents/skills.json) (note that attaching the repo also injects `agent-kit/AGENTS.md` into session rules).
+2. **Repo-attached (per Remote project):** attach `bardic-inspiration/agent-kit` as a GitHub repository resource on the project. Remote Agents discovers all 10 skills through [`.agents/skills.json`](.agents/skills.json) (note that attaching the repo also injects `agent-kit/AGENTS.md` into session rules).
 
 **Other agents that read `~/.agents/skills/`.** Clone the kit and link its skills:
 
