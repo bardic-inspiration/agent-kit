@@ -1,0 +1,36 @@
+# The merge gate: the checks in .agents/kit.json, run the way `kit verify` runs them locally.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  classify:
+    uses: ./.github/workflows/classify.yml
+
+  gate:
+    needs: classify
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - if: needs.classify.outputs.docs-only != 'true'
+        run: node --test "tests/**/*.test.mjs"
+      - if: needs.classify.outputs.docs-only == 'true'
+        run: node --test tests/repo.test.mjs

@@ -1,0 +1,40 @@
+# Says what kind of PR a run is for, so the caller can choose its jobs from facts CI computes: the
+# branch, base, title and changed paths. On any other event `kind` is empty and `docs-only` is false.
+name: Classify
+
+on:
+  workflow_call:
+    outputs:
+      kind:
+        description: The PR's kind in .agents/kit.json, such as step, final or standalone
+        value: ${{ jobs.classify.outputs.kind }}
+      docs-only:
+        description: Whether every changed path is documentation (true or false)
+        value: ${{ jobs.classify.outputs.docs-only }}
+      groups:
+        description: The policy's path groups the PR touches, as a JSON list
+        value: ${{ jobs.classify.outputs.groups }}
+
+permissions:
+  contents: read
+
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      kind: ${{ steps.classify.outputs.kind }}
+      docs-only: ${{ steps.classify.outputs.docs-only }}
+      groups: ${{ steps.classify.outputs.groups }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Get the kit, at the version of this workflow
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .agent-kit
+      - id: classify
+        run: node .agent-kit/scripts/kit.mjs classify --ci

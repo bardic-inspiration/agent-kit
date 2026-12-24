@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "agent-kit policy",
+  "description": "What kinds of pull request a repo has, how each merges, and which checks it runs. docs/policy.md describes each key.",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "strings": { "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
+    "globs": { "type": "array", "items": { "type": "string" } },
+    "kind": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "about": { "type": "string", "description": "What this kind is, for people" },
+        "head": { "$ref": "#/$defs/strings", "description": "Branch globs that mark this kind" },
+        "title": { "$ref": "#/$defs/strings", "description": "Regular expressions for titles that mark this kind" },
+        "base": { "$ref": "#/$defs/strings", "description": "Globs for the branches it targets; ~DEFAULT_BRANCH stands for the default branch" },
+        "merge": { "enum": ["merge", "squash", "rebase", "never"] },
+        "agentMerge": { "type": "boolean", "description": "Whether `kit gate --merge` may merge it" },
+        "titlePattern": { "type": ["string", "null"], "description": "Regular expression its title must match; null for any title" },
+        "sections": { "type": "array", "items": { "type": "string" }, "description": "Headings its description must have, the first at the top" },
+        "paths": { "$ref": "#/$defs/globs", "description": "The only paths it may change" },
+        "checks": { "$ref": "#/$defs/strings", "description": "Commands to run in place of the policy's checks" }
+      }
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "defaultBranch": { "type": "string", "default": "main" },
+    "setup": { "$ref": "#/$defs/strings", "description": "Commands that prepare a fresh checkout" },
+    "checks": { "$ref": "#/$defs/strings", "description": "Commands that make up the full gate" },
+    "docsChecks": { "$ref": "#/$defs/strings", "description": "Commands for a docs-only change" },
+    "quickChecks": { "$ref": "#/$defs/strings", "description": "Fast commands to run before a Claude Code turn ends" },
+    "docs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "paths": { "$ref": "#/$defs/globs" }, "except": { "$ref": "#/$defs/globs" } }
+    },
+    "groups": { "type": "object", "additionalProperties": { "$ref": "#/$defs/strings" }, "description": "Named sets of paths, for CI to choose jobs by" },
+    "title": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "pattern": { "type": "string" }, "help": { "type": "string" }, "max": { "type": "integer" } }
+    },
+    "requiredChecks": { "$ref": "#/$defs/strings", "description": "Names of the checks GitHub must see pass before a merge" },
+    "strictChecks": { "type": "boolean", "description": "Whether a branch must be up to date with the default branch to merge", "default": true },
+    "budget": { "type": "integer", "description": "Tokens of context after which a worker or review session hands over", "default": 300000 },
+    "cleanup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "branches": { "$ref": "#/$defs/globs" }, "days": { "type": "integer" } }
+    },
+    "kinds": { "type": "object", "additionalProperties": { "$ref": "#/$defs/kind" } }
+  }
+}

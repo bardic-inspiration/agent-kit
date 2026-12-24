@@ -1,0 +1,6 @@
+{
+  "$schema": "https://raw.githubusercontent.com/bardic-inspiration/agent-kit/main/docs/policy.schema.json",
+  "setup": "{{INSTALL}}",
+  "checks": "{{CHECK}}",
+  "requiredChecks": ["gate", "kit / pr"]
+}

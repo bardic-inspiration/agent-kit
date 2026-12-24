@@ -1,0 +1,45 @@
+# Bookkeeping GitHub doesn't do: closes the issues of a PR merged into an integration branch, and
+# deletes finished throwaway branches. The caller grants contents: write and issues: write.
+name: Housekeeping
+
+on:
+  workflow_call:
+
+jobs:
+  close-issues:
+    if: github.event_name == 'pull_request' && github.event.pull_request.merged
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - name: Get the kit, at the version of this workflow
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+      - run: node scripts/kit.mjs close-issues "$PR"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+
+  clean-branches:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get the kit, at the version of this workflow
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .agent-kit
+      - run: node .agent-kit/scripts/kit.mjs clean-branches --delete
+        env:
+          GH_TOKEN: ${{ github.token }}

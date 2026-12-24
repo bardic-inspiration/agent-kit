@@ -1,0 +1,131 @@
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const KIT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+export function tempFolder(t) {
+  const folder = mkdtempSync(join(tmpdir(), 'kit-test-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  return folder;
+}
+
+export function write(folder, files) {
+  for (const [path, content] of Object.entries(files)) {
+    mkdirSync(dirname(join(folder, path)), { recursive: true });
+    writeFileSync(join(folder, path), typeof content === 'string' ? content : JSON.stringify(content));
+  }
+}
+
+/** A clone with a remote beside it, one commit on main, and a way to run git in it. */
+export function repo(t, files = {}) {
+  const folder = tempFolder(t);
+  const cwd = join(folder, 'work');
+  const git = (...args) =>
+    execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false', ...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  execFileSync('git', ['init', '-q', '--bare', '-b', 'main', join(folder, 'remote.git')]);
+  mkdirSync(cwd);
+  git('init', '-q', '-b', 'main');
+  git('remote', 'add', 'origin', join(folder, 'remote.git'));
+  const commit = (message, changed) => {
+    write(cwd, changed);
+    git('add', '-A');
+    git('commit', '-q', '-m', message);
+    return git('rev-parse', 'HEAD');
+  };
+  commit('start', { 'README.md': '# Test\n', ...files });
+  git('push', '-q', '-u', 'origin', 'main');
+  return { cwd, git, commit };
+}
+
+/** What a function prints, with whatever it throws. */
+export function printed(run) {
+  const lines = [];
+  const { log } = console;
+  console.log = (...args) => lines.push(args.join(' '));
+  let error;
+  try {
+    run();
+  } catch (thrown) {
+    error = thrown;
+  } finally {
+    console.log = log;
+  }
+  return { text: lines.join('\n'), error };
+}
+
+export const runHook = (name, event, env = {}) =>
+  spawnSync(process.execPath, [join(KIT, 'scripts/hooks', `${name}.mjs`)], { input: JSON.stringify(event), encoding: 'utf8', env: { ...process.env, CLAUDE_CODE_REMOTE: '', ...env } });
+
+/** GitHub, in memory: the part of its API the kit calls. */
+export function fakeGitHub({ issues = [], pulls = [], subIssues = {}, checkRuns = [], branches = [] } = {}) {
+  let nextNumber = 100;
+  const state = { issues: new Map(issues.map((issue) => [issue.number, { id: issue.number * 1000, state: 'open', body: '', ...issue }])), subIssues, calls: [] };
+  const find = (number) => {
+    const issue = state.issues.get(Number(number));
+    if (!issue) throw new Error(`No issue ${number}`);
+    return issue;
+  };
+  const routes = [
+    ['GET', /^\/issues\/(\d+)$/, ([number]) => find(number)],
+    ['POST', /^\/issues$/, (_, body) => {
+      const issue = { number: nextNumber, id: nextNumber * 1000, state: 'open', ...body };
+      nextNumber += 1;
+      state.issues.set(issue.number, issue);
+      return issue;
+    }],
+    ['PATCH', /^\/issues\/(\d+)$/, ([number], body) => Object.assign(find(number), body)],
+    ['GET', /^\/issues\/(\d+)\/sub_issues/, ([number]) => (state.subIssues[number] ?? []).map(find)],
+    ['POST', /^\/issues\/(\d+)\/sub_issues$/, ([number], body) => {
+      const child = [...state.issues.values()].find((issue) => issue.id === body.sub_issue_id);
+      (state.subIssues[number] ??= []).push(child.number);
+    }],
+    ['GET', /^\/pulls\/(\d+)$/, ([number]) => pulls.find((pull) => pull.number === Number(number))],
+    ['GET', /^\/pulls\/(\d+)\/files/, ([number]) => pulls.find((pull) => pull.number === Number(number)).files.map((filename) => ({ filename }))],
+    ['PUT', /^\/pulls\/(\d+)\/merge$/, () => ({ merged: true })],
+    ['GET', /^\/pulls\?state=(\w+)(?:&base=([^&]+))?/, ([wanted, base]) => pulls.filter((pull) => pull.state === wanted && (!base || pull.base.ref === decodeURIComponent(base)))],
+    ['GET', /^\/commits\/\w+\/check-runs/, () => ({ check_runs: checkRuns })],
+    ['GET', /^\/commits\/\w+\/status$/, () => ({ statuses: [] })],
+    ['GET', /^\/git\/matching-refs\/heads\/(.+)$/, ([prefix]) => branches.filter((name) => name.startsWith(prefix)).map((name) => ({ ref: `refs/heads/${name}` }))],
+  ];
+  const request = (method, path, body) => {
+    state.calls.push({ method, path, body });
+    for (const [verb, pattern, answer] of routes) {
+      const match = verb === method && pattern.exec(path);
+      if (match) return answer(match.slice(1), body);
+    }
+    throw new Error(`The fake GitHub has no ${method} ${path}`);
+  };
+  return {
+    slug: 'owner/repo',
+    state,
+    get: (path) => request('GET', path),
+    post: (path, body) => request('POST', path, body),
+    patch: (path, body) => request('PATCH', path, body),
+    put: (path, body) => request('PUT', path, body),
+    delete: (path) => request('DELETE', path),
+    list: (path, key) => (key ? request('GET', path)[key] : request('GET', path)),
+  };
+}
+
+export const pull = (fields) => ({
+  number: 7,
+  title: 'feat: add a thing',
+  body: '',
+  state: 'open',
+  draft: false,
+  merged_at: null,
+  html_url: 'https://github.com/owner/repo/pull/7',
+  files: ['src/thing.js'],
+  ...fields,
+  head: { ref: 'feat/thing', sha: 'a'.repeat(40), repo: { full_name: 'owner/repo' }, ...fields?.head },
+  base: { ref: 'main', sha: 'b'.repeat(40), repo: { full_name: 'owner/repo' }, ...fields?.base },
+});
+
+export const description = (parts = {}) =>
+  Object.entries({ 'TL;DR': '- It works.', 'For the owner': 'None.', Summary: 'Adds a thing.\n\nCloses #12', Testing: '- `npm test` passes.', ...parts })
+    .filter(([, text]) => text !== null)
+    .map(([heading, text]) => `## ${heading}\n\n${text}`)
+    .join('\n\n');
