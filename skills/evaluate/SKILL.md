@@ -9,7 +9,7 @@ An evaluation scores a **target** against **criteria**, using the project's real
 
 Change only test aids: fixture loaders, round trips, measurement scripts. A fix you think of goes in the round's priorities.
 
-In Codex read [the Codex steps](references/codex.md) before starting.
+In Codex read [the Codex steps](references/codex.md) before starting; in Antigravity read [the Antigravity steps](references/antigravity.md).
 
 ## Inputs
 

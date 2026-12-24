@@ -11,7 +11,7 @@ Sessions build on what earlier ones wrote down, so a wrong note hardens into a r
 
 `kit` below is `node <this skill's folder>/scripts/kit.mjs`, run from inside the repo with the target checked out.
 
-In Codex read [the Codex steps](references/codex.md) before starting.
+In Codex read [the Codex steps](references/codex.md) before starting; in Antigravity read [the Antigravity steps](references/antigravity.md).
 
 ## Inputs
 

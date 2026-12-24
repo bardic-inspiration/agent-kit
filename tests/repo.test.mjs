@@ -62,7 +62,7 @@ describe('skills', () => {
     });
   }
 
-  it('reach the command line through a linked folder, as used by Antigravity', (t) => {
+  it('reach the command line through a linked folder, as used by agents that link skills', (t) => {
     const folder = tempFolder(t);
     for (const name of skills.filter((skill) => existsSync(join(KIT, 'skills', skill, 'scripts/kit.mjs')))) {
       symlinkSync(join(KIT, 'skills', name), join(folder, name), 'junction');

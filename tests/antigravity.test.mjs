@@ -51,6 +51,10 @@ describe('Antigravity plugin', () => {
     assert.ok(existsSync(join(KIT, 'agents/ci-triage.md')));
     assert.ok(existsSync(join(KIT, 'agents/claude/reader.md')));
     assert.ok(existsSync(join(KIT, 'agents/claude/ci-triage.md')));
+
+    const skillsConfig = readJson('.agents/skills.json');
+    assert.ok(Array.isArray(skillsConfig.entries) && skillsConfig.entries.some((entry) => entry?.path === 'skills'));
+    for (const entry of skillsConfig.entries) assert.ok(existsSync(join(KIT, entry.path)), entry.path);
   });
 
   it('passes native agy plugin validate when Antigravity CLI is installed', (t) => {

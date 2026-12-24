@@ -7,7 +7,7 @@ description: Build the next open sub-issue of a plan as one PR and see it to gre
 
 One sub-issue, one PR, one session. The plan gives the order, the sub-issue gives the task, and the repo's `AGENTS.md` says how work is done there.
 
-`kit` below is `node <this skill's folder>/scripts/kit.mjs`, run from inside the repo. For watching a PR, read [`references/claude-code.md`](references/claude-code.md) if you are Claude Code. In Codex read [the Codex steps](references/codex.md) before starting.
+`kit` below is `node <this skill's folder>/scripts/kit.mjs`, run from inside the repo. For steps that depend on your platform, read [`references/claude-code.md`](references/claude-code.md) if you are Claude Code, [the Codex steps](references/codex.md) in Codex, or [the Antigravity steps](references/antigravity.md) in Antigravity before starting.
 
 ## Inputs
 

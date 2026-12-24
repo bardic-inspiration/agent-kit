@@ -9,7 +9,7 @@ The output is a spec PR and a filed plan, ready for [`next-subissue`](../next-su
 
 Design and order live apart. The **design** goes into the repo's spec (`SPEC.md` or `spec/`), where it stays until it is built. The **plan issue** holds only the order: which task builds which part, and what depends on what.
 
-`kit` below is `node <this skill's folder>/scripts/kit.mjs`, run from inside the repo. For steps that depend on your platform, read [`references/claude-code.md`](references/claude-code.md) if you are Claude Code. In Codex read [the Codex steps](references/codex.md) before starting.
+`kit` below is `node <this skill's folder>/scripts/kit.mjs`, run from inside the repo. For steps that depend on your platform, read [`references/claude-code.md`](references/claude-code.md) if you are Claude Code, [the Codex steps](references/codex.md) in Codex, or [the Antigravity steps](references/antigravity.md) in Antigravity before starting.
 
 ## 1. Inventory
 

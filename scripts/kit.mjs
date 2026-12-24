@@ -10,6 +10,7 @@ import { filePlan } from './commands/file-plan.mjs';
 import { flow } from './commands/flow.mjs';
 import { gate } from './commands/gate.mjs';
 import { init } from './commands/init.mjs';
+import { pack } from './commands/pack.mjs';
 import { closeIssues, finalPull, next } from './commands/plan.mjs';
 import { checkPull, classifyCommand, policy } from './commands/policy.mjs';
 import { rulesets } from './commands/rulesets.mjs';
@@ -36,6 +37,7 @@ const COMMANDS = {
   rulesets: [rulesets, '[show | check | apply]', "Compare GitHub's branch rules with the policy, or set them", {}],
   'clean-branches': [cleanBranches, '[--delete]', 'List finished throwaway branches, or delete them', { delete: flag }],
   init: [init, '', "Add the kit's starting files to this repo", {}],
+  pack: [pack, '<folder>', 'Pack self-contained skill folders for upload (Antigravity Remote Agents, hosted tools)', {}],
 };
 
 const help = () =>
