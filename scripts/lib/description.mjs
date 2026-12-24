@@ -31,6 +31,12 @@ export function sectionText(body, heading) {
 /** The issues a description closes, by the keywords GitHub reads. */
 export const closedIssues = (body) => [...new Set([...withoutComments(withoutCode(body)).matchAll(CLOSING)].map((match) => Number(match[1])))];
 
+/** The issues a PR is for: those it closes, or else those it says it is part of, as a review's fixes do. */
+export function namedIssues(body) {
+  const closed = closedIssues(body);
+  return closed.length > 0 ? closed : [...new Set([...withoutComments(withoutCode(body)).matchAll(/\bpart of:?\s+#(\d+)/gi)].map((match) => Number(match[1])))];
+}
+
 /** Everything wrong with a PR's title and description for its kind. An empty list passes. */
 export function descriptionProblems({ title, body, kind, docsOnly, policy }) {
   const problems = [];

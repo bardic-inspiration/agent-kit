@@ -38,16 +38,26 @@ On a `docs/` branch, add the design to the spec in the present tense, each secti
 - **Not changing:** what stays as it is, and why.
 - **Makes false:** the statements in `docs/` it will contradict, for the task that builds it to correct.
 
-Tasks point at the spec and never restate it.
+Tasks point at the spec and never restate it. Commit and push the branch before you file the plan, because the issues will link to this commit; open its PR after.
 
 ## 5. Divide
 
 - **One task is one PR** that leaves the branch working, with its part of the design moved from the spec into `docs/`.
 - **Size each for one session of about 200k tokens.** A change that touches every ruleset, every page or every doc is several tasks, split by what it touches.
 - **A task depends on another only when it uses what that one builds.** Foundations first, then their consumers, then cleanup. Among equals, lowest risk first.
-- **One order by default.** Use lanes only when the owner wants parallel sessions and the work has branches that share nothing after a common foundation.
+- **Run in order, or as a flow.** Tasks run one at a time by default. Write a [flow](../../docs/flow.md) when tasks can run side by side, a review is worth having before the end, or a task needs a different agent.
 
-Done when every design section names exactly one task, and no task depends on a later one.
+For a flow, sketch `flow.json` before any task's body, with a title per session, and draw it with `kit flow <folder>`:
+
+- **Split where nothing is shared.** Sessions that can run at the same time change different files. Where two would edit the same one, move that edit into the foundation before them or the session that joins them.
+- **Test each `needs`.** Name what the session uses from the one before it. If you can't, remove it, and the two can run together.
+- **Review where a mistake would spread:** after a foundation that several lanes build on, and at the end, always.
+- **Change an agent for a reason** the task gives, such as a design still to be worked out. The type's own agent is right for the rest.
+- **Take questions out of builds.** One that has to be answered first is a `research` session, or an `owner` session if only they can answer it.
+
+Show the owner the graph before you write the bodies: it is the cheapest place to change the plan.
+
+Done when every design section names exactly one task, no task depends on a later one, and `kit flow` accepts the flow if there is one.
 
 ## 6. Draft and file
 
@@ -56,10 +66,12 @@ Write one file per issue in a scratch folder, its first line `# <title>`:
 ```
 plan.md               the plan (leave out to extend an existing plan issue)
 T1.md, T2.md, ...     its tasks, in build order
-<lane>/lane.md        a lane, with its own T files beside it
+flow.json             the flow, if it has one, with an entry for every T file
 ```
 
-Refer to other drafts as `#PLAN`, `#T1` or `#<lane>`; they become real numbers when filed. Number tasks across the whole plan.
+Refer to other drafts as `#PLAN` or `#T1`; they become real numbers when filed. Number tasks across the whole plan.
+
+Link to files by their path from the root, such as `[the store](SPEC.md#the-store)`. Filing checks that each file and heading exists and pins the link to the commit, so it still leads to the design after the section has been built and deleted.
 
 A task's body:
 
@@ -67,7 +79,7 @@ A task's body:
 Part of #PLAN. Depends on: #T1, #T2.
 
 ## Goal
-The change, in two or three sentences, and the spec section it builds.
+The change, in two or three sentences, and a link to the spec section it builds.
 
 ## Acceptance criteria
 - [ ] Statements a test can check. These are the tests to write first.
@@ -76,11 +88,13 @@ The change, in two or three sentences, and the spec section it builds.
 What this task leaves alone.
 ```
 
+With a flow, leave out "Depends on": its `needs` become GitHub's "blocked by" links. A review's body names what to review and links the spec sections to hold it to; a research session's, the question and what its answer decides; an owner session's, what you need from them.
+
 The plan's body has the goal, what "done" means as a checklist, what is out of scope, and the decisions you made that the owner may want to reverse.
 
 Run `kit file-plan <folder> --dry-run`, then without `--dry-run`. It checks the references and order, files the issues, links them in order and confirms the result. If it stops partway, run it again: it files nothing twice.
 
-Then open the spec PR, naming the plan.
+Then name the plan in each spec section it builds, and open the spec PR. The build can't start until that PR has merged.
 
 ## Report
 

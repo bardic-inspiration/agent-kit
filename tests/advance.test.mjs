@@ -1,0 +1,168 @@
+// kit advance: a whole run of a plan, one turn at a time, against a real repo and a GitHub in memory.
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { advance } from '../scripts/commands/advance.mjs';
+import { finalPull } from '../scripts/commands/plan.mjs';
+import { flowBlock } from '../scripts/lib/flow.mjs';
+import { description, fakeGitHub, printed, pull, repo, said } from './helpers.mjs';
+
+const BRANCH = 'integration/100-saves';
+const base = { ref: BRANCH };
+
+/** Plan #100: 101, then 102 beside 103, then review 104 with two revisions. */
+function plan(t, { flow = true, sessions = {}, blockedBy = { 102: [101], 103: [101], 104: [102, 103] }, closed = [], ...more } = {}) {
+  const { cwd, git, commit } = repo(t, { '.agents/kit.json': { checks: 'node check.js' }, 'check.js': "require('fs').existsSync('bad.txt') && (console.error('bad.txt is here'), process.exit(1))" });
+  git('push', '-q', 'origin', `main:refs/heads/${BRANCH}`);
+  const pulls = [];
+  const block = { sessions: { 101: {}, 102: { lane: 'data' }, 103: { model: 'opus' }, 104: { type: 'review', revise: 2 }, ...sessions } };
+  const titles = { 101: 'Store', 102: 'Import', 103: 'List', 104: 'Review both' };
+  const github = fakeGitHub({
+    issues: [{ number: 100, title: 'Saves', body: flow ? flowBlock(block) : '' }, ...Object.entries(titles).map(([number, title]) => ({ number: Number(number), title, state: closed.includes(Number(number)) ? 'closed' : 'open' }))],
+    subIssues: { 100: [101, 102, 103, 104] },
+    blockedBy: flow ? blockedBy : {},
+    branches: [BRANCH],
+    pulls,
+    ...more,
+  });
+  /** Pushes a branch and opens the PR for it. */
+  const open = (number, Summary, files = { [`${number}.txt`]: 'x\n' }, fields = {}) => {
+    git('switch', '-q', '-C', `feat/${number}`, 'main');
+    const sha = commit(`work ${number}`, files);
+    git('push', '-q', '-f', 'origin', `feat/${number}`);
+    git('switch', '-q', 'main');
+    const old = pulls.find((candidate) => candidate.number === number);
+    if (old) return Object.assign(old.head, { sha });
+    pulls.push(pull({ number, body: description({ Summary }), files: Object.keys(files), base, ...fields, head: { ref: `feat/${number}`, sha, ...fields.head } }));
+  };
+  const comment = (number, body, at, fields) => (github.state.comments[number] ??= []).push(said(body, { created_at: at, html_url: `https://github.com/owner/repo/issues/${number}#${at}`, ...fields }));
+  const turn = (options = {}) => {
+    const { text, error } = printed(() => advance({ cwd, args: ['100'], options, github }));
+    assert.equal(error, undefined);
+    return text;
+  };
+  return { github, open, comment, turn, pulls, state: (number) => github.state.issues.get(number).state };
+}
+
+describe('kit advance', () => {
+  it('runs a flow from its first session to the final PR', (t) => {
+    const { open, comment, turn, state, github } = plan(t);
+    let text = turn();
+    assert.match(text, /^start: #101 Store \(build; sonnet, medium\)\n {2}\| kit-role: worker\n {2}\| \n {2}\| Run agent-kit's `next-subissue` skill for sub-issue #101 of plan #100\. The base branch is `integration\/100-saves`/);
+    assert.match(text, /blocked: #104 Review both, by #102, #103\nprogress: 0 of 4 done$/);
+    assert.match(turn({ working: '101' }), /^working: #101 Store\n/);
+
+    open(1, 'Closes #101');
+    text = turn();
+    assert.match(text, /^merged: PR 1 passed the gate .*Closed: #101\.\nstart: #102 Import \(build; sonnet, medium\)/);
+    assert.match(text, /start: #103 List \(build; opus, medium\)/);
+
+    open(2, 'Closes #102');
+    open(3, 'Closes #103');
+    text = turn();
+    assert.match(text, /^merged: PR 2 .*\nmerged: PR 3 .*\nstart: #104 Review both \(review; opus, medium\)\n {2}\| kit-role: review/);
+
+    comment(104, 'It drops a save.\n\n**Verdict: fix**', '2027-02-01T00:00:00Z');
+    text = turn();
+    assert.match(text, /^start: #104 Review both \(fix; sonnet, medium\)\n {2}\| kit-role: worker\n {2}\| \n {2}\| Fix the findings in https:\S+#2027-02-01T00:00:00Z, .*`Part of #104` and closes no issue/);
+    open(4, 'Part of #104.');
+    github.state.comments[104][0].created_at = '2026-12-01T00:00:00Z'; // before the merge that follows
+    text = turn();
+    assert.match(text, /^merged: PR 4 .*Closed: nothing\.\nstart: #104 Review both \(review; .*[\s\S]*PR #4 fixes it/);
+
+    comment(104, 'Settled.\nVerdict: pass', '2028-01-01T00:00:00Z');
+    assert.equal(turn(), 'closed: #104 Review both\nprogress: 4 of 4 done\nfinished: open the final PR with `kit final-pr 100`');
+    assert.equal(state(104), 'closed');
+    assert.equal(state(100), 'open');
+    assert.match(printed(() => finalPull({ args: ['100'], options: {}, github })).text, /\| fixes from #104 \| #4 /);
+  });
+
+  it('runs a plan without a flow in order, and reviews it once on the plan issue', (t) => {
+    const { open, comment, turn, state, github } = plan(t, { flow: false, closed: [101, 102, 103] });
+    assert.match(turn({ skill: 'generate' }), /^start: #104 .*\n[\s\S]*Run the `generate` skill for sub-issue #104[\s\S]*blocked: #100 Review the build, by #104/);
+    open(1, 'Closes #104');
+    assert.match(turn(), /merged: PR 1 [\s\S]*start: #100 Review the build \(review; [\s\S]*against plan #100\.[\s\S]*one comment on #100/);
+    comment(100, 'Verdict: fix', '2026-12-01T00:00:00Z');
+    assert.match(turn(), /start: #100 Review the build \(fix; /);
+    open(2, 'Part of #100.');
+    assert.match(turn(), /merged: PR 2 [\s\S]*progress: 5 of 5 done\nfinished: open the final PR/);
+    assert.equal(state(100), 'open');
+    assert.equal(github.state.issues.get(104).state, 'closed');
+  });
+
+  it('puts a failure on the PR once per commit, and calls it stuck after three', (t) => {
+    const { open, turn, github, state } = plan(t);
+    const bad = (text) => open(1, 'Closes #101', { 'bad.txt': text });
+    bad('1');
+    assert.match(turn(), /^failed: PR #1 for #101 Store, round 1 of 3\n {2}\| PR 1: `node check.js` failed on the merged result[\s\S]*bad.txt is here/);
+    assert.match(turn(), /round 1 of 3/);
+    assert.equal(github.state.comments[1].length, 1);
+    bad('2');
+    assert.match(turn(), /^failed: .*round 2 of 3/);
+    bad('3');
+    assert.match(turn(), /^stuck: .*round 3 of 3/);
+    assert.equal(github.state.comments[1].length, 3);
+    open(1, '', { 'good.txt': 'x' });
+    assert.match(turn(), /^merged: PR 1 /);
+    assert.equal(state(101), 'closed');
+  });
+
+  it('goes on with one lane while another is stuck', (t) => {
+    const { open, turn } = plan(t, { closed: [101] });
+    open(2, 'Closes #102', { 'bad.txt': 'x' });
+    open(3, 'Closes #103');
+    assert.match(turn(), /^merged: PR 3 [\s\S]*failed: PR #2 for #102[\s\S]*blocked: #104 Review both, by #102\n/);
+  });
+
+  it('continues a handover in place of merging it, until someone has pushed since', (t) => {
+    const { open, comment, turn, github } = plan(t);
+    open(1, 'Closes #101');
+    comment(101, 'Half done.\n\nStatus: handed over', '2026-01-02T00:00:00Z');
+    assert.match(turn(), /^start: #101 Store [\s\S]*handed over in https:\S+: continue from there, on the branch of PR #1\./);
+    github.state.comments[101][0].created_at = '2025-12-31T00:00:00Z';
+    assert.match(turn(), /^merged: PR 1 /);
+  });
+
+  it('closes research once it is answered, and leaves the owner their part', (t) => {
+    const { comment, turn, state } = plan(t, { sessions: { 101: { type: 'research' }, 102: { type: 'owner' } } });
+    assert.match(turn(), /^start: #101 Store \(research; opus, medium\)[\s\S]*Answer the question in sub-issue #101/);
+    comment(101, 'Use JSON.\nStatus: answered', '2026-01-02T00:00:00Z');
+    assert.match(turn(), /^closed: #101 Store, answered in https:\S+\nowner: #102 Import\nstart: #103 List/);
+    assert.equal(state(102), 'open');
+  });
+
+  it('gives findings that ran out of revisions to the owner', (t) => {
+    const { comment, turn, open, github } = plan(t, { sessions: { 104: { type: 'review', revise: 0 } }, closed: [101, 102] });
+    open(3, 'Closes #103');
+    turn();
+    comment(104, 'Verdict: fix', '2028-01-01T00:00:00Z');
+    assert.match(turn(), /^closed: #104 Review both, with findings left for the owner in https:/);
+    assert.match(printed(() => finalPull({ args: ['100'], options: {}, github })).text, /- Findings left open: https:\S+#2028/);
+  });
+
+  it('ignores strangers: a verdict without access, a PR from a fork, and one that names no task', (t) => {
+    const { comment, turn, open, pulls } = plan(t, { closed: [101, 102] });
+    open(3, 'Closes #103', undefined, { head: { repo: { full_name: 'stranger/repo' } } });
+    open(5, 'By the owner.');
+    let text = turn();
+    assert.match(text, /^start: #103 List/);
+    assert.match(text, /left alone: PR #5 /);
+    assert.ok(pulls.every((candidate) => candidate.state === 'open'));
+    const reviewing = plan(t, { closed: [101, 102, 103] });
+    reviewing.comment(104, 'Verdict: pass', '2028-01-01T00:00:00Z', { author_association: 'NONE' });
+    assert.match(reviewing.turn(), /^start: #104 Review both \(review;/);
+  });
+
+  it('closes a task whose PR already merged, unless someone reopened it', (t) => {
+    const merged = pull({ number: 9, state: 'closed', merged_at: '2026-01-01T00:00:00Z', body: 'Closes #101', base });
+    const { turn, pulls, github } = plan(t);
+    pulls.push(merged);
+    assert.match(turn(), /^closed: #101 Store, built by PR #9\n/);
+    Object.assign(github.state.issues.get(101), { state: 'open', state_reason: 'reopened' });
+    assert.match(turn(), /^start: #101 Store/);
+  });
+
+  it('says how to make the branch when there is none', (t) => {
+    const { error } = printed(() => advance({ args: ['100'], options: {}, github: fakeGitHub({ issues: [{ number: 100 }] }) }));
+    assert.match(error.message, /Make it with `kit branch integration 100 --create`/);
+  });
+});

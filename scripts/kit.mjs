@@ -2,10 +2,12 @@
 // The kit's command line. Node's standard library, git and `gh` are all it needs, so it runs from
 // wherever a platform puts the kit: a plugin folder, a linked skill, or a checkout in CI.
 import { parseArgs } from 'node:util';
+import { advance } from './commands/advance.mjs';
 import { branch } from './commands/branch.mjs';
 import { claims } from './commands/claims.mjs';
 import { cleanBranches } from './commands/clean-branches.mjs';
 import { filePlan } from './commands/file-plan.mjs';
+import { flow } from './commands/flow.mjs';
 import { gate } from './commands/gate.mjs';
 import { init } from './commands/init.mjs';
 import { closeIssues, finalPull, next } from './commands/plan.mjs';
@@ -23,7 +25,9 @@ const COMMANDS = {
   classify: [classifyCommand, '[<pr> | --ci] [--base <branch>]', 'Say what kind of PR this is and what that means for CI', { ci: flag, base: value, title: value }],
   branch: [branch, '<type> <issue | words> [--base <branch>] [--create]', 'Name a branch, and make it', { base: value, create: flag }],
   'file-plan': [filePlan, '<folder> [--plan <issue>] [--dry-run]', 'File drafted issues as a plan with ordered sub-issues', { plan: value, 'dry-run': flag }],
-  next: [next, '<plan issue>', "Find a plan's next open sub-issue and what blocks it", {}],
+  flow: [flow, '<folder | plan issue> [--out <file>]', "Check a plan's flow and draw it as a page", { out: value }],
+  next: [next, '<plan issue>', "Find what a plan can start next and what blocks the rest", {}],
+  advance: [advance, '<plan issue> [--working <sub-issues>] [--branch <branch>] [--skill <worker skill>]', 'Merge what passes, close what is done, and say which sessions to start', { working: value, branch: value, skill: value }],
   gate: [gate, '<pr> [--merge]', 'Check a PR as merged; with --merge, merge it and close its issues', { merge: flag }],
   'final-pr': [finalPull, '<plan issue> [--branch <branch>]', "Draft a build's final PR from its merged PRs", { branch: value }],
   'close-issues': [closeIssues, '<pr>', 'Close the issues a merged PR names', {}],

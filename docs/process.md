@@ -9,6 +9,8 @@ ask-me -> write-spec -> sentinel -> next-subissue, once per task -> review-build
 
 A small change skips all of it: branch, build, open a PR.
 
+Tasks run one at a time unless the plan holds a [flow](flow.md), which lets them run side by side, puts reviews and revisions between them, and names the agent for each.
+
 ## Where things are written
 
 `docs/` describes what is built, in the present tense. `SPEC.md` holds what is designed and not yet built, and shrinks as it ships: the PR that builds a section moves it into `docs/`. A plan issue holds the order of a build. Decisions and their reasons are in PR descriptions. No file records history or status, so no file goes stale by standing still.
@@ -32,6 +34,23 @@ A PR's kind follows from its branch, base, title and changed paths, which CI can
 
 Every step PR becomes one commit on the integration branch. The final PR then lands as a merge commit, so `main` keeps those commits, and `git log --first-parent` still reads as one line per piece of work.
 
+## How the record links up
+
+Each step leads to the next through Git or GitHub, and a script checks the link where it is made:
+
+| From | To | Through | Checked by |
+|---|---|---|---|
+| Task | The design it builds | A link to the spec, pinned to a commit, so it outlives the section | `kit file-plan` |
+| Task | The tasks it waits for | "Blocked by" in a plan with a [flow](flow.md), else its "Depends on" line | `kit file-plan` |
+| Build | The spec | The integration branch holds every commit its issues link to | `kit branch integration` |
+| Step PR | Its task | `Closes #`, or `Part of #` for a review's fixes | `kit gate` |
+| Step commit | Its PR | The squash commit has the PR's number and description | `kit gate --merge` |
+| `main` | Every step commit | The final PR is a merge commit | GitHub ruleset |
+
+Tasks are called T1, T2 and so on only in the drafts. Their numbers come from GitHub when they are filed, and every branch and PR comes after that.
+
+**Branches.** A plan has one integration branch. Each build session branches from it as it stands, and its PR is squashed back in. Lanes are not branches: sessions that run side by side start from the same commit, and `kit gate` checks each PR merged with what has landed since, in a worktree of its own. When that conflicts, the session merges the integration branch into its own; nothing is rebased.
+
 ## What a PR says
 
 The first two sections are for the owner, who reads them on a phone and doesn't read the diff of a final PR:
@@ -46,6 +65,7 @@ The rest is for the sessions that come after: a complete **Summary**, and **Test
 - **One task, one session.** A worker that outgrows its context budget pushes, says on the issue what is left, and stops; a fresh one continues. Workers and reviewers aren't compacted, because a compacted session drifts from its spec.
 - **A session ends when its PR is green.** Waiting for the merge costs more than starting fresh if a conflict comes later.
 - **Whoever builds doesn't review, and whoever reviews doesn't fix.**
+- **Scripts do the bookkeeping, agents the judging.** `kit advance` merges, closes, counts and says what to start. Sentinel looks inside the sessions and gets the build past what no script foresaw.
 - **Agents merge into integration branches only,** unless a repo's policy says otherwise.
 
 ## What is enforced where
@@ -54,7 +74,7 @@ The rest is for the sessions that come after: a complete **Summary**, and **Test
 |---|---|---|
 | How a PR into `main` merges, no force push, required checks | GitHub ruleset | Everyone |
 | Title, description, allowed paths, no spikes | The kit's workflow in CI | Everyone |
-| Step PRs squash, and only after the full gate | `kit gate --merge` | Sentinel |
+| Step PRs squash, only after the full gate, and name their task | `kit gate --merge` | Sentinel |
 | Context budget, quick checks, session setup | Plugin hooks | Claude Code with the kit |
 | Everything else | Prose in a skill or `AGENTS.md` | Agents that read it |
 

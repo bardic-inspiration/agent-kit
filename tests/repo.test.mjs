@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, symlinkSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
+import { EFFORTS, MAX_REVISE, TYPES } from '../scripts/lib/flow.mjs';
 import { kindsTable, resolvePolicy } from '../scripts/lib/policy.mjs';
 import { KIT, tempFolder } from './helpers.mjs';
 
@@ -96,6 +97,17 @@ it('what is written twice says the same', () => {
   assert.equal(/<!-- kinds -->\n([\s\S]*?)\n<!-- \/kinds -->/.exec(read('docs/process.md'))[1], kindsTable(resolvePolicy()), "docs/process.md: paste in `kit policy`'s table for the defaults");
   assert.equal(read('.github/pull_request_template.md'), read('skills/adopt/template/dot-github/pull_request_template.md'), 'the PR template');
   assert.ok(read('AGENTS.md').includes(`\`${resolvePolicy(JSON.parse(read('.agents/kit.json'))).checks[0]}\``), 'the check command');
+});
+
+it("a flow's types, agents and limits are the same in the code, the docs and the schema", () => {
+  const code = (value) => (value ? `\`${value}\`` : 'none');
+  const rows = Object.entries(TYPES).map(([type, { about, skill, model, effort }]) => `| \`${type}\` | ${about} | ${code(skill)} | ${code(model)} | ${code(effort)} |`);
+  assert.deepEqual(/<!-- types -->\n([\s\S]*?)\n<!-- \/types -->/.exec(read('docs/flow.md'))[1].split('\n').slice(2), rows);
+  const { type, effort, revise } = JSON.parse(read('docs/flow.schema.json')).properties.sessions.additionalProperties.properties;
+  assert.deepEqual([type.enum, effort.enum, revise.maximum], [Object.keys(TYPES), EFFORTS, MAX_REVISE]);
+  for (const [role, { model, effort: usual }] of [['Worker', TYPES.build], ['Reviewer', TYPES.review]]) {
+    assert.ok(read('skills/sentinel/references/claude-code.md').includes(`| ${role} | \`${model}\` | \`${usual}\` |`), role);
+  }
 });
 
 it('no file names a model version', () => {

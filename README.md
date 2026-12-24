@@ -2,7 +2,7 @@
 
 The process bardic-inspiration projects share, for people and their coding agents: plan a piece of work, build it in small PRs, review it, and merge it with its record intact. Each repo keeps what is particular to it and takes the rest from here.
 
-[How the process works](docs/process.md) · [The policy file](docs/policy.md) · [What is left to do](PLAN.md) · [The findings behind it](reports/README.md)
+[How the process works](docs/process.md) · [The policy file](docs/policy.md) · [Flows](docs/flow.md) · [What is left to do](PLAN.md) · [The findings behind it](reports/README.md)
 
 ## Skills
 
@@ -10,7 +10,7 @@ The process bardic-inspiration projects share, for people and their coding agent
 |---|---|
 | `ask-me` | You aren't sure yet what you want. It asks until you are. |
 | `grill-me` | You have a plan and want it challenged. |
-| `write-spec` | The goal is clear. It writes the design and files a plan of one-PR tasks. |
+| `write-spec` | The goal is clear. It writes the design and files a plan of one-PR tasks, in order or as a graph of parallel lanes. |
 | `next-subissue` | You want the next task of a plan built. |
 | `sentinel` | You want a whole plan built while you are away. Cloud sessions of Claude Code only. |
 | `review-build` | A PR or a finished build needs a review that changes nothing. |
@@ -63,8 +63,10 @@ The skills run these for you, and CI runs some of them too. `node scripts/kit.mj
 | `kit classify [<pr>]` | Says what kind of PR this is |
 | `kit policy` | Prints this repo's kinds of PR and how each merges |
 | `kit branch <type> <issue or words>` | Names a branch, and makes it |
-| `kit file-plan <folder>` | Files drafted issues as a plan with ordered sub-issues |
-| `kit next <plan>` | Finds the next open sub-issue and what blocks it |
+| `kit file-plan <folder>` | Files drafted issues as a plan with ordered sub-issues, their links checked and pinned |
+| `kit flow <folder or plan>` | Checks a plan's flow and draws it as one HTML page |
+| `kit next <plan>` | Finds what a plan can start next and what blocks the rest |
+| `kit advance <plan>` | Merges what passes, closes what is done, and says which sessions to start |
 | `kit gate <pr> [--merge]` | Checks a PR as merged; merges it and closes its issues |
 | `kit final-pr <plan>` | Drafts a build's final PR from its merged PRs |
 | `kit close-issues <pr>` | Closes the issues a merged PR names |
