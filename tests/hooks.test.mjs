@@ -86,6 +86,11 @@ describe('the context budget', () => {
       assert.doesNotMatch(notice, /when authorized/, role);
     }
   });
+  it('keeps a worker with a finished PR from handing it over, and asks the rest for every criterion', (t) => {
+    const notice = (role) => JSON.parse(session(t, { prompt: `kit-role: ${role}\nGo`, tokens: 2000 })).hookSpecificOutput.additionalContext;
+    assert.match(notice('worker'), /waits only for its checks or its merge.*without a handover.*each acceptance criterion as met, not met or not checked/);
+    assert.doesNotMatch(notice('review'), /without a handover/);
+  });
   it('says nothing before Claude Code has recorded any usage, and still speaks up later', (t) => {
     const { cwd } = repo(t, { [POLICY]: { budget: 1000 } });
     const event = { cwd, session_id: randomUUID(), transcript_path: join(tempFolder(t), 'transcript.jsonl') };

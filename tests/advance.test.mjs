@@ -124,6 +124,21 @@ describe('kit advance', () => {
     assert.match(turn(), /^merged: PR 1 /);
   });
 
+  it('continues a handover that has no PR on the branch it names, in place of starting one', (t) => {
+    const { comment, turn } = plan(t);
+    assert.match(turn(), /branch from it and open the PR into it/);
+    comment(101, '**Branch:** `feat/101`\n\nStatus: handed over', '2026-01-02T00:00:00Z');
+    const text = turn();
+    assert.match(text, /^start: #101 Store [\s\S]*handed over in https:\S+: continue from there, on the branch it names.* `handover` skill/);
+    assert.match(text, /The base branch is `integration\/100-saves`: open the PR into it\. You may push to the earlier session's branch\./);
+    assert.doesNotMatch(text, /branch from it|push to a new branch/);
+  });
+
+  it('tells a builder, and not a reviewer, that a finished PR needs no handover', (t) => {
+    assert.match(plan(t).turn(), /waits only for its checks or its merge is finished: leave that line out/);
+    assert.doesNotMatch(plan(t, { closed: [101, 102, 103] }).turn(), /leave that line out/);
+  });
+
   it('closes research once it is answered, and leaves the owner their part', (t) => {
     const { comment, turn, state } = plan(t, { sessions: { 101: { type: 'research' }, 102: { type: 'owner' } } });
     assert.match(turn(), /^start: #101 Store \(research; opus, medium\)[\s\S]*Answer the question in sub-issue #101/);
