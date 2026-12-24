@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { repo, runHook, tempFolder, write } from './helpers.mjs';
+import { KIT, repo, runHook, tempFolder, write } from './helpers.mjs';
 
 const POLICY = '.agents/kit.json';
 
@@ -161,5 +162,103 @@ describe('Codex hook fixtures (simulated events)', () => {
     assert.equal(stop(false), '');
     write(cwd, { 'test.js': 'process.exit(2)' });
     assert.equal(JSON.parse(stop(false)).decision, 'block');
+  });
+});
+
+describe('Antigravity hook fixtures (simulated events)', () => {
+  it('stamps with --antigravity in injectSteps format and handles partial installs', (t) => {
+    const stampPath = join(KIT, 'skills/check/scripts/stamp.mjs');
+    const plain = execFileSync(process.execPath, [stampPath], { encoding: 'utf8' }).trim();
+    const json1 = JSON.parse(execFileSync(process.execPath, [stampPath, '--antigravity'], { encoding: 'utf8' }));
+    assert.deepEqual(json1, { injectSteps: [{ systemMessage: { systemMessage: plain } }] });
+
+    const partial = tempFolder(t);
+    write(partial, { 'skills/check/SKILL.md': '---\nname: check\ndescription: Check\n---\n' });
+    const p1 = execFileSync(process.execPath, [stampPath, partial, '--antigravity'], { encoding: 'utf8' });
+    const p2 = execFileSync(process.execPath, [stampPath, '--antigravity', partial], { encoding: 'utf8' });
+    assert.equal(p1, p2);
+    assert.match(JSON.parse(p1).injectSteps[0].systemMessage.systemMessage, /^agent-kit loaded, stamp [a-f0-9]{8}$/);
+  });
+
+  it('emits session-start injectSteps and memoizes setup by conversationId', (t) => {
+    const { cwd, git } = repo(t, {
+      [POLICY]: { setup: 'node setup.js' },
+      'setup.js': "const fs = require('fs'); fs.appendFileSync('.git/runs','x'); if (!fs.existsSync('ready')) process.exit(1)",
+    });
+    git('switch', '-q', '-c', 'feat/work');
+    const id = randomUUID();
+    const event = { hookEventName: 'SessionStart', conversationId: id, cwd };
+    const start = (setup) => runHook('session-start', event, { AGENT_KIT_SETUP: setup });
+
+    const failed = JSON.parse(start('needed').stdout);
+    assert.match(failed.injectSteps[0].systemMessage.systemMessage, /Setup failed/);
+    write(cwd, { ready: '' });
+    assert.equal(start('needed').stdout, '');
+    assert.equal(start('needed').stdout, '');
+    assert.equal(readFileSync(join(cwd, '.git/runs'), 'utf8'), 'xx');
+
+    git('switch', '-q', 'main');
+    const onMain = JSON.parse(runHook('session-start', { hookEventName: 'SessionStart', conversationId: id, cwd }).stdout);
+    assert.match(onMain.injectSteps[0].systemMessage.systemMessage, /This checkout is on main/);
+  });
+
+  it('handles PreInvocation budget reminder once for workers/reviewers, skips non-workers and subagents', (t) => {
+    const { cwd } = repo(t, { [POLICY]: { budget: 1000 } });
+    const id = randomUUID();
+    const invoke = (extra = {}) =>
+      runHook('budget', {
+        hookEventName: 'PreInvocation',
+        invocationNum: 0,
+        conversationId: id,
+        transcriptPath: join(cwd, 'missing-transcript.jsonl'),
+        cwd,
+        ...extra,
+      }).stdout;
+
+    assert.equal(invoke({ lastUserInput: 'Fix the header' }), '');
+    assert.equal(invoke({ lastUserInput: 'kit-role: worker\n\nBuild it', rootConversationId: randomUUID() }), '');
+
+    const first = JSON.parse(invoke({ lastUserInput: 'kit-role: worker\n\nBuild it', rootConversationId: id }));
+    assert.match(first.injectSteps[0].systemMessage.systemMessage, /Context usage unknown/);
+    assert.equal(invoke({ invocationNum: 1, lastUserInput: 'kit-role: worker\n\nBuild it', rootConversationId: id }), '');
+
+    const reviewId = randomUUID();
+    const reviewFirst = JSON.parse(
+      invoke({ conversationId: reviewId, lastUserInput: 'Instructions:\nkit-role: review\nInspect branch' }),
+    );
+    assert.match(reviewFirst.injectSteps[0].systemMessage.systemMessage, /Context usage unknown/);
+    assert.equal(invoke({ conversationId: reviewId, invocationNum: 1, lastUserInput: 'kit-role: review' }), '');
+  });
+
+  it('outputs decision continue on Stop failure, respects continuationActive and terminationReason', (t) => {
+    const { cwd } = repo(t, { [POLICY]: { quickChecks: 'node test.js' } });
+    const stop = (extra = {}) =>
+      runHook('quick-checks', {
+        hookEventName: 'Stop',
+        conversationId: randomUUID(),
+        cwd,
+        terminationReason: 'NO_TOOL_CALL',
+        continuationActive: false,
+        ...extra,
+      }).stdout;
+
+    write(cwd, { 'test.js': 'process.exit(1)' });
+    const blocked = JSON.parse(stop());
+    assert.equal(blocked.decision, 'continue');
+    assert.match(blocked.reason, /`node test.js` fails/);
+
+    assert.equal(stop({ continuationActive: true }), '');
+    assert.equal(stop({ terminationReason: 'USER_CANCELED' }), '');
+    assert.equal(stop({ terminationReason: 'MAX_INVOCATIONS' }), '');
+    assert.equal(stop({ terminationReason: 'ERROR' }), '');
+
+    // When continuationActive is omitted, identical failing work only triggers once.
+    const noFlag = () =>
+      runHook('quick-checks', { hookEventName: 'Stop', conversationId: randomUUID(), cwd, terminationReason: 'NO_TOOL_CALL' }).stdout;
+    assert.equal(JSON.parse(noFlag()).decision, 'continue');
+    assert.equal(noFlag(), '');
+
+    write(cwd, { 'test.js': 'process.exit(0)' });
+    assert.equal(stop(), '');
   });
 });

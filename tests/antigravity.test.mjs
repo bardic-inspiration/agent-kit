@@ -1,0 +1,63 @@
+// Antigravity plugin layout, hooks contract, and native CLI validation when installed.
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, it } from 'node:test';
+import { KIT, repo } from './helpers.mjs';
+
+const readJson = (path) => JSON.parse(readFileSync(join(KIT, path), 'utf8'));
+
+describe('Antigravity plugin', () => {
+  it('declares a valid manifest and flat root hooks.json whose commands run cleanly', (t) => {
+    const manifest = readJson('.antigravity-plugin/plugin.json');
+    assert.equal(manifest.name, 'agent-kit');
+    assert.equal(typeof manifest.displayName, 'string');
+    assert.equal('version' in manifest, false);
+
+    const hooks = readJson('hooks.json');
+    const group = hooks['agent-kit'];
+    assert.ok(group && typeof group === 'object');
+    assert.deepEqual(Object.keys(group).sort(), ['PreInvocation', 'SessionStart', 'Stop']);
+
+    for (const eventName of ['SessionStart', 'PreInvocation', 'Stop']) {
+      assert.ok(Array.isArray(group[eventName]) && group[eventName].length > 0);
+      for (const handler of group[eventName]) {
+        assert.equal(handler.type, 'command');
+        assert.equal(typeof handler.command, 'string');
+        assert.equal('matcher' in handler, false);
+        assert.equal('hooks' in handler, false);
+      }
+    }
+
+    // Stamp command runs from plugin root and emits Antigravity injectSteps JSON.
+    const stampOut = execFileSync('sh', ['-c', group.SessionStart[0].command], { cwd: KIT, encoding: 'utf8' });
+    const stampJson = JSON.parse(stampOut);
+    assert.match(stampJson.injectSteps[0].systemMessage.systemMessage, /^agent-kit loaded, stamp [a-f0-9]{8}$/);
+
+    // Hook commands exit 0 with no stdout on repos without .agents/kit.json.
+    const { cwd } = repo(t);
+    for (const [eventName, handler] of [
+      ['SessionStart', group.SessionStart[1]],
+      ['PreInvocation', group.PreInvocation[0]],
+      ['Stop', group.Stop[0]],
+    ]) {
+      const payload = JSON.stringify({ hookEventName: eventName, conversationId: 'conv-1', cwd });
+      const res = spawnSync('sh', ['-c', handler.command], { cwd: KIT, input: payload, encoding: 'utf8' });
+      assert.deepEqual([res.stdout, res.stderr, res.status], ['', '', 0], `${eventName}: ${handler.command}`);
+    }
+
+    assert.ok(existsSync(join(KIT, 'agents/reader.md')));
+    assert.ok(existsSync(join(KIT, 'agents/ci-triage.md')));
+    assert.ok(existsSync(join(KIT, 'agents/claude/reader.md')));
+    assert.ok(existsSync(join(KIT, 'agents/claude/ci-triage.md')));
+  });
+
+  it('passes native agy plugin validate when Antigravity CLI is installed', (t) => {
+    const version = spawnSync('agy', ['--version'], { cwd: KIT, encoding: 'utf8', timeout: 15000, stdio: 'pipe' });
+    if (version.error?.code === 'ENOENT') return t.skip('Install Antigravity CLI (agy) to test native plugin validation');
+    assert.equal(version.status, 0, version.stderr);
+    const validate = spawnSync('agy', ['plugin', 'validate', '.'], { cwd: KIT, encoding: 'utf8', timeout: 15000, stdio: 'pipe' });
+    assert.equal(validate.status, 0, validate.stderr || validate.stdout);
+  });
+});

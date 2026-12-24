@@ -2,5 +2,6 @@
   "name": "agent-kit",
   "description": "Skills, hooks and scripts for spec-driven agent work: plan, build, review and merge.",
   "author": { "name": "bardic-inspiration" },
-  "repository": "https://github.com/bardic-inspiration/agent-kit"
+  "repository": "https://github.com/bardic-inspiration/agent-kit",
+  "agents": ["./agents/claude/reader.md", "./agents/claude/ci-triage.md"]
 }

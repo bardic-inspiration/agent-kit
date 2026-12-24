@@ -1,10 +1,13 @@
 // Resolve the script itself, even when launched in a logically linked working directory.
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-const root = realpathSync(process.argv[2] ?? resolve(import.meta.dirname, '../../..'));
-const files = ['.claude-plugin/plugin.json'];
+const args = process.argv.slice(2);
+const antigravity = args.includes('--antigravity');
+const rootArg = args.find((arg) => arg !== '--antigravity');
+const root = realpathSync(rootArg ?? resolve(import.meta.dirname, '../../..'));
+const files = ['.claude-plugin/plugin.json', '.antigravity-plugin/plugin.json', 'hooks.json'].filter((path) => existsSync(join(root, path)));
 function collect(dir) {
   for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
     const path = dir + '/' + entry.name;
@@ -12,9 +15,12 @@ function collect(dir) {
     if (entry.isFile() && entry.name !== '.DS_Store') files.push(path);
   }
 }
-for (const dir of ['agents', 'hooks', 'scripts', 'skills']) collect(dir);
+for (const dir of ['agents', 'hooks', 'scripts', 'skills']) {
+  if (existsSync(join(root, dir))) collect(dir);
+}
 const hash = createHash('sha256');
 for (const path of files.sort()) {
   hash.update(path + '\n').update(readFileSync(join(root, path), 'utf8').replaceAll('\r', ''));
 }
-console.log('agent-kit loaded, stamp ' + hash.digest('hex').slice(0, 8));
+const message = 'agent-kit loaded, stamp ' + hash.digest('hex').slice(0, 8);
+console.log(antigravity ? JSON.stringify({ injectSteps: [{ systemMessage: { systemMessage: message } }] }) : message);
