@@ -1,6 +1,6 @@
 // Antigravity plugin layout, hooks contract, and native CLI validation when installed.
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -30,9 +30,17 @@ describe('Antigravity plugin', () => {
       }
     }
 
+    const runNodeCommand = (command, options = {}) => {
+      const parts = command.trim().split(/\s+/);
+      assert.equal(parts[0], 'node', `expected node command: ${command}`);
+      assert.ok(parts[1]?.startsWith('./'), `expected relative plugin path: ${command}`);
+      return spawnSync(process.execPath, parts.slice(1), { cwd: KIT, encoding: 'utf8', ...options });
+    };
+
     // Stamp command runs from plugin root and emits Antigravity injectSteps JSON.
-    const stampOut = execFileSync('sh', ['-c', group.SessionStart[0].command], { cwd: KIT, encoding: 'utf8' });
-    const stampJson = JSON.parse(stampOut);
+    const stampRes = runNodeCommand(group.SessionStart[0].command);
+    assert.equal(stampRes.status, 0, stampRes.stderr);
+    const stampJson = JSON.parse(stampRes.stdout);
     assert.match(stampJson.injectSteps[0].systemMessage.systemMessage, /^agent-kit loaded, stamp [a-f0-9]{8}$/);
 
     // Hook commands exit 0 with no stdout on repos without .agents/kit.json.
@@ -43,7 +51,7 @@ describe('Antigravity plugin', () => {
       ['Stop', group.Stop[0]],
     ]) {
       const payload = JSON.stringify({ hookEventName: eventName, conversationId: 'conv-1', cwd });
-      const res = spawnSync('sh', ['-c', handler.command], { cwd: KIT, input: payload, encoding: 'utf8' });
+      const res = runNodeCommand(handler.command, { input: payload });
       assert.deepEqual([res.stdout, res.stderr, res.status], ['', '', 0], `${eventName}: ${handler.command}`);
     }
 

@@ -32,6 +32,9 @@ describe('kit pack', () => {
   it('requires a target folder and packs every skill within Antigravity upload limits', (t) => {
     const missing = printed(() => pack({ cwd: KIT, args: [] }));
     assert.equal(missing.error?.exitCode, 2);
+    const inside = printed(() => pack({ cwd: KIT, args: ['skills'] }));
+    assert.equal(inside.error?.exitCode, 2);
+    assert.match(inside.error?.message ?? '', /outside the agent-kit repository/);
 
     const outDir = tempFolder(t);
     const { text, error } = printed(() => pack({ cwd: KIT, args: [outDir] }));

@@ -18,7 +18,7 @@ The process bardic-inspiration projects share, for people and their coding agent
 | `adopt` | You want a repo, new or old, on the kit. |
 | `check` | You want to know whether the kit is loaded and current. |
 
-In Claude Code their names start with `agent-kit:`, as in `/agent-kit:sentinel #43`. Two read-only subagents come along: `reader` for wide searches and `ci-triage` for long failing logs.
+When installed as a plugin, their names start with `agent-kit:`, as in `/agent-kit:check` (or `$agent-kit:check` in Codex). Two read-only subagents come along: `reader` for wide searches and `ci-triage` for long failing logs.
 
 ## Install
 
@@ -55,7 +55,7 @@ agy plugin install https://github.com/bardic-inspiration/agent-kit
 # agy plugin install ~/agent-kit
 ```
 
-Validate or inspect with `agy plugin validate .` and `agy plugin list`, then invoke `/agent-kit:check` in a session (plugin namespacing keeps the kit's skills separate from Antigravity's built-in `/grill-me`). Global installs via `agy plugin install` are trusted; workspace-level installs need Workspace Trust. To update, run `agy plugin update agent-kit` (or `git -C ~/agent-kit pull` and reinstall from the clone), then check again in a fresh session.
+Validate or inspect with `agy plugin validate .` and `agy plugin list`, then invoke `/agent-kit:check` in a session (plugin namespacing keeps the kit's skills separate from Antigravity's built-in `/grill-me`). Global installs via `agy plugin install` are trusted; workspace-level installs need Workspace Trust. To update, reinstall with `agy plugin install https://github.com/bardic-inspiration/agent-kit` (or `git -C ~/agent-kit pull` and reinstall from the clone), then check again in a fresh session.
 
 **Antigravity Remote Agents (cloud).** Local and GitHub plugins do not carry over to Remote Agents, and plugin hooks do not run there. Choose either route:
 

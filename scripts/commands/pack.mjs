@@ -31,6 +31,10 @@ export function pack({ cwd, args }) {
   if (!existsSync(join(KIT, 'skills'))) throw new KitError('kit pack must be run from an agent-kit checkout.');
 
   const outDir = resolve(cwd, args[0]);
+  const kitRoot = resolve(KIT);
+  if (outDir === kitRoot || outDir.startsWith(kitRoot + sep)) {
+    throw new KitError('Choose an output folder outside the agent-kit repository.', 2);
+  }
   mkdirSync(outDir, { recursive: true });
 
   const skillNames = readdirSync(join(KIT, 'skills'), { withFileTypes: true })
