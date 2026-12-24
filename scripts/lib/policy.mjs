@@ -83,7 +83,7 @@ const DEFAULTS = {
   },
   requiredChecks: [],
   strictChecks: true,
-  budget: 300_000,
+  budget: 500_000,
   cleanup: { branches: ['spike/**', '**/*-screenshots'], days: 14 },
 };
 

@@ -103,3 +103,11 @@ it('the JSON Schema and the code accept the same keys', () => {
   assert.deepEqual(Object.keys(schema.properties).filter((key) => key !== '$schema').sort(), keysNamed({ nope: 1 }));
   assert.deepEqual(Object.keys(schema.$defs.kind.properties).sort(), keysNamed({ kinds: { step: { nope: 1 } } }));
 });
+
+it('the default context budget is the same in the code, the docs, the schema and the sentinel skill', () => {
+  const read = (path) => readFileSync(join(KIT, path), 'utf8');
+  const { budget } = resolvePolicy();
+  assert.equal(JSON.parse(read('docs/policy.schema.json')).properties.budget.default, budget);
+  assert.ok(read('docs/policy.md').includes(`| \`budget\` | \`${budget}\` |`));
+  assert.ok(read('skills/sentinel/references/claude-code.md').includes(`(${budget / 1000}k tokens by default)`));
+});
