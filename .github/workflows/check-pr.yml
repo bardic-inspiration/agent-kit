@@ -1,0 +1,27 @@
+# Checks a PR's title, description and paths against the repo's policy (.agents/kit.json).
+# Runs for this repo's own PRs, and for any repo that calls it.
+name: Check PR
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  pr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Get the kit, at the version of this workflow
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .agent-kit
+      - run: node .agent-kit/scripts/kit.mjs check-pr --ci

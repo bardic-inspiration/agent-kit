@@ -1,6 +1,0 @@
-# Blank issues are off, so every issue starts in a lane (docs/generation.md#requests).
-blank_issues_enabled: false
-contact_links:
-  - name: Working guide (AGENTS.md)
-    url: https://github.com/bardic-inspiration/ttrpg-library/blob/main/AGENTS.md
-    about: How work is scoped, laned, and reviewed in this repo. Read it before filing.

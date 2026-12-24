@@ -1,0 +1,59 @@
+#!/usr/bin/env node
+// The kit's command line. Node's standard library, git and `gh` are all it needs, so it runs from
+// wherever a platform puts the kit: a plugin folder, a linked skill, or a checkout in CI.
+import { parseArgs } from 'node:util';
+import { branch } from './commands/branch.mjs';
+import { claims } from './commands/claims.mjs';
+import { cleanBranches } from './commands/clean-branches.mjs';
+import { filePlan } from './commands/file-plan.mjs';
+import { gate } from './commands/gate.mjs';
+import { init } from './commands/init.mjs';
+import { closeIssues, finalPull, next } from './commands/plan.mjs';
+import { checkPull, classifyCommand, policy } from './commands/policy.mjs';
+import { rulesets } from './commands/rulesets.mjs';
+import { verify } from './commands/verify.mjs';
+import { KitError } from './lib/errors.mjs';
+
+const flag = { type: 'boolean' };
+const value = { type: 'string' };
+
+const COMMANDS = {
+  verify: [verify, '[--base <branch>]', 'Run the checks CI would run for this branch, and print the Testing lines', { base: value }],
+  'check-pr': [checkPull, '<pr> | --ci', "Check a PR's title, description and paths against the policy", { ci: flag }],
+  classify: [classifyCommand, '[<pr> | --ci] [--base <branch>]', 'Say what kind of PR this is and what that means for CI', { ci: flag, base: value, title: value }],
+  branch: [branch, '<type> <issue | words> [--base <branch>] [--create]', 'Name a branch, and make it', { base: value, create: flag }],
+  'file-plan': [filePlan, '<folder> [--plan <issue>] [--dry-run]', 'File drafted issues as a plan with ordered sub-issues', { plan: value, 'dry-run': flag }],
+  next: [next, '<plan issue>', "Find a plan's next open sub-issue and what blocks it", {}],
+  gate: [gate, '<pr> [--merge]', 'Check a PR as merged; with --merge, merge it and close its issues', { merge: flag }],
+  'final-pr': [finalPull, '<plan issue> [--branch <branch>]', "Draft a build's final PR from its merged PRs", { branch: value }],
+  'close-issues': [closeIssues, '<pr>', 'Close the issues a merged PR names', {}],
+  claims: [claims, '[<base>]', 'List the limits a diff states and where each came from', {}],
+  policy: [policy, '', "Print this repo's kinds of PR and how each merges", {}],
+  rulesets: [rulesets, '[show | check | apply]', "Compare GitHub's branch rules with the policy, or set them", {}],
+  'clean-branches': [cleanBranches, '[--delete]', 'List finished throwaway branches, or delete them', { delete: flag }],
+  init: [init, '', "Add the kit's starting files to this repo", {}],
+};
+
+const help = () =>
+  ['Usage: kit <command>, from inside the repo it is about.\n', ...Object.entries(COMMANDS).map(([name, [, usage, about]]) => `  ${`${name} ${usage}`.trim()}\n      ${about}.`), '\nExit codes: 0 done, 1 failed, 2 wrong usage, 3 waiting for CI.'].join('\n');
+
+export function run(argv) {
+  const [name, ...rest] = argv;
+  if (!name || ['help', '--help', '-h'].includes(name)) return console.log(help());
+  if (!(name in COMMANDS)) throw new KitError(`Unknown command "${name}".\n\n${help()}`, 2);
+  const [command, usage, , options] = COMMANDS[name];
+  let parsed;
+  try {
+    parsed = parseArgs({ args: rest, options, allowPositionals: true });
+  } catch (error) {
+    throw new KitError(`${error.message}\nUsage: kit ${name} ${usage}`, 2);
+  }
+  return command({ cwd: process.cwd(), args: parsed.positionals, options: parsed.values });
+}
+
+try {
+  run(process.argv.slice(2));
+} catch (error) {
+  console.error(error instanceof KitError ? error.message : error);
+  process.exitCode = error instanceof KitError ? error.exitCode : 1;
+}

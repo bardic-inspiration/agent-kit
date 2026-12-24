@@ -1,0 +1,7 @@
+{
+  "$schema": "../docs/policy.schema.json",
+  "checks": "node --test \"tests/**/*.test.mjs\"",
+  "docsChecks": "node --test tests/repo.test.mjs",
+  "docs": { "except": ["skills/**", "agents/**"] },
+  "requiredChecks": ["gate", "pr"]
+}

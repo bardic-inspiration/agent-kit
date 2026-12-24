@@ -1,26 +1,76 @@
 # agent-kit
 
-Shared skills and hooks for spec-driven agent work across bardic-inspiration projects. [PLAN.md](PLAN.md) says where the kit is going; today it holds one skill, `/kit:check`, and one hook, to prove that the kit reaches every kind of session.
+The process bardic-inspiration projects share, for people and their coding agents: plan a piece of work, build it in small PRs, review it, and merge it with its record intact. Each repo keeps what is particular to it and takes the rest from here.
 
-## Install in Claude Code
+[How the process works](docs/process.md) · [The policy file](docs/policy.md) · [What is left to do](PLAN.md) · [The findings behind it](reports/README.md)
 
-**Cloud sessions, and your own machines signed in to the same account:** on claude.ai, open Customize > Plugins, choose Add > Add marketplace, enter `bardic-inspiration/agent-kit`, and add the `kit` plugin. Turn on "Sync automatically" for the marketplace. Sessions started after that load the kit; running ones keep what they started with.
+## Skills
 
-**One machine only:**
+| Skill | Use it when |
+|---|---|
+| `ask-me` | You aren't sure yet what you want. It asks until you are. |
+| `grill-me` | You have a plan and want it challenged. |
+| `write-spec` | The goal is clear. It writes the design and files a plan of one-PR tasks. |
+| `next-subissue` | You want the next task of a plan built. |
+| `sentinel` | You want a whole plan built while you are away. Cloud sessions of Claude Code only. |
+| `review-build` | A PR or a finished build needs a review that changes nothing. |
+| `evaluate` | You want work scored against criteria, and scored again later. |
+| `adopt` | You want a repo, new or old, on the kit. |
+| `check` | You want to know whether the kit is loaded and current. |
 
+In Claude Code their names start with `agent-kit:`, as in `/agent-kit:sentinel #43`. Two read-only subagents come along: `reader` for wide searches and `ci-triage` for long failing logs.
+
+## Install
+
+**Claude Code, in the cloud and on machines signed in to the same account.** On claude.ai, open Customize > Plugins, choose Add > Add marketplace, enter `bardic-inspiration/agent-kit`, and add the `agent-kit` plugin. Turn on "Sync automatically". A merge to `main` reaches the account within seconds, and every session started after that. The cloud ignores a marketplace that a repo declares in its settings, so this is the only route there.
+
+**Claude Code, on one machine:**
+
+```bash
+claude plugin install agent-kit --marketplace bardic-inspiration/agent-kit
 ```
-claude plugin marketplace add bardic-inspiration/agent-kit
-claude plugin install kit@agent-kit
+
+**Codex, Antigravity and other agents that read `~/.agents/skills/`.** Clone the kit and link its skills:
+
+```bash
+git clone https://github.com/bardic-inspiration/agent-kit ~/agent-kit
+mkdir -p ~/.agents/skills && ln -s ~/agent-kit/skills/* ~/.agents/skills/
 ```
 
-A marketplace that a repo declares in `.claude/settings.json` is not added in cloud sessions, so use the claude.ai route there.
+In PowerShell, link them as junctions, which need no special rights:
 
-## Check it
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.agents\skills" | Out-Null
+Get-ChildItem "$HOME\agent-kit\skills" | ForEach-Object { New-Item -ItemType Junction -Path "$HOME\.agents\skills\$($_.Name)" -Target $_.FullName }
+```
 
-Run `/kit:check` in any session. It reports the stamp of the copy that session loaded, whether the start hook ran, and whether that copy matches `main`.
+`git -C ~/agent-kit pull` updates them. The hooks run in Claude Code only.
 
-## Rules for changes
+The scripts need Node 22, git and the [GitHub CLI](https://cli.github.com), signed in.
 
-- No top-level `bin/` folder: claude.ai refuses to install a plugin that has one. Scripts live inside the skill that uses them.
-- No `version` in `plugin.json`: without one, a `claude plugin` install treats every commit as a new version, so nobody stays on an old copy because of a forgotten bump.
-- Validate with `claude plugin validate .` before you push. It warns about the missing version; that is expected.
+## Put a repo on the kit
+
+Run `/agent-kit:adopt` in it. It adds a policy file, CI and templates, removes the repo's own copies of these skills, and opens one PR.
+
+## The command line
+
+The skills run these for you, and CI runs some of them too. `node scripts/kit.mjs --help` lists the options.
+
+| Command | Does |
+|---|---|
+| `kit verify` | Runs the checks CI would run for this branch, and prints the PR's Testing lines |
+| `kit check-pr <pr>` | Checks a PR's title, description and paths |
+| `kit classify [<pr>]` | Says what kind of PR this is |
+| `kit policy` | Prints this repo's kinds of PR and how each merges |
+| `kit branch <type> <issue or words>` | Names a branch, and makes it |
+| `kit file-plan <folder>` | Files drafted issues as a plan with ordered sub-issues |
+| `kit next <plan>` | Finds the next open sub-issue and what blocks it |
+| `kit gate <pr> [--merge]` | Checks a PR as merged; merges it and closes its issues |
+| `kit final-pr <plan>` | Drafts a build's final PR from its merged PRs |
+| `kit close-issues <pr>` | Closes the issues a merged PR names |
+| `kit claims [<base>]` | Lists the limits a diff states and where each came from |
+| `kit rulesets [show, check or apply]` | Compares GitHub's branch rules with the policy, or sets them |
+| `kit clean-branches [--delete]` | Lists finished throwaway branches, or deletes them |
+| `kit init` | Adds the starting files to a repo |
+
+To change the kit, read [`AGENTS.md`](AGENTS.md).

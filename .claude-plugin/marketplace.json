@@ -4,9 +4,10 @@
   "description": "Shared agent process for bardic-inspiration projects.",
   "plugins": [
     {
-      "name": "kit",
+      "name": "agent-kit",
       "source": "./",
-      "description": "Shared skills and hooks for spec-driven agent work."
+      "description": "Skills, hooks and scripts for spec-driven agent work: plan, build, review and merge."
     }
-  ]
+  ],
+  "renames": { "kit": "agent-kit" }
 }
