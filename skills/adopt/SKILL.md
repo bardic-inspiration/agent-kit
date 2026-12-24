@@ -22,7 +22,7 @@ One PR per repo. Afterwards the repo holds only what is particular to it, and ta
    - **`DECISIONS.md`:** decisions live in PR descriptions from here on. Fold what still binds into `docs/`, then delete the file.
 5. **Remove the copies:** each skill `kit init` listed as "own copy", and a session-start hook that only installs dependencies, which the policy's `setup` now does. First compare each copy with the kit's version, and carry anything particular to this repo into its docs. Skills for this project alone move to `.agents/skills/`, with `.claude/skills` a symlink to it.
 6. **Check it:** `kit policy` prints the kinds you expect, `kit verify` passes, and `grep -rnE '\{\{[A-Z_]+\}\}' --exclude-dir=.git .` finds nothing.
-7. **Open the PR.** List under "For the owner" each rule you dropped or changed, and what `kit rulesets check` says GitHub still lacks.
-8. **Set GitHub's rules** once the PR has merged and the owner has said yes: `kit rulesets apply` changes the repository's merge settings and branch rulesets, for everyone. It leaves other rulesets alone, so ask the owner to delete an older one that contradicts it.
+7. **Open the PR.** List under "For the owner" each rule you dropped or changed, what `kit rulesets check` says GitHub still lacks, and, always, the whole output of `kit rulesets script` in a `bash` block.
+8. **Hand over GitHub's rules.** End your report with the same script, and say to run it once the PR has merged, in a local terminal where `gh` is signed in with admin rights: most sessions can't apply rulesets themselves. It changes the repository's merge settings and branch rulesets, for everyone. It leaves other rulesets alone, so ask the owner to delete an older one that contradicts it. Run `kit rulesets apply` yourself only if the owner asks.
 
-Done when the PR is green, every slot is filled, no copy of a kit skill is left, and the owner has the `kit rulesets` result.
+Done when the PR is green, every slot is filled, no copy of a kit skill is left, and the owner has the `kit rulesets script` output.

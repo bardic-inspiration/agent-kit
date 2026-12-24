@@ -76,7 +76,7 @@ They run the kit at the version of the workflow called, so `@main` is always cur
 
 ## GitHub rules
 
-`kit rulesets check` compares GitHub with the policy, `show` prints what GitHub should hold, and `apply` sets it. That needs admin rights and changes the repository for everyone:
+`kit rulesets check` compares GitHub with the policy, `show` prints what GitHub should hold, and `apply` sets it. `script` prints a shell script that does what `apply` does with `gh` alone, to run where the kit isn't installed. Setting the rules needs admin rights and changes the repository for everyone:
 
 - **The default branch** can't be deleted or force-pushed, takes PRs only, by the methods the policy gives its kinds, with `requiredChecks` green.
 - **`integration/*`** can't be force-pushed. The merge method isn't enforced there, because that rule also blocks the direct push that brings `main` in. `kit gate --merge` passes the method.
