@@ -12,7 +12,7 @@ Sentinel needs a cloud session: starting and scheduling sessions exists only the
 | See how a session stands | `get_session`; its `status_bucket` says working, blocked, completed or failed |
 | See what it is doing | `list_events` with `kinds: ["assistant", "result"]` and `limit: 100`: its last messages and tool calls |
 | Message a worker | `send_message` |
-| Read a session's cost | `list_events` with `kinds: ["result"]` and `limit: 100`; the last event's `total_cost_usd` |
+| Read a session's cost | `list_events` with `kinds: ["result"]` and `limit: 100`; in the last event's `modelUsage`, add up each model's `inputTokens`, `cacheCreationInputTokens`, `cacheReadInputTokens` and `outputTokens` |
 | Close a finished worker | `archive_session`, once its PR has merged |
 
 In the prompts `kit advance` prints, write kit skills by their full name, such as `/agent-kit:next-subissue`.

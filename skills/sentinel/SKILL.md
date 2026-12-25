@@ -43,7 +43,7 @@ The orchestrator of a plan. `kit advance` does the bookkeeping: it merges, close
    | `not in the flow`, `left alone` | Put it in your report. A PR the owner opened is theirs to merge. |
    | `finished` | Go to step 5. |
 4. **Schedule the next check** and end the turn. At the check, go to step 2.
-5. **Open the final PR.** `kit final-pr <plan>` drafts it from what the merged PRs recorded. Replace every comment left in the draft, check out the integration branch and run `kit verify` for its Testing section, and open the PR into the default branch, titled for the plan. Lead "For the owner" with the calls most worth reversing, and name each snag you got the build past. Add a Cost section listing each session's cost where your platform reports it. `kit check-pr <pr>` must pass.
+5. **Open the final PR.** `kit final-pr <plan>` drafts it from what the merged PRs recorded. Replace every comment left in the draft, check out the integration branch and run `kit verify` for its Testing section, and open the PR into the default branch, titled for the plan. Lead "For the owner" with the calls most worth reversing, and name each snag you got the build past. Add a Cost section listing each session's cost in tokens, not money, where your platform reports it. `kit check-pr <pr>` must pass.
 6. **Report** in one message: the final PR, and what needs the owner. Schedule nothing further.
 
 ## Stop conditions
