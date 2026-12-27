@@ -22,6 +22,7 @@ Nothing to install: Node 22, git and `gh`.
 | What the kit does | [`README.md`](README.md), [`docs/`](docs/) |
 | What is decided and what is left | [`PLAN.md`](PLAN.md); delete an item when it ships |
 | What the reviews found, and what became of it | [`reports/`](reports/README.md) |
+| How the kit did on a build, and what it should change | An [evaluation](reports/README.md#evaluations-of-builds), and issues labeled `kit-eval` |
 | Why something is the way it is | PR descriptions |
 
 ## Decide, don't ask

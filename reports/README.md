@@ -1,6 +1,6 @@
 # Findings
 
-What the December 2026 reviews of Reif's repos found, and what became of each finding. The reports are kept as written; this page is kept up to date.
+What the reviews of Reif's repos found, and what became of each finding. The reports are kept as written; this page is kept up to date. To add an evaluation of a build, see [below](#evaluations-of-builds).
 
 | Report | Read | Looked at |
 |---|---|---|
@@ -10,9 +10,26 @@ What the December 2026 reviews of Reif's repos found, and what became of each fi
 | [Sources](2026-12-23-sources.md) | Dec 23 | The files the kit was distilled from, by repo and commit |
 | [Codex compatibility](2026-12-24-codex-compatibility.md) | Dec 24 | Native plugin discovery, hooks, everyday skills and a seven-step integration plan |
 | [One handover, traced](2026-12-24-handover-954.md) | Dec 24 | What two ttrpg-library sessions and their orchestrator passed on, lost and changed in #954. Its five changes are built: the [`handover`](../skills/handover/SKILL.md) skill, which `next-subissue` and `sentinel` follow, the prompts of `kit advance`, and the budget notice. `kit advance` still obeys a handover posted on finished work. |
-| [The core v3.0.0 build](2026-12-27-core-v3-build.md) | Dec 27 | The 186 sessions, 116 PRs and 176 issues of core's plan 182, with a [ledger](2026-12-27-core-v3-build/README.md). It proposes ten changes to the kit, none of them built or decided. |
+| [The ttrpg-library plan 938 build](2026-12-26-ttrpg-library-plan-938.md) | Dec 26 | The kit's first long build: 25 sub-issues in 24 hours. Its 13 changes are [filed](#evaluations-of-builds). |
+| [The core v3.0.0 build](2026-12-27-core-v3-build.md) | Dec 27 | The 186 sessions, 116 PRs and 176 issues of core's plan 182, with a [ledger](https://github.com/bardic-inspiration/agent-kit/tree/f5cabc6858288181da7077e90949f8c0d8330c9f/reports/2026-12-27-core-v3-build). Its ten changes are [filed](#evaluations-of-builds). |
 
 R, H and T number the findings as their reports do: the coding review's prioritized changes, the history dig's candidates, and the token review's fixes.
+
+## Evaluations of builds
+
+An evaluation says how the kit performed on one build. Each is filed the same way, so that builds can be compared and what two of them agree on shows.
+
+| What | Where |
+|---|---|
+| The evaluation | `YYYY-MM-DD-<repo>-<build>.md` in this folder, from [the template](TEMPLATE.md), by PR, with a row in the table above |
+| Each change it proposes | An issue here labeled [`kit-eval`](https://github.com/bardic-inspiration/agent-kit/issues?q=label%3Akit-eval): evidence, change, files, and what the next build would show if it worked. If an open one already says it, comment there with the new evidence. |
+| Data and scripts | Off `main`, because this folder ships with every install. Commit them on the evaluation's branch, delete them in a later commit of the same PR, and link to the commit that holds them. `main` takes merge commits, so its history keeps that commit. |
+
+- **Be independent.** Use a fresh session that built, reviewed and orchestrated none of it, and change nothing in the build.
+- **Treat every summary as a claim** that needs a commit, PR, CI run or transcript behind it, and mark each number measured or estimated.
+- **Publish no session's message text,** in the report or the data. This repo is public.
+- **A report stays as written once merged.** What becomes of its changes is recorded on their issues.
+- **Match the effort to the build.** A short one can leave most scores "not judged". A large one may need tables built by script before anyone judges, and a second reader who tries to disprove each finding, as [core's](2026-12-27-core-v3-build.md) had.
 
 ## Built into the kit
 

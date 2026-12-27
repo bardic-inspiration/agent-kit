@@ -169,6 +169,13 @@ it('no file names a model version', () => {
   assert.deepEqual(versioned, []);
 });
 
+it('reports/ holds only reports, because it ships with every install, and its README lists each', () => {
+  const reports = files.filter((path) => path.startsWith('reports/') && existsSync(join(KIT, path)));
+  assert.deepEqual(reports.filter((path) => !/^reports\/[^/]+\.md$/.test(path)), [], 'data goes in the history: see reports/README.md');
+  const index = read('reports/README.md');
+  for (const name of reports.map((path) => basename(path)).filter((name) => name !== 'README.md')) assert.ok(index.includes(`](${name})`), name);
+});
+
 it('every relative link leads to a file', () => {
   const broken = [];
   for (const path of files.filter((file) => file.endsWith('.md') && !file.startsWith('skills/adopt/template/'))) {
