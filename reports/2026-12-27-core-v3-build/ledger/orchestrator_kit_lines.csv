@@ -1,0 +1,572 @@
+time,turn,word,issue,pr,closed_issues,job,model,effort,line,under_chars,source,action_n,seen_before,mid_line,tool_use_id
+2026-12-24T20:40:46.354393Z,0,start,183,,,research,fable,high,"start: #183 Spike chess: legality that looks ahead (research; fable, high)",433,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,start,184,,,research,fable,high,"start: #184 Spike draughts: flying kings, longest capture (research; fable, high)",433,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,start,185,,,research,fable,high,"start: #185 Spike seven-card stud (research; fable, high)",433,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,start,186,,,research,fable,high,"start: #186 Spike Spades (research; fable, high)",433,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,start,187,,,research,fable,high,"start: #187 Spike gin rummy (research; fable, high)",433,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,start,188,,,research,fable,high,"start: #188 Spike Pathfinder 2e (research; fable, high)",433,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,start,189,,,research,fable,high,"start: #189 Spike 5e position: footprints, vertical space, who owns creature (research; fable, high)",433,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,start,190,,,research,fable,high,"start: #190 Spike 5e Wild Shape and multiclass slots (research; fable, high)",433,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,start,191,,,research,fable,high,"start: #191 Work out how reports supply precedents (research; fable, high)",433,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,start,195,,,build,sonnet,medium,"start: #195 Split schemas, validators, records and ruleset docs by type and ruleset (build; sonnet, medium)",647,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,start,204,,,build,sonnet,medium,"start: #204 Compute exp, ln and pow exactly (build; sonnet, medium)",647,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,192,,,,,,"blocked: #192 Decide the format gaps, precedents, and which fixtures go forward, by #183, #184, #185, #186, #187, #188, #189, #190, #191",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,193,,,,,,"blocked: #193 Specify the format additions and 5e answers, by #192",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,194,,,,,,"blocked: #194 Specify how reports supply precedents, by #192",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,196,,,,,,"blocked: #196 Compile a ruleset from modules, by #195",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,197,,,,,,"blocked: #197 Compose derived values from named sources, by #196",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,198,,,,,,"blocked: #198 Load content documents and refuse writes to shared kinds, by #197",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,199,,,,,,"blocked: #199 Place content and character slots in scenarios, by #198",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,200,,,,,,"blocked: #200 Search path distance, by #198",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,201,,,,,,"blocked: #201 Export entities and import them by replaying choices, by #199, #200",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,202,,,,,,"blocked: #202 Build the format additions the spikes called for, by #201, #193",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,203,,,,,,"blocked: #203 Review the format before rulesets build on it, by #202",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,205,,,,,,"blocked: #205 Score with helpers, considerations, curves and profiles, by #204, #195",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,206,,,,,,"blocked: #206 Choose by weighted selection, by #205",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,207,,,,,,"blocked: #207 Weigh precedents by age, by #206, #194",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,208,,,,,,"blocked: #208 Predict another agent's next intent, by #207",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,209,,,,,,"blocked: #209 Explain a choice term by term, by #208",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,210,,,,,,"blocked: #210 Measure dominance, ignored terms and prediction, by #209",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,211,,,,,,"blocked: #211 Move the deck and betting round from hold 'em into the kit, by #203",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,212,,,,,,"blocked: #212 Build seven-card stud, by #211",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,213,,,,,,"blocked: #213 Build Spades, by #211",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,214,,,,,,"blocked: #214 Build gin rummy, by #211",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,215,,,,,,"blocked: #215 Build chess, by #203",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,216,,,,,,"blocked: #216 Check chess with perft, FEN and PGN, by #215",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,217,,,,,,"blocked: #217 Build draughts, by #203",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,218,,,,,,"blocked: #218 Build a Pathfinder 2e slice, by #203",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,219,,,,,,"blocked: #219 Move what the fixtures share into the kit and list them, by #212, #213, #214, #216, #217, #218",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,220,,,,,,"blocked: #220 Turn the 5e slice into dnd-5e-2024 modules, by #203",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,221,,,,,,"blocked: #221 Move 5e stat blocks and spells into content, by #220",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,222,,,,,,"blocked: #222 List the SRD in a ledger that check holds, by #220",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,223,,,,,,"blocked: #223 5e core: d20 tests and noncombat checks, by #221, #222",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,224,,,,,,"blocked: #224 5e core: conditions, damage, time and rests, by #223",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,225,,,,,,"blocked: #225 5e equipment, by #224",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,226,,,,,,"blocked: #226 5e combat: movement, footprints, cover, grappling, mounts, by #225",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,227,,,,,,"blocked: #227 5e combat: sight, hiding, initiative, death saves, by #226",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,228,,,,,,"blocked: #228 5e magic: spell forms, preparation and slots, by #227",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,229,,,,,,"blocked: #229 5e magic: durations, rituals, summoning, shapeshifting, by #228",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,230,,,,,,"blocked: #230 5e characters: creation and levels 1 to 20, by #229",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,231,,,,,,"blocked: #231 5e characters: species, backgrounds, feats and presets, by #230",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,232,,,,,,"blocked: #232 Review the shared 5e modules before the classes, by #231",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,233,,,,,,"blocked: #233 5e barbarian, by #232",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,234,,,,,,"blocked: #234 5e bard, by #232",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,235,,,,,,"blocked: #235 5e cleric, by #232",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,236,,,,,,"blocked: #236 5e druid, by #232",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,237,,,,,,"blocked: #237 5e fighter, by #232",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,238,,,,,,"blocked: #238 5e monk, by #232",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,239,,,,,,"blocked: #239 5e paladin, by #232",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,240,,,,,,"blocked: #240 5e ranger, by #232",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,241,,,,,,"blocked: #241 5e rogue, by #232",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,242,,,,,,"blocked: #242 5e sorcerer, by #232",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,243,,,,,,"blocked: #243 5e warlock, by #232",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,244,,,,,,"blocked: #244 5e wizard, by #232",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,245,,,,,,"blocked: #245 5e monster parts and their conformance, by #232",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,246,,,,,,"blocked: #246 List the classes and monsters, and record matches, by #233, #234, #235, #236, #237, #238, #239, #240, #241, #242, #243, #244, #245",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,247,,,,,,"blocked: #247 Test every class by simulated building, export and coverage, by #246",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,248,,,,,,"blocked: #248 Write the 5e behavior set on the new scoring, by #247, #210",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,249,,,,,,"blocked: #249 Write the hold 'em behavior set on the new scoring, by #219, #210",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,250,,,,,,"blocked: #250 Hold both behavior sets to the property tests, by #248, #249",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,251,,,,,,"blocked: #251 Move the last of the spec into docs, by #250",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,blocked,252,,,,,,"blocked: #252 Review the whole build, by #251",,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:40:46.354393Z,0,progress,,,,,,,progress: 0 of 70 done,,direct,4,,,toolu_01CQFanb882hSSpW2oEuNefv
+2026-12-24T20:55:59.254186Z,1,merged,,253,204,,,,merged: PR 253 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #204.,,direct,17,,,toolu_01QcZHunVcBcyvxFgUsS5Qh1
+2026-12-24T20:55:59.254186Z,1,working,183,,,,,,working: #183 Spike chess: legality that looks ahead,,direct,17,,,toolu_01QcZHunVcBcyvxFgUsS5Qh1
+2026-12-24T20:55:59.254186Z,1,working,184,,,,,,"working: #184 Spike draughts: flying kings, longest capture",,direct,17,,,toolu_01QcZHunVcBcyvxFgUsS5Qh1
+2026-12-24T20:55:59.254186Z,1,working,185,,,,,,working: #185 Spike seven-card stud,,direct,17,,,toolu_01QcZHunVcBcyvxFgUsS5Qh1
+2026-12-24T20:55:59.254186Z,1,working,186,,,,,,working: #186 Spike Spades,,direct,17,,,toolu_01QcZHunVcBcyvxFgUsS5Qh1
+2026-12-24T20:55:59.254186Z,1,working,187,,,,,,working: #187 Spike gin rummy,,direct,17,,,toolu_01QcZHunVcBcyvxFgUsS5Qh1
+2026-12-24T20:55:59.254186Z,1,working,188,,,,,,working: #188 Spike Pathfinder 2e,,direct,17,,,toolu_01QcZHunVcBcyvxFgUsS5Qh1
+2026-12-24T20:55:59.254186Z,1,working,189,,,,,,"working: #189 Spike 5e position: footprints, vertical space, who owns creature",,direct,17,,,toolu_01QcZHunVcBcyvxFgUsS5Qh1
+2026-12-24T20:55:59.254186Z,1,working,190,,,,,,working: #190 Spike 5e Wild Shape and multiclass slots,,direct,17,,,toolu_01QcZHunVcBcyvxFgUsS5Qh1
+2026-12-24T20:55:59.254186Z,1,working,191,,,,,,working: #191 Work out how reports supply precedents,,direct,17,,,toolu_01QcZHunVcBcyvxFgUsS5Qh1
+2026-12-24T20:55:59.254186Z,1,working,195,,,,,,"working: #195 Split schemas, validators, records and ruleset docs by type and ruleset",,direct,17,,,toolu_01QcZHunVcBcyvxFgUsS5Qh1
+2026-12-24T20:55:59.254186Z,1,progress,,,,,,,progress: 1 of 70 done,,direct,17,,,toolu_01QcZHunVcBcyvxFgUsS5Qh1
+2026-12-24T21:19:05.300426Z,4,closed,186,,,,,,"closed: #186 Spike Spades, answered in https://github.com/bardic-inspiration/core/issues/186#issuecomment-8046065720",,direct,18,,,toolu_01CSJykthJ5WSNvmJUFbWmeC
+2026-12-24T21:19:05.300426Z,4,closed,187,,,,,,"closed: #187 Spike gin rummy, answered in https://github.com/bardic-inspiration/core/issues/187#issuecomment-8046113039",,direct,18,,,toolu_01CSJykthJ5WSNvmJUFbWmeC
+2026-12-24T21:19:05.300426Z,4,closed,188,,,,,,"closed: #188 Spike Pathfinder 2e, answered in https://github.com/bardic-inspiration/core/issues/188#issuecomment-8046115792",,direct,18,,,toolu_01CSJykthJ5WSNvmJUFbWmeC
+2026-12-24T21:19:05.300426Z,4,merged,,254,195,,,,merged: PR 254 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #195.,,direct,18,,,toolu_01CSJykthJ5WSNvmJUFbWmeC
+2026-12-24T21:19:05.300426Z,4,working,183,,,,,,working: #183 Spike chess: legality that looks ahead,,direct,18,,,toolu_01CSJykthJ5WSNvmJUFbWmeC
+2026-12-24T21:19:05.300426Z,4,working,184,,,,,,"working: #184 Spike draughts: flying kings, longest capture",,direct,18,,,toolu_01CSJykthJ5WSNvmJUFbWmeC
+2026-12-24T21:19:05.300426Z,4,working,185,,,,,,working: #185 Spike seven-card stud,,direct,18,,,toolu_01CSJykthJ5WSNvmJUFbWmeC
+2026-12-24T21:19:05.300426Z,4,working,189,,,,,,"working: #189 Spike 5e position: footprints, vertical space, who owns creature",,direct,18,,,toolu_01CSJykthJ5WSNvmJUFbWmeC
+2026-12-24T21:19:05.300426Z,4,working,190,,,,,,working: #190 Spike 5e Wild Shape and multiclass slots,,direct,18,,,toolu_01CSJykthJ5WSNvmJUFbWmeC
+2026-12-24T21:19:05.300426Z,4,working,191,,,,,,working: #191 Work out how reports supply precedents,,direct,18,,,toolu_01CSJykthJ5WSNvmJUFbWmeC
+2026-12-24T21:19:05.300426Z,4,start,196,,,build,sonnet,high,"start: #196 Compile a ruleset from modules (build; sonnet, high)",647,direct,18,,,toolu_01CSJykthJ5WSNvmJUFbWmeC
+2026-12-24T21:19:05.300426Z,4,start,205,,,build,sonnet,high,"start: #205 Score with helpers, considerations, curves and profiles (build; sonnet, high)",647,direct,18,,,toolu_01CSJykthJ5WSNvmJUFbWmeC
+2026-12-24T21:19:05.300426Z,4,progress,,,,,,,progress: 5 of 70 done,,direct,18,,,toolu_01CSJykthJ5WSNvmJUFbWmeC
+2026-12-24T21:21:29.615746Z,5,closed,183,,,,,,"closed: #183 Spike chess: legality that looks ahead, answered in https://github.com/bardic-inspiration/core/issues/183#issuecomment-8046526490",,direct,27,,,toolu_01FErj2iuUmaU7foWu1fPdcu
+2026-12-24T21:21:29.615746Z,5,closed,189,,,,,,"closed: #189 Spike 5e position: footprints, vertical space, who owns creature, answered in https://github.com/bardic-inspiration/core/issues/189#issuecomment-8046605288",,direct,27,,,toolu_01FErj2iuUmaU7foWu1fPdcu
+2026-12-24T21:21:29.615746Z,5,closed,190,,,,,,"closed: #190 Spike 5e Wild Shape and multiclass slots, answered in https://github.com/bardic-inspiration/core/issues/190#issuecomment-8046549303",,direct,27,,,toolu_01FErj2iuUmaU7foWu1fPdcu
+2026-12-24T21:21:29.615746Z,5,working,184,,,,,,"working: #184 Spike draughts: flying kings, longest capture",,direct,27,,,toolu_01FErj2iuUmaU7foWu1fPdcu
+2026-12-24T21:21:29.615746Z,5,working,185,,,,,,working: #185 Spike seven-card stud,,direct,27,,,toolu_01FErj2iuUmaU7foWu1fPdcu
+2026-12-24T21:21:29.615746Z,5,working,191,,,,,,working: #191 Work out how reports supply precedents,,direct,27,,,toolu_01FErj2iuUmaU7foWu1fPdcu
+2026-12-24T21:21:29.615746Z,5,working,196,,,,,,working: #196 Compile a ruleset from modules,,direct,27,,,toolu_01FErj2iuUmaU7foWu1fPdcu
+2026-12-24T21:21:29.615746Z,5,working,205,,,,,,"working: #205 Score with helpers, considerations, curves and profiles",,direct,27,,,toolu_01FErj2iuUmaU7foWu1fPdcu
+2026-12-24T21:21:29.615746Z,5,progress,,,,,,,progress: 8 of 70 done,,direct,27,,,toolu_01FErj2iuUmaU7foWu1fPdcu
+2026-12-24T21:41:08.900575Z,7,closed,184,,,,,,"closed: #184 Spike draughts: flying kings, longest capture, answered in https://github.com/bardic-inspiration/core/issues/184#issuecomment-8047078199",,direct,32,,,toolu_01CAnWhesHUGYKc6Yr48FaoT
+2026-12-24T21:41:08.900575Z,7,closed,185,,,,,,"closed: #185 Spike seven-card stud, answered in https://github.com/bardic-inspiration/core/issues/185#issuecomment-8046678891",,direct,32,,,toolu_01CAnWhesHUGYKc6Yr48FaoT
+2026-12-24T21:41:08.900575Z,7,closed,191,,,,,,"closed: #191 Work out how reports supply precedents, answered in https://github.com/bardic-inspiration/core/issues/191#issuecomment-8046684165",,direct,32,,,toolu_01CAnWhesHUGYKc6Yr48FaoT
+2026-12-24T21:41:08.900575Z,7,owner,192,,,,,,"owner: #192 Decide the format gaps, precedents, and which fixtures go forward",,direct,32,,,toolu_01CAnWhesHUGYKc6Yr48FaoT
+2026-12-24T21:41:08.900575Z,7,working,196,,,,,,working: #196 Compile a ruleset from modules,,direct,32,,,toolu_01CAnWhesHUGYKc6Yr48FaoT
+2026-12-24T21:41:08.900575Z,7,working,205,,,,,,"working: #205 Score with helpers, considerations, curves and profiles",,direct,32,,,toolu_01CAnWhesHUGYKc6Yr48FaoT
+2026-12-24T21:41:08.900575Z,7,progress,,,,,,,progress: 11 of 70 done,,direct,32,,,toolu_01CAnWhesHUGYKc6Yr48FaoT
+2026-12-24T21:49:08.930920Z,8,merged,,264,205,,,,merged: PR 264 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #205.,,direct,38,,,toolu_01HNXvUL7YRP3NGYLhJqacrN
+2026-12-24T21:49:08.930920Z,8,owner,192,,,,,,"owner: #192 Decide the format gaps, precedents, and which fixtures go forward",,direct,38,,,toolu_01HNXvUL7YRP3NGYLhJqacrN
+2026-12-24T21:49:08.930920Z,8,working,196,,,,,,working: #196 Compile a ruleset from modules,,direct,38,,,toolu_01HNXvUL7YRP3NGYLhJqacrN
+2026-12-24T21:49:08.930920Z,8,start,206,,,build,sonnet,medium,"start: #206 Choose by weighted selection (build; sonnet, medium)",647,direct,38,,,toolu_01HNXvUL7YRP3NGYLhJqacrN
+2026-12-24T21:49:08.930920Z,8,progress,,,,,,,progress: 12 of 70 done,,direct,38,,,toolu_01HNXvUL7YRP3NGYLhJqacrN
+2026-12-24T21:54:42.733139Z,9,start,193,,,build,opus,high,"start: #193 Specify the format additions and 5e answers (build; opus, high)",647,direct,43,,,toolu_017e16aVQZ7kSzfAa5gL7uSS
+2026-12-24T21:54:42.733139Z,9,start,194,,,build,opus,high,"start: #194 Specify how reports supply precedents (build; opus, high)",647,direct,43,,,toolu_017e16aVQZ7kSzfAa5gL7uSS
+2026-12-24T21:54:42.733139Z,9,working,196,,,,,,working: #196 Compile a ruleset from modules,,direct,43,,,toolu_017e16aVQZ7kSzfAa5gL7uSS
+2026-12-24T21:54:42.733139Z,9,working,206,,,,,,working: #206 Choose by weighted selection,,direct,43,,,toolu_017e16aVQZ7kSzfAa5gL7uSS
+2026-12-24T21:54:42.733139Z,9,progress,,,,,,,progress: 13 of 70 done,,direct,43,,,toolu_017e16aVQZ7kSzfAa5gL7uSS
+2026-12-24T22:01:30.056855Z,10,merged,,266,196,,,,merged: PR 266 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #196.,,direct,49,,,toolu_0134ZUqPiAVGWmR3KCodFmdi
+2026-12-24T22:01:30.056855Z,10,working,193,,,,,,working: #193 Specify the format additions and 5e answers,,direct,49,,,toolu_0134ZUqPiAVGWmR3KCodFmdi
+2026-12-24T22:01:30.056855Z,10,working,194,,,,,,working: #194 Specify how reports supply precedents,,direct,49,,,toolu_0134ZUqPiAVGWmR3KCodFmdi
+2026-12-24T22:01:30.056855Z,10,start,197,,,build,sonnet,medium,"start: #197 Compose derived values from named sources (build; sonnet, medium)",647,direct,49,,,toolu_0134ZUqPiAVGWmR3KCodFmdi
+2026-12-24T22:01:30.056855Z,10,working,206,,,,,,working: #206 Choose by weighted selection,,direct,49,,,toolu_0134ZUqPiAVGWmR3KCodFmdi
+2026-12-24T22:01:30.056855Z,10,progress,,,,,,,progress: 14 of 70 done,,direct,49,,,toolu_0134ZUqPiAVGWmR3KCodFmdi
+2026-12-24T22:03:15.687865Z,11,merged,,267,194,,,,merged: PR 267 passed the gate (no local checks; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #194.,,direct,53,,,toolu_01EF79tvKDp7A1TsEFQ9LGkb
+2026-12-24T22:03:15.687865Z,11,working,193,,,,,,working: #193 Specify the format additions and 5e answers,,direct,53,,,toolu_01EF79tvKDp7A1TsEFQ9LGkb
+2026-12-24T22:03:15.687865Z,11,working,197,,,,,,working: #197 Compose derived values from named sources,,direct,53,,,toolu_01EF79tvKDp7A1TsEFQ9LGkb
+2026-12-24T22:03:15.687865Z,11,working,206,,,,,,working: #206 Choose by weighted selection,,direct,53,,,toolu_01EF79tvKDp7A1TsEFQ9LGkb
+2026-12-24T22:03:15.687865Z,11,progress,,,,,,,progress: 15 of 70 done,,direct,53,,,toolu_01EF79tvKDp7A1TsEFQ9LGkb
+2026-12-24T22:10:06.736711Z,12,merged,,269,193,,,,merged: PR 269 passed the gate (no local checks; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #193.,,direct,57,,,toolu_01MCjNmDC7VbN9TY6MMcj4pc
+2026-12-24T22:10:06.736711Z,12,merged,,268,206,,,,merged: PR 268 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #206.,,direct,57,,,toolu_01MCjNmDC7VbN9TY6MMcj4pc
+2026-12-24T22:10:06.736711Z,12,working,197,,,,,,working: #197 Compose derived values from named sources,,direct,57,,,toolu_01MCjNmDC7VbN9TY6MMcj4pc
+2026-12-24T22:10:06.736711Z,12,start,207,,,build,sonnet,medium,"start: #207 Weigh precedents by age (build; sonnet, medium)",647,direct,57,,,toolu_01MCjNmDC7VbN9TY6MMcj4pc
+2026-12-24T22:10:06.736711Z,12,progress,,,,,,,progress: 17 of 70 done,,direct,57,,,toolu_01MCjNmDC7VbN9TY6MMcj4pc
+2026-12-24T22:25:07.106712Z,14,merged,,270,197,,,,merged: PR 270 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #197.,,direct,63,,,toolu_0123NvzxJNd4u5QrYYat1g4v
+2026-12-24T22:25:07.106712Z,14,start,198,,,build,sonnet,medium,"start: #198 Load content documents and refuse writes to shared kinds (build; sonnet, medium)",647,direct,63,,,toolu_0123NvzxJNd4u5QrYYat1g4v
+2026-12-24T22:25:07.106712Z,14,working,207,,,,,,working: #207 Weigh precedents by age,,direct,63,,,toolu_0123NvzxJNd4u5QrYYat1g4v
+2026-12-24T22:25:07.106712Z,14,progress,,,,,,,progress: 18 of 70 done,,direct,63,,,toolu_0123NvzxJNd4u5QrYYat1g4v
+2026-12-24T22:33:42.129687Z,15,merged,,271,207,,,,merged: PR 271 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #207.,,direct,67,,,toolu_01BZHw1MEuonCkGzYK1nw8p5
+2026-12-24T22:33:42.129687Z,15,working,198,,,,,,working: #198 Load content documents and refuse writes to shared kinds,,direct,67,,,toolu_01BZHw1MEuonCkGzYK1nw8p5
+2026-12-24T22:33:42.129687Z,15,start,208,,,build,sonnet,medium,"start: #208 Predict another agent's next intent (build; sonnet, medium)",647,direct,67,,,toolu_01BZHw1MEuonCkGzYK1nw8p5
+2026-12-24T22:33:42.129687Z,15,progress,,,,,,,progress: 19 of 70 done,,direct,67,,,toolu_01BZHw1MEuonCkGzYK1nw8p5
+2026-12-24T22:38:50.753447Z,19,usage,,,,,,,"Usage: kit <command>, from inside the repo it is about.",,direct,79,,,toolu_01JFWxtcWmsERjS6JSUGjhXH
+2026-12-24T22:43:54.447177Z,19,verify passed,,,,,,,Passed at 67a08b0. For the PR's Testing section:,,direct,86,,,toolu_015CWAG98nxR54y4HXuApCxs
+2026-12-24T22:44:03.343243Z,19,check-pr ok,,274,,,,,"PR 274 is a step PR, and its title, description and paths are in order.",,direct,89,,,toolu_013FJhjn9wL7f9hAMuikuVcg
+2026-12-24T22:48:14.959164Z,21,ready,198,,,,,,"ready: #198 Load content documents and refuse writes to shared kinds (build; lane format; sonnet, medium, next-subissue), open PR: #272 into integration/182-v2-1-0-the-build",,direct,95,,,toolu_01N2MXSJjY6fZTGcedd5Zyig
+2026-12-24T22:48:14.959164Z,21,ready,208,,,,,,"ready: #208 Predict another agent's next intent (build; lane decisions; sonnet, medium, next-subissue), open PR: #273 into integration/182-v2-1-0-the-build",,direct,95,,,toolu_01N2MXSJjY6fZTGcedd5Zyig
+2026-12-24T22:48:14.959164Z,21,ready,275,,,,,,"ready: #275 Specify 5e position on a vertical space, with obstacle heights (build; lane questions; opus, high, next-subissue)",,direct,95,,,toolu_01N2MXSJjY6fZTGcedd5Zyig
+2026-12-24T22:48:14.959164Z,21,waiting,199,,,,,,"waiting: #199 Place content and character slots in scenarios, for #198",,direct,95,,,toolu_01N2MXSJjY6fZTGcedd5Zyig
+2026-12-24T22:48:14.959164Z,21,waiting,200,,,,,,"waiting: #200 Search path distance, for #198",,direct,95,,,toolu_01N2MXSJjY6fZTGcedd5Zyig
+2026-12-24T22:48:14.959164Z,21,waiting,201,,,,,,"waiting: #201 Export entities and import them by replaying choices, for #199, #200",,direct,95,,,toolu_01N2MXSJjY6fZTGcedd5Zyig
+2026-12-24T22:48:14.959164Z,21,waiting,202,,,,,,"waiting: #202 Build the format additions the spikes called for, for #201, #275",,direct,95,,,toolu_01N2MXSJjY6fZTGcedd5Zyig
+2026-12-24T22:48:14.959164Z,21,waiting,203,,,,,,"waiting: #203 Review the format before rulesets build on it, for #202",,direct,95,,,toolu_01N2MXSJjY6fZTGcedd5Zyig
+2026-12-24T22:48:14.959164Z,21,waiting,209,,,,,,"waiting: #209 Explain a choice term by term, for #208",,direct,95,,,toolu_01N2MXSJjY6fZTGcedd5Zyig
+2026-12-24T22:48:14.959164Z,21,waiting,210,,,,,,"waiting: #210 Measure dominance, ignored terms and prediction, for #209",,direct,95,,,toolu_01N2MXSJjY6fZTGcedd5Zyig
+2026-12-24T22:48:14.959164Z,21,waiting,211,,,,,,"waiting: #211 Move the deck and betting round from hold 'em into the kit, for #203",,direct,95,,,toolu_01N2MXSJjY6fZTGcedd5Zyig
+2026-12-24T22:48:14.959164Z,21,waiting,212,,,,,,"waiting: #212 Build seven-card stud, for #211",,direct,95,,,toolu_01N2MXSJjY6fZTGcedd5Zyig
+2026-12-24T22:48:14.959164Z,21,waiting,213,,,,,,"waiting: #213 Build Spades, for #211",,direct,95,,,toolu_01N2MXSJjY6fZTGcedd5Zyig
+2026-12-24T22:48:14.959164Z,21,waiting,214,,,,,,"waiting: #214 Build gin rummy, for #211",,direct,95,,,toolu_01N2MXSJjY6fZTGcedd5Zyig
+2026-12-24T22:48:14.959164Z,21,waiting,215,,,,,,"waiting: #215 Build chess, for #203",,direct,95,,,toolu_01N2MXSJjY6fZTGcedd5Zyig
+2026-12-24T22:48:14.959164Z,21,waiting,216,,,,,,"waiting: #216 Check chess with perft, FEN and PGN, for #215",,direct,95,,,toolu_01N2MXSJjY6fZTGcedd5Zyig
+2026-12-24T22:48:14.959164Z,21,waiting,217,,,,,,"waiting: #217 Build draughts, for #203",,direct,95,,,toolu_01N2MXSJjY6fZTGcedd5Zyig
+2026-12-24T22:48:14.959164Z,21,waiting,218,,,,,,"waiting: #218 Build a Pathfinder 2e slice, for #203",,direct,95,,,toolu_01N2MXSJjY6fZTGcedd5Zyig
+2026-12-24T22:48:14.959164Z,21,waiting,219,,,,,,"waiting: #219 Move what the fixtures share into the kit and list them, for #212, #213, #214, #216, #217, #218",,direct,95,,,toolu_01N2MXSJjY6fZTGcedd5Zyig
+2026-12-24T22:48:14.959164Z,21,waiting,220,,,,,,"waiting: #220 Turn the 5e slice into dnd-5e-2024 modules, for #203",,direct,95,,,toolu_01N2MXSJjY6fZTGcedd5Zyig
+2026-12-24T22:48:53.224652Z,22,pr problems,,274,,,,,PR 274:,,direct,103,,,toolu_01Go7yPB6yuP5SCDxavxPp8s
+2026-12-24T22:49:03.961696Z,22,pr problems,,274,,,,,PR 274:,,direct,104,,,toolu_01Do2CFC3vtDBJzBJxGMrgKV
+2026-12-24T22:52:10.307193Z,22,gate merged,,274,276,,,,PR 274 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #276.,,direct,106,,,toolu_01AqQvT5v6ox6T2uFU15gX3F
+2026-12-24T22:58:49.037662Z,24,kit error,,,,,,,"The flow in #182, with its issues' ""blocked by"" links, needs fixing:",,direct,115,,,toolu_01DHQhSxAQstcME5Qn1Xnk4W
+2026-12-24T23:06:15.868803Z,24,merged,,272,198,,,,merged: PR 272 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #198.,,direct,117,,,toolu_016yPprTooQJ1Rab5URQe9tk
+2026-12-24T23:06:15.868803Z,24,merged,,273,208,,,,merged: PR 273 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #208.,,direct,117,,,toolu_016yPprTooQJ1Rab5URQe9tk
+2026-12-24T23:06:15.868803Z,24,start,199,,,build,sonnet,medium,"start: #199 Place content and character slots in scenarios (build; sonnet, medium)",647,direct,117,,,toolu_016yPprTooQJ1Rab5URQe9tk
+2026-12-24T23:06:15.868803Z,24,start,200,,,build,sonnet,medium,"start: #200 Search path distance (build; sonnet, medium)",647,direct,117,,,toolu_016yPprTooQJ1Rab5URQe9tk
+2026-12-24T23:06:15.868803Z,24,start,209,,,build,sonnet,medium,"start: #209 Explain a choice term by term (build; sonnet, medium)",647,direct,117,,,toolu_016yPprTooQJ1Rab5URQe9tk
+2026-12-24T23:06:15.868803Z,24,working,275,,,,,,"working: #275 Specify 5e position on a vertical space, with obstacle heights",,direct,117,,,toolu_016yPprTooQJ1Rab5URQe9tk
+2026-12-24T23:06:15.868803Z,24,progress,,,,,,,progress: 22 of 72 done,,direct,117,,,toolu_016yPprTooQJ1Rab5URQe9tk
+2026-12-24T23:08:29.537831Z,24,merged,,277,275,,,,merged: PR 277 passed the gate (no local checks; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #275.,,direct,123,,,toolu_01Y6ZvP3BA5xu3JKQCYuUbZt
+2026-12-24T23:08:29.537831Z,24,working,199,,,,,,working: #199 Place content and character slots in scenarios,,direct,123,,,toolu_01Y6ZvP3BA5xu3JKQCYuUbZt
+2026-12-24T23:08:29.537831Z,24,working,200,,,,,,working: #200 Search path distance,,direct,123,,,toolu_01Y6ZvP3BA5xu3JKQCYuUbZt
+2026-12-24T23:08:29.537831Z,24,working,209,,,,,,working: #209 Explain a choice term by term,,direct,123,,,toolu_01Y6ZvP3BA5xu3JKQCYuUbZt
+2026-12-24T23:08:29.537831Z,24,progress,,,,,,,progress: 23 of 72 done,,direct,123,,,toolu_01Y6ZvP3BA5xu3JKQCYuUbZt
+2026-12-24T23:11:33.800407Z,26,ready,199,,,,,,"ready: #199 Place content and character slots in scenarios (build; lane format; sonnet, medium, next-subissue)",,direct,126,,,toolu_015AZpJ14EuqDf1NPGXm4BxG
+2026-12-24T23:11:33.800407Z,26,ready,200,,,,,,"ready: #200 Search path distance (build; lane format; sonnet, medium, next-subissue)",,direct,126,,,toolu_015AZpJ14EuqDf1NPGXm4BxG
+2026-12-24T23:11:33.800407Z,26,ready,209,,,,,,"ready: #209 Explain a choice term by term (build; lane decisions; sonnet, medium, next-subissue)",,direct,126,,,toolu_015AZpJ14EuqDf1NPGXm4BxG
+2026-12-24T23:11:33.800407Z,26,ready,278,,,,,,"ready: #278 Specify squeezing and heights in a map legend (build; lane questions; opus, high, next-subissue)",,direct,126,,,toolu_015AZpJ14EuqDf1NPGXm4BxG
+2026-12-24T23:19:52.152144Z,27,merged,,279,199,,,,merged: PR 279 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #199.,,direct,133,,,toolu_01Qap5gDVM6e7Cu7ffhFfMZZ
+2026-12-24T23:19:52.152144Z,27,working,200,,,,,,working: #200 Search path distance,,direct,133,,,toolu_01Qap5gDVM6e7Cu7ffhFfMZZ
+2026-12-24T23:19:52.152144Z,27,working,209,,,,,,working: #209 Explain a choice term by term,,direct,133,,,toolu_01Qap5gDVM6e7Cu7ffhFfMZZ
+2026-12-24T23:19:52.152144Z,27,working,278,,,,,,working: #278 Specify squeezing and heights in a map legend,,direct,133,,,toolu_01Qap5gDVM6e7Cu7ffhFfMZZ
+2026-12-24T23:19:52.152144Z,27,progress,,,,,,,progress: 24 of 73 done,,direct,133,,,toolu_01Qap5gDVM6e7Cu7ffhFfMZZ
+2026-12-24T23:23:43.230629Z,27,merged,,280,209,,,,merged: PR 280 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #209.,,direct,135,,,toolu_01X5KZyd1Vt1qpaCWZooBGEt
+2026-12-24T23:23:43.230629Z,27,working,200,,,,,,working: #200 Search path distance,,direct,135,,,toolu_01X5KZyd1Vt1qpaCWZooBGEt
+2026-12-24T23:23:43.230629Z,27,start,210,,,build,sonnet,medium,"start: #210 Measure dominance, ignored terms and prediction (build; sonnet, medium)",647,direct,135,,,toolu_01X5KZyd1Vt1qpaCWZooBGEt
+2026-12-24T23:23:43.230629Z,27,working,278,,,,,,working: #278 Specify squeezing and heights in a map legend,,direct,135,,,toolu_01X5KZyd1Vt1qpaCWZooBGEt
+2026-12-24T23:23:43.230629Z,27,progress,,,,,,,progress: 25 of 73 done,,direct,135,,,toolu_01X5KZyd1Vt1qpaCWZooBGEt
+2026-12-24T23:25:04.950945Z,27,merged,,281,278,,,,merged: PR 281 passed the gate (no local checks; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #278.,,direct,139,,,toolu_01YQYniqsm5DdKf6G1sXMfHH
+2026-12-24T23:25:04.950945Z,27,working,200,,,,,,working: #200 Search path distance,,direct,139,,,toolu_01YQYniqsm5DdKf6G1sXMfHH
+2026-12-24T23:25:04.950945Z,27,working,210,,,,,,"working: #210 Measure dominance, ignored terms and prediction",,direct,139,,,toolu_01YQYniqsm5DdKf6G1sXMfHH
+2026-12-24T23:25:04.950945Z,27,progress,,,,,,,progress: 26 of 73 done,,direct,139,,,toolu_01YQYniqsm5DdKf6G1sXMfHH
+2026-12-24T23:38:17.725745Z,28,merged,,283,200,,,,merged: PR 283 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #200.,,direct,142,,,toolu_013He66f6sahSDY1CXy8NU1T
+2026-12-24T23:38:17.725745Z,28,start,201,,,build,opus,high,"start: #201 Export entities and import them by replaying choices (build; opus, high)",647,direct,142,,,toolu_013He66f6sahSDY1CXy8NU1T
+2026-12-24T23:38:17.725745Z,28,working,210,,,,,,"working: #210 Measure dominance, ignored terms and prediction",,direct,142,,,toolu_013He66f6sahSDY1CXy8NU1T
+2026-12-24T23:38:17.725745Z,28,progress,,,,,,,progress: 27 of 73 done,,direct,142,,,toolu_013He66f6sahSDY1CXy8NU1T
+2026-12-24T23:42:37.466631Z,28,merged,,284,210,,,,merged: PR 284 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #210.,,direct,145,,,toolu_018PWeHJPgKArdVQPNFuHxj2
+2026-12-24T23:42:37.466631Z,28,working,201,,,,,,working: #201 Export entities and import them by replaying choices,,direct,145,,,toolu_018PWeHJPgKArdVQPNFuHxj2
+2026-12-24T23:42:37.466631Z,28,progress,,,,,,,progress: 28 of 73 done,,direct,145,,,toolu_018PWeHJPgKArdVQPNFuHxj2
+2026-12-25T00:04:39.324388Z,30,merged,,285,201,,,,merged: PR 285 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #201.,,direct,148,,,toolu_0147vZyPF4wKkQysV9kxiKmM
+2026-12-25T00:04:39.324388Z,30,start,202,,,build,opus,high,"start: #202 Build the format additions the spikes called for (build; opus, high)",647,direct,148,,,toolu_0147vZyPF4wKkQysV9kxiKmM
+2026-12-25T00:04:39.324388Z,30,progress,,,,,,,progress: 29 of 73 done,,direct,148,,,toolu_0147vZyPF4wKkQysV9kxiKmM
+2026-12-25T00:22:07.980465Z,32,start,202,,,build,opus,high,"start: #202 Build the format additions the spikes called for (build; opus, high)",889,direct,153,,,toolu_013DNvndtDoUsPiPLGGJaXjJ
+2026-12-25T00:22:07.980465Z,32,progress,,,,,,,progress: 29 of 73 done,,direct,153,,,toolu_013DNvndtDoUsPiPLGGJaXjJ
+2026-12-25T00:39:46.074336Z,33,merged,,286,202,,,,merged: PR 286 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #202.,,direct,157,,,toolu_01VTthfQ4eyy9CnJ5ZWkYSyV
+2026-12-25T00:39:46.074336Z,33,start,203,,,review,opus,high,"start: #203 Review the format before rulesets build on it (review; opus, high)",537,direct,157,,,toolu_01VTthfQ4eyy9CnJ5ZWkYSyV
+2026-12-25T00:39:46.074336Z,33,progress,,,,,,,progress: 30 of 73 done,,direct,157,,,toolu_01VTthfQ4eyy9CnJ5ZWkYSyV
+2026-12-25T01:42:33.767401Z,34,start,282,,,build,sonnet,medium,"start: #282 Let a path call give a farthest cost (build; sonnet, medium)",647,direct,160,,,toolu_013vKg2NuM435i1sWiNYKSBL
+2026-12-25T01:42:33.767401Z,34,start,287,,,build,opus,high,"start: #287 Prove links on import, and give clashing ids new ones (build; opus, high)",647,direct,160,,,toolu_013vKg2NuM435i1sWiNYKSBL
+2026-12-25T01:42:33.767401Z,34,progress,,,,,,,progress: 30 of 75 done,,direct,160,,,toolu_013vKg2NuM435i1sWiNYKSBL
+2026-12-25T01:58:16.662020Z,35,merged,,288,282,,,,merged: PR 288 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #282.,,direct,170,,,toolu_01VqdezbBoLcK3ma5axDMPtF
+2026-12-25T01:58:16.662020Z,35,working,287,,,,,,"working: #287 Prove links on import, and give clashing ids new ones",,direct,170,,,toolu_01VqdezbBoLcK3ma5axDMPtF
+2026-12-25T01:58:16.662020Z,35,progress,,,,,,,progress: 31 of 75 done,,direct,170,,,toolu_01VqdezbBoLcK3ma5axDMPtF
+2026-12-25T02:07:45.573825Z,36,merged,,289,287,,,,merged: PR 289 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #287.,,direct,172,,,toolu_01GpZJz6uWtbqSQpqUiBMgrE
+2026-12-25T02:07:45.573825Z,36,start,203,,,review,opus,high,"start: #203 Review the format before rulesets build on it (review; opus, high)",537,direct,172,,,toolu_01GpZJz6uWtbqSQpqUiBMgrE
+2026-12-25T02:07:45.573825Z,36,progress,,,,,,,progress: 32 of 75 done,,direct,172,,,toolu_01GpZJz6uWtbqSQpqUiBMgrE
+2026-12-25T02:23:46.623808Z,37,start,203,,,fix,sonnet,medium,"start: #203 Review the format before rulesets build on it (fix; sonnet, medium)",799,direct,176,,,toolu_01JgWJA9Q5LNzfCyJxiBabBW
+2026-12-25T02:23:46.623808Z,37,progress,,,,,,,progress: 32 of 75 done,,direct,176,,,toolu_01JgWJA9Q5LNzfCyJxiBabBW
+2026-12-25T02:39:03.389704Z,38,merged,,290,,,,,merged: PR 290 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: nothing.,,direct,180,,,toolu_01TWSe7X5iUMKEhRgeXinho2
+2026-12-25T02:39:03.389704Z,38,start,203,,,review,opus,high,"start: #203 Review the format before rulesets build on it (review; opus, high)",728,direct,180,,,toolu_01TWSe7X5iUMKEhRgeXinho2
+2026-12-25T02:39:03.389704Z,38,progress,,,,,,,progress: 32 of 75 done,,direct,180,,,toolu_01TWSe7X5iUMKEhRgeXinho2
+2026-12-25T02:46:26.245909Z,39,start,203,,,fix,sonnet,medium,"start: #203 Review the format before rulesets build on it (fix; sonnet, medium)",799,direct,184,,,toolu_011TjzKx31JEE6CJxZprKBna
+2026-12-25T02:46:26.245909Z,39,progress,,,,,,,progress: 32 of 75 done,,direct,184,,,toolu_011TjzKx31JEE6CJxZprKBna
+2026-12-25T03:05:50.785290Z,40,merged,,292,,,,,merged: PR 292 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: nothing.,,direct,188,,,toolu_01YCDPwoJ7JMSAXvH38oyeFX
+2026-12-25T03:05:50.785290Z,40,closed,203,,,,,,closed: #203 Review the format before rulesets build on it,,direct,188,,,toolu_01YCDPwoJ7JMSAXvH38oyeFX
+2026-12-25T03:05:50.785290Z,40,start,211,,,build,sonnet,medium,"start: #211 Move the deck and betting round from hold 'em into the kit (build; sonnet, medium)",647,direct,188,,,toolu_01YCDPwoJ7JMSAXvH38oyeFX
+2026-12-25T03:05:50.785290Z,40,start,215,,,build,sonnet,medium,"start: #215 Build chess (build; sonnet, medium)",647,direct,188,,,toolu_01YCDPwoJ7JMSAXvH38oyeFX
+2026-12-25T03:05:50.785290Z,40,start,217,,,build,sonnet,medium,"start: #217 Build draughts (build; sonnet, medium)",647,direct,188,,,toolu_01YCDPwoJ7JMSAXvH38oyeFX
+2026-12-25T03:05:50.785290Z,40,start,218,,,build,sonnet,medium,"start: #218 Build a Pathfinder 2e slice (build; sonnet, medium)",647,direct,188,,,toolu_01YCDPwoJ7JMSAXvH38oyeFX
+2026-12-25T03:05:50.785290Z,40,start,220,,,build,sonnet,medium,"start: #220 Turn the 5e slice into dnd-5e-2024 modules (build; sonnet, medium)",647,direct,188,,,toolu_01YCDPwoJ7JMSAXvH38oyeFX
+2026-12-25T03:05:50.785290Z,40,progress,,,,,,,progress: 33 of 75 done,,direct,188,,,toolu_01YCDPwoJ7JMSAXvH38oyeFX
+2026-12-25T03:31:00.421726Z,41,merged,,294,211,,,,merged: PR 294 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #211.,,direct,196,,,toolu_014k87T5B2NeKWV4quEPLPf7
+2026-12-25T03:31:00.421726Z,41,merged,,293,215,,,,merged: PR 293 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #215.,,direct,196,,,toolu_014k87T5B2NeKWV4quEPLPf7
+2026-12-25T03:31:00.421726Z,41,start,212,,,build,sonnet,medium,"start: #212 Build seven-card stud (build; sonnet, medium)",,direct,196,,,toolu_014k87T5B2NeKWV4quEPLPf7
+2026-12-25T03:31:00.421726Z,41,start,213,,,build,sonnet,medium,"start: #213 Build Spades (build; sonnet, medium)",,direct,196,,,toolu_014k87T5B2NeKWV4quEPLPf7
+2026-12-25T03:31:00.421726Z,41,start,214,,,build,sonnet,medium,"start: #214 Build gin rummy (build; sonnet, medium)",,direct,196,,,toolu_014k87T5B2NeKWV4quEPLPf7
+2026-12-25T03:31:00.421726Z,41,start,216,,,build,sonnet,medium,"start: #216 Check chess with perft, FEN and PGN (build; sonnet, medium)",,direct,196,,,toolu_014k87T5B2NeKWV4quEPLPf7
+2026-12-25T03:31:00.421726Z,41,working,217,,,,,,working: #217 Build draughts,,direct,196,,,toolu_014k87T5B2NeKWV4quEPLPf7
+2026-12-25T03:31:00.421726Z,41,start,218,,,build,sonnet,medium,"start: #218 Build a Pathfinder 2e slice (build; sonnet, medium)",,direct,196,,,toolu_014k87T5B2NeKWV4quEPLPf7
+2026-12-25T03:31:00.421726Z,41,working,220,,,,,,working: #220 Turn the 5e slice into dnd-5e-2024 modules,,direct,196,,,toolu_014k87T5B2NeKWV4quEPLPf7
+2026-12-25T03:31:00.421726Z,41,progress,,,,,,,progress: 35 of 75 done,,direct,196,,,toolu_014k87T5B2NeKWV4quEPLPf7
+2026-12-25T03:32:07.081675Z,41,working,212,,,,,,working: #212 Build seven-card stud,,direct,203,,,toolu_01QoGeK67ZYL7kjaC2XW7eA2
+2026-12-25T03:32:07.081675Z,41,working,213,,,,,,working: #213 Build Spades,,direct,203,,,toolu_01QoGeK67ZYL7kjaC2XW7eA2
+2026-12-25T03:32:07.081675Z,41,working,214,,,,,,working: #214 Build gin rummy,,direct,203,,,toolu_01QoGeK67ZYL7kjaC2XW7eA2
+2026-12-25T03:32:07.081675Z,41,working,216,,,,,,"working: #216 Check chess with perft, FEN and PGN",,direct,203,,,toolu_01QoGeK67ZYL7kjaC2XW7eA2
+2026-12-25T03:32:07.081675Z,41,failed,217,295,,,,,"failed: PR #295 for #217 Build draughts, round 1 of 3",,direct,203,,,toolu_01QoGeK67ZYL7kjaC2XW7eA2
+2026-12-25T03:32:07.081675Z,41,start,218,,,build,sonnet,medium,"start: #218 Build a Pathfinder 2e slice (build; sonnet, medium)",,direct,203,,,toolu_01QoGeK67ZYL7kjaC2XW7eA2
+2026-12-25T03:32:07.081675Z,41,working,220,,,,,,working: #220 Turn the 5e slice into dnd-5e-2024 modules,,direct,203,,,toolu_01QoGeK67ZYL7kjaC2XW7eA2
+2026-12-25T03:32:07.081675Z,41,progress,,,,,,,progress: 35 of 75 done,,direct,203,,,toolu_01QoGeK67ZYL7kjaC2XW7eA2
+2026-12-25T03:32:11.358853Z,41,gate conflicts,,295,,,,,"PR 295 conflicts with integration/182-v2-1-0-the-build: merge integration/182-v2-1-0-the-build into feat/217-build-draughts, resolve it and push.",,unlinked,,,,toolu_01GBfbzo4FkvsDxZw4UUA2Z3
+2026-12-25T03:43:57.072946Z,42,merged,,296,220,,,,merged: PR 296 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #220.,,direct,207,,,toolu_01Lk7sfM5GqhwBv1ZbNowPQs
+2026-12-25T03:43:57.072946Z,42,working,212,,,,,,working: #212 Build seven-card stud,,direct,207,,,toolu_01Lk7sfM5GqhwBv1ZbNowPQs
+2026-12-25T03:43:57.072946Z,42,working,213,,,,,,working: #213 Build Spades,,direct,207,,,toolu_01Lk7sfM5GqhwBv1ZbNowPQs
+2026-12-25T03:43:57.072946Z,42,working,214,,,,,,working: #214 Build gin rummy,,direct,207,,,toolu_01Lk7sfM5GqhwBv1ZbNowPQs
+2026-12-25T03:43:57.072946Z,42,working,216,,,,,,"working: #216 Check chess with perft, FEN and PGN",,direct,207,,,toolu_01Lk7sfM5GqhwBv1ZbNowPQs
+2026-12-25T03:43:57.072946Z,42,working,217,,,,,,working: #217 Build draughts,,direct,207,,,toolu_01Lk7sfM5GqhwBv1ZbNowPQs
+2026-12-25T03:43:57.072946Z,42,start,218,,,build,sonnet,medium,"start: #218 Build a Pathfinder 2e slice (build; sonnet, medium)",,direct,207,,,toolu_01Lk7sfM5GqhwBv1ZbNowPQs
+2026-12-25T03:43:57.072946Z,42,start,221,,,build,sonnet,medium,"start: #221 Move 5e stat blocks and spells into content (build; sonnet, medium)",,direct,207,,,toolu_01Lk7sfM5GqhwBv1ZbNowPQs
+2026-12-25T03:43:57.072946Z,42,start,222,,,build,sonnet,medium,"start: #222 List the SRD in a ledger that check holds (build; sonnet, medium)",,direct,207,,,toolu_01Lk7sfM5GqhwBv1ZbNowPQs
+2026-12-25T03:43:57.072946Z,42,progress,,,,,,,progress: 36 of 75 done,,direct,207,,,toolu_01Lk7sfM5GqhwBv1ZbNowPQs
+2026-12-25T03:44:53.099389Z,42,working,212,,,,,,working: #212 Build seven-card stud,,direct,211,,,toolu_01REMdAjfVKff6TxDNXdPZVg
+2026-12-25T03:44:53.099389Z,42,working,213,,,,,,working: #213 Build Spades,,direct,211,,,toolu_01REMdAjfVKff6TxDNXdPZVg
+2026-12-25T03:44:53.099389Z,42,working,214,,,,,,working: #214 Build gin rummy,,direct,211,,,toolu_01REMdAjfVKff6TxDNXdPZVg
+2026-12-25T03:44:53.099389Z,42,working,216,,,,,,"working: #216 Check chess with perft, FEN and PGN",,direct,211,,,toolu_01REMdAjfVKff6TxDNXdPZVg
+2026-12-25T03:44:53.099389Z,42,failed,217,295,,,,,"failed: PR #295 for #217 Build draughts, round 2 of 3",,direct,211,,,toolu_01REMdAjfVKff6TxDNXdPZVg
+2026-12-25T03:44:53.099389Z,42,start,218,,,build,sonnet,medium,"start: #218 Build a Pathfinder 2e slice (build; sonnet, medium)",,direct,211,,,toolu_01REMdAjfVKff6TxDNXdPZVg
+2026-12-25T03:44:53.099389Z,42,working,221,,,,,,working: #221 Move 5e stat blocks and spells into content,,direct,211,,,toolu_01REMdAjfVKff6TxDNXdPZVg
+2026-12-25T03:44:53.099389Z,42,working,222,,,,,,working: #222 List the SRD in a ledger that check holds,,direct,211,,,toolu_01REMdAjfVKff6TxDNXdPZVg
+2026-12-25T03:44:53.099389Z,42,progress,,,,,,,progress: 36 of 75 done,,direct,211,,,toolu_01REMdAjfVKff6TxDNXdPZVg
+2026-12-25T03:44:56.879934Z,42,gate conflicts,,295,,,,,"PR 295 conflicts with integration/182-v2-1-0-the-build: merge integration/182-v2-1-0-the-build into feat/217-build-draughts, resolve it and push.",,unlinked,,1,,toolu_01BWGZjkRm7jm7KmHEE9SD5S
+2026-12-25T03:51:56.537090Z,43,merged,,297,216,,,,merged: PR 297 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #216.,,direct,214,,,toolu_016gu5TcbK7WDuFsCVD2yAz6
+2026-12-25T03:51:56.537090Z,43,start,218,,,build,sonnet,medium,"start: #218 Build a Pathfinder 2e slice (build; sonnet, medium)",,direct,214,,,toolu_016gu5TcbK7WDuFsCVD2yAz6
+2026-12-25T03:51:56.537090Z,43,progress,,,,,,,progress: 37 of 75 done,,direct,214,,,toolu_016gu5TcbK7WDuFsCVD2yAz6
+2026-12-25T03:58:22.988959Z,46,merged,,295,217,,,,merged: PR 295 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #217.,,direct,218,,,toolu_01DNKHF82caR82xWZcGAcGrX
+2026-12-25T03:58:22.988959Z,46,start,218,,,build,sonnet,medium,"start: #218 Build a Pathfinder 2e slice (build; sonnet, medium)",,direct,218,,,toolu_01DNKHF82caR82xWZcGAcGrX
+2026-12-25T03:58:22.988959Z,46,progress,,,,,,,progress: 38 of 75 done,,direct,218,,,toolu_01DNKHF82caR82xWZcGAcGrX
+2026-12-25T04:14:22.539158Z,48,merged,,299,213,,,,merged: PR 299 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #213.,,direct,223,,,toolu_01Ln8V6MLQWAxTtM9WVU133U
+2026-12-25T04:14:22.539158Z,48,merged,,298,214,,,,merged: PR 298 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #214.,,direct,223,,,toolu_01Ln8V6MLQWAxTtM9WVU133U
+2026-12-25T04:14:22.539158Z,48,start,218,,,build,sonnet,medium,"start: #218 Build a Pathfinder 2e slice (build; sonnet, medium)",,direct,223,,,toolu_01Ln8V6MLQWAxTtM9WVU133U
+2026-12-25T04:14:22.539158Z,48,progress,,,,,,,progress: 40 of 75 done,,direct,223,,,toolu_01Ln8V6MLQWAxTtM9WVU133U
+2026-12-25T04:21:35.621412Z,48,merged,,302,221,,,,merged: PR 302 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #221.,,direct,227,,,toolu_01Dv2q3aXazTEPDmUmPf4GQF
+2026-12-25T04:21:35.621412Z,48,start,218,,,build,sonnet,medium,"start: #218 Build a Pathfinder 2e slice (build; sonnet, medium)",647,direct,227,,,toolu_01Dv2q3aXazTEPDmUmPf4GQF
+2026-12-25T04:21:35.621412Z,48,failed,222,301,,,,,"failed: PR #301 for #222 List the SRD in a ledger that check holds, round 1 of 3",2483,direct,227,,,toolu_01Dv2q3aXazTEPDmUmPf4GQF
+2026-12-25T04:21:35.621412Z,48,progress,,,,,,,progress: 41 of 75 done,,direct,227,,,toolu_01Dv2q3aXazTEPDmUmPf4GQF
+2026-12-25T04:23:34.488322Z,50,ready,212,,,,,,"ready: #212 Build seven-card stud (build; lane fixtures; sonnet, medium, next-subissue), open PR: #300 into integration/182-v2-1-0-the-build",,direct,233,,,toolu_012pmcroUPXzGQdURgkvsJim
+2026-12-25T04:23:34.488322Z,50,ready,218,,,,,,"ready: #218 Build a Pathfinder 2e slice (build; lane fixtures; sonnet, medium, next-subissue)",,direct,233,,,toolu_012pmcroUPXzGQdURgkvsJim
+2026-12-25T04:23:34.488322Z,50,ready,222,,,,,,"ready: #222 List the SRD in a ledger that check holds (build; lane 5e; sonnet, medium, next-subissue), open PR: #301 into integration/182-v2-1-0-the-build",,direct,233,,,toolu_012pmcroUPXzGQdURgkvsJim
+2026-12-25T04:23:34.488322Z,50,ready,303,,,,,,"ready: #303 Rename characters and Party in core to entrants (build; lane format; sonnet, medium, next-subissue)",,direct,233,,,toolu_012pmcroUPXzGQdURgkvsJim
+2026-12-25T04:40:03.558411Z,52,merged,,300,212,,,,merged: PR 300 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #212.,,direct,243,,,toolu_01JkjyZuwrWAdNk4CPU1p8sh
+2026-12-25T04:40:03.558411Z,52,merged,,301,222,,,,merged: PR 301 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #222.,,direct,243,,,toolu_01JkjyZuwrWAdNk4CPU1p8sh
+2026-12-25T04:40:03.558411Z,52,start,223,,,build,sonnet,medium,"start: #223 5e core: d20 tests and noncombat checks (build; sonnet, medium)",647,direct,243,,,toolu_01JkjyZuwrWAdNk4CPU1p8sh
+2026-12-25T04:40:03.558411Z,52,progress,,,,,,,progress: 43 of 76 done,,direct,243,,,toolu_01JkjyZuwrWAdNk4CPU1p8sh
+2026-12-25T04:48:31.938880Z,53,merged,,304,303,,,,merged: PR 304 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #303.,,direct,248,,,toolu_01QkcG2ctLDJibEAMtnA4zCx
+2026-12-25T04:48:31.938880Z,53,progress,,,,,,,progress: 44 of 76 done,,direct,248,,,toolu_01QkcG2ctLDJibEAMtnA4zCx
+2026-12-25T07:49:31.352748Z,56,merged,,305,218,,,,merged: PR 305 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #218.,,direct,251,,,toolu_01S8RUbuRzSM7w2wphN2mcfA
+2026-12-25T07:49:31.352748Z,56,start,219,,,build,sonnet,medium,"start: #219 Move what the fixtures share into the kit and list them (build; sonnet, medium)",647,direct,251,,,toolu_01S8RUbuRzSM7w2wphN2mcfA
+2026-12-25T07:49:31.352748Z,56,progress,,,,,,,progress: 45 of 76 done,,direct,251,,,toolu_01S8RUbuRzSM7w2wphN2mcfA
+2026-12-25T07:59:32.951629Z,57,failed,223,306,,,,,"failed: PR #306 for #223 5e core: d20 tests and noncombat checks, round 1 of 3",133,direct,255,,,toolu_01TsH3AvLCGZ4XzqxYgXBDUT
+2026-12-25T07:59:32.951629Z,57,progress,,,,,,,progress: 45 of 76 done,,direct,255,,,toolu_01TsH3AvLCGZ4XzqxYgXBDUT
+2026-12-25T08:00:09.505997Z,57,check-pr ok,,306,,,,,"PR 306 is a step PR, and its title, description and paths are in order.",,direct,257,,,toolu_017qzMzgQcCRZjjsgJVpowfB
+2026-12-25T08:13:52.196827Z,59,merged,,306,223,,,,merged: PR 306 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #223.,,direct,260,,,toolu_01CCvJvSLetMLeWzyt7P3PcT
+2026-12-25T08:13:52.196827Z,59,start,224,,,build,sonnet,medium,"start: #224 5e core: conditions, damage, time and rests (build; sonnet, medium)",647,direct,260,,,toolu_01CCvJvSLetMLeWzyt7P3PcT
+2026-12-25T08:13:52.196827Z,59,progress,,,,,,,progress: 46 of 76 done,,direct,260,,,toolu_01CCvJvSLetMLeWzyt7P3PcT
+2026-12-25T08:55:58.342701Z,61,merged,,308,219,,,,merged: PR 308 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #219.,,direct,265,,,toolu_01Mzib6jJdNn3QYiCXukYcgY
+2026-12-25T08:55:58.342701Z,61,start,249,,,build,sonnet,medium,"start: #249 Write the hold 'em behavior set on the new scoring (build; sonnet, medium)",647,direct,265,,,toolu_01Mzib6jJdNn3QYiCXukYcgY
+2026-12-25T08:55:58.342701Z,61,progress,,,,,,,progress: 47 of 76 done,,direct,265,,,toolu_01Mzib6jJdNn3QYiCXukYcgY
+2026-12-25T09:00:16.741021Z,61,merged,,310,224,,,,merged: PR 310 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #224.,,direct,266,,,toolu_01EaZAwKSTUQxQZrNxEWBh4F
+2026-12-25T09:00:16.741021Z,61,start,225,,,build,sonnet,medium,"start: #225 5e equipment (build; sonnet, medium)",,direct,266,,,toolu_01EaZAwKSTUQxQZrNxEWBh4F
+2026-12-25T09:00:16.741021Z,61,progress,,,,,,,progress: 48 of 76 done,,direct,266,,,toolu_01EaZAwKSTUQxQZrNxEWBh4F
+2026-12-25T09:34:00.757583Z,64,start,225,,,build,sonnet,medium,"start: #225 5e equipment (build; sonnet, medium)",889,direct,273,,,toolu_01Eup1pLTePvUKo4dmgjMy3S
+2026-12-25T09:34:00.757583Z,64,progress,,,,,,,progress: 48 of 76 done,,direct,273,,,toolu_01Eup1pLTePvUKo4dmgjMy3S
+2026-12-25T09:56:04.268586Z,65,merged,,311,249,,,,merged: PR 311 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #249.,,direct,277,,,toolu_012AfKmkddr9zzs7JwcneToo
+2026-12-25T09:56:04.268586Z,65,progress,,,,,,,progress: 49 of 76 done,,direct,277,,,toolu_012AfKmkddr9zzs7JwcneToo
+2026-12-25T09:56:50.809391Z,65,ready,225,,,,,,"ready: #225 5e equipment (build; lane 5e; sonnet, medium, next-subissue)",,direct,278,,,toolu_014qk38UMT66h6LoBx2WH5Vq
+2026-12-25T09:56:50.809391Z,65,ready,312,,,,,,"ready: #312 Measure dominance so that near-ties do not count as it (build; lane decisions; opus, high, next-subissue)",,direct,278,,,toolu_014qk38UMT66h6LoBx2WH5Vq
+2026-12-25T10:07:37.523528Z,67,ready,225,,,,,,"ready: #225 5e equipment (build; lane 5e; sonnet, medium, next-subissue)",,direct,287,,,toolu_01HvJu3rPEUszpfKdmULuvUH
+2026-12-25T10:07:37.523528Z,67,ready,312,,,,,,"ready: #312 Measure dominance so that near-ties do not count as it (build; lane decisions; opus, high, next-subissue)",,direct,287,,,toolu_01HvJu3rPEUszpfKdmULuvUH
+2026-12-25T10:07:37.523528Z,67,waiting,226,,,,,,"waiting: #226 5e combat: movement, footprints, cover, grappling, mounts, for #225",,direct,287,,,toolu_01HvJu3rPEUszpfKdmULuvUH
+2026-12-25T10:07:37.523528Z,67,waiting,227,,,,,,"waiting: #227 5e combat: sight, hiding, initiative, death saves, for #226",,direct,287,,,toolu_01HvJu3rPEUszpfKdmULuvUH
+2026-12-25T10:07:37.523528Z,67,waiting,232,,,,,,"waiting: #232 Review the shared 5e modules before the classes, for #231, #313",,direct,287,,,toolu_01HvJu3rPEUszpfKdmULuvUH
+2026-12-25T10:07:37.523528Z,67,waiting,313,,,,,,"waiting: #313 5e equipment: using items, gear, tools, crafting, vehicles, for #225",,direct,287,,,toolu_01HvJu3rPEUszpfKdmULuvUH
+2026-12-25T10:25:51.138162Z,68,merged,,314,312,,,,merged: PR 314 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #312.,,direct,297,,,toolu_01QCep842Bv729N9KPGRu8jX
+2026-12-25T10:25:51.138162Z,68,progress,,,,,,,progress: 50 of 78 done,,direct,297,,,toolu_01QCep842Bv729N9KPGRu8jX
+2026-12-25T10:54:25.682057Z,70,merged,,315,225,,,,merged: PR 315 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #225.,,direct,300,,,toolu_01CEXemRimPWLXFt5zdB29Ub
+2026-12-25T10:54:25.682057Z,70,start,226,,,build,sonnet,medium,"start: #226 5e combat: movement, footprints, cover, grappling, mounts (build; sonnet, medium)",,direct,300,,,toolu_01CEXemRimPWLXFt5zdB29Ub
+2026-12-25T10:54:25.682057Z,70,start,313,,,build,sonnet,medium,"start: #313 5e equipment: using items, gear, tools, crafting, vehicles (build; sonnet, medium)",,direct,300,,,toolu_01CEXemRimPWLXFt5zdB29Ub
+2026-12-25T10:54:25.682057Z,70,progress,,,,,,,progress: 51 of 78 done,,direct,300,,,toolu_01CEXemRimPWLXFt5zdB29Ub
+2026-12-25T12:02:52.467431Z,74,merged,,316,313,,,,merged: PR 316 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #313.,,direct,307,,,toolu_01HN7xs1Zzmg8adDFegbvs23
+2026-12-25T12:02:52.467431Z,74,progress,,,,,,,progress: 52 of 78 done,,direct,307,,,toolu_01HN7xs1Zzmg8adDFegbvs23
+2026-12-25T12:04:05.918886Z,74,ready,226,,,,,,"ready: #226 5e combat: movement, footprints, cover, grappling, mounts (build; lane 5e; sonnet, medium, next-subissue), open PR: #318 into integration/182-v2-1-0-the-build",,direct,311,,,toolu_01YUVAP9nxHuGrEKfFCzBvYN
+2026-12-25T12:04:05.918886Z,74,waiting,232,,,,,,"waiting: #232 Review the shared 5e modules before the classes, for #231, #317",,direct,311,,,toolu_01YUVAP9nxHuGrEKfFCzBvYN
+2026-12-25T12:04:05.918886Z,74,waiting,317,,,,,,"waiting: #317 5e: build the combat units of the Gameplay Toolbox (traps, poisons, contagions, curses, environment), for #226",,direct,311,,,toolu_01YUVAP9nxHuGrEKfFCzBvYN
+2026-12-25T12:18:28.425889Z,76,ready,226,,,,,,"ready: #226 5e combat: movement, footprints, cover, grappling, mounts (build; lane 5e; sonnet, medium, next-subissue), open PR: #318 into integration/182-v2-1-0-the-build",,direct,318,,,toolu_01EgFAEGFfMbaHhLtzEh4MvW
+2026-12-25T12:18:28.425889Z,76,waiting,227,,,,,,"waiting: #227 5e combat: sight, hiding, initiative, death saves, for #226",,direct,318,,,toolu_01EgFAEGFfMbaHhLtzEh4MvW
+2026-12-25T12:18:28.425889Z,76,waiting,317,,,,,,"waiting: #317 5e: build the combat units of the Gameplay Toolbox (traps, poisons, contagions, curses, environment), for #226",,direct,318,,,toolu_01EgFAEGFfMbaHhLtzEh4MvW
+2026-12-25T13:21:45.954393Z,80,ready,319,,,,,,"ready: #319 Make 5e matches in three dimensions cheap to run (build; lane runtime; opus, high, next-subissue)",,direct,329,,,toolu_01WwarFkKkJ7gt8duDtXc77T
+2026-12-25T13:21:45.954393Z,80,waiting,226,,,,,,"waiting: #226 5e combat: movement, footprints, cover, grappling, mounts, for #319",,direct,329,,,toolu_01WwarFkKkJ7gt8duDtXc77T
+2026-12-25T13:21:45.954393Z,80,waiting,228,,,,,,"waiting: #228 5e magic: spell forms, preparation and slots, for #227, #319",,direct,329,,,toolu_01WwarFkKkJ7gt8duDtXc77T
+2026-12-25T14:03:49.811360Z,82,merged,,318,226,,,,merged: PR 318 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #226.,,unlinked,,,,toolu_013rGp6xomBryQBfuwEniMZS
+2026-12-25T14:03:49.811360Z,82,start,227,,,build,sonnet,medium,"start: #227 5e combat: sight, hiding, initiative, death saves (build; sonnet, medium)",,unlinked,,,,toolu_013rGp6xomBryQBfuwEniMZS
+2026-12-25T14:03:49.811360Z,82,start,317,,,build,sonnet,medium,"start: #317 5e: build the combat units of the Gameplay Toolbox (traps, poisons, contagions, curses, environment) (build; sonnet, medium)",,unlinked,,,,toolu_013rGp6xomBryQBfuwEniMZS
+2026-12-25T14:03:49.811360Z,82,progress,,,,,,,progress: 53 of 80 done,,unlinked,,,,toolu_013rGp6xomBryQBfuwEniMZS
+2026-12-25T14:57:40.852922Z,86,merged,,320,319,,,,merged: PR 320 passed the gate (`npm run check`; 5 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #319.,,log_file,346,,,toolu_01KCg3BMwAMnM7gBcxUB13qP
+2026-12-25T14:57:40.852922Z,86,progress,,,,,,,progress: 54 of 80 done,,log_file,346,,,toolu_01KCg3BMwAMnM7gBcxUB13qP
+2026-12-25T15:27:23.182132Z,87,merged,,322,227,,,,merged: PR 322 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #227.,,log_file,351,,,toolu_01EcM2MkmHuPZtKhD9fJ4iux
+2026-12-25T15:27:23.182132Z,87,start,228,,,build,sonnet,medium,"start: #228 5e magic: spell forms, preparation and slots (build; sonnet, medium)",,log_file,351,,,toolu_01EcM2MkmHuPZtKhD9fJ4iux
+2026-12-25T15:27:23.182132Z,87,progress,,,,,,,progress: 55 of 80 done,,log_file,351,,,toolu_01EcM2MkmHuPZtKhD9fJ4iux
+2026-12-25T16:05:57.090141Z,90,merged,,323,317,,,,merged: PR 323 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #317.,,log_file,357,,,toolu_01RtjRDc565FEkrBhtjTtyyy
+2026-12-25T16:05:57.090141Z,90,progress,,,,,,,progress: 56 of 80 done,,log_file,357,,,toolu_01RtjRDc565FEkrBhtjTtyyy
+2026-12-25T16:26:03.470773Z,92,ready,228,,,,,,"ready: #228 5e magic: spell forms, preparation and slots (build; lane 5e; sonnet, medium, next-subissue)",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,229,,,,,,"waiting: #229 5e magic: durations, rituals, summoning, shapeshifting, for #228",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,230,,,,,,"waiting: #230 5e characters: creation and levels 1 to 20, for #229",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,231,,,,,,"waiting: #231 5e characters: species, backgrounds, feats and presets, for #230",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,232,,,,,,"waiting: #232 Review the shared 5e modules before the classes, for #231, #324",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,233,,,,,,"waiting: #233 5e barbarian, for #232",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,234,,,,,,"waiting: #234 5e bard, for #232",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,235,,,,,,"waiting: #235 5e cleric, for #232",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,236,,,,,,"waiting: #236 5e druid, for #232",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,237,,,,,,"waiting: #237 5e fighter, for #232",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,238,,,,,,"waiting: #238 5e monk, for #232",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,239,,,,,,"waiting: #239 5e paladin, for #232",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,240,,,,,,"waiting: #240 5e ranger, for #232",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,241,,,,,,"waiting: #241 5e rogue, for #232",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,242,,,,,,"waiting: #242 5e sorcerer, for #232",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,243,,,,,,"waiting: #243 5e warlock, for #232",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,244,,,,,,"waiting: #244 5e wizard, for #232",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,245,,,,,,"waiting: #245 5e monster parts and their conformance, for #232",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,324,,,,,,"waiting: #324 5e magic: items that cast, scrolls, and shared spell rules, for #228",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,325,,,,,,"waiting: #325 5e spells 1 of 5: Acid arrow to Create food and water, for #229, #324",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,326,,,,,,"waiting: #326 5e spells 2 of 5: Create or destroy water to Gaseous form, for #229, #324",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,327,,,,,,"waiting: #327 5e spells 3 of 5: Gate to Meld into stone, for #229, #324",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,328,,,,,,"waiting: #328 5e spells 4 of 5: Mending to Shillelagh, for #229, #324",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T16:26:03.470773Z,92,waiting,329,,,,,,"waiting: #329 5e spells 5 of 5: Shocking grasp to Zone of truth, for #229, #324",,direct,361,,,toolu_01CrZatYtwU8n4gN4jC9GTZm
+2026-12-25T17:25:15.504248Z,96,merged,,330,228,,,,merged: PR 330 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #228.,,log_file,376,,,toolu_01CB7LmeSKA57GfvbCTCb1eo
+2026-12-25T17:25:15.504248Z,96,start,229,,,build,sonnet,medium,"start: #229 5e magic: durations, rituals, summoning, shapeshifting (build; sonnet, medium)",,log_file,376,,,toolu_01CB7LmeSKA57GfvbCTCb1eo
+2026-12-25T17:25:15.504248Z,96,start,324,,,build,sonnet,medium,"start: #324 5e magic: items that cast, scrolls, and shared spell rules (build; sonnet, medium)",,log_file,376,,,toolu_01CB7LmeSKA57GfvbCTCb1eo
+2026-12-25T17:25:15.504248Z,96,progress,,,,,,,progress: 57 of 86 done,,log_file,376,,,toolu_01CB7LmeSKA57GfvbCTCb1eo
+2026-12-25T18:35:55.295737Z,99,merged,,334,324,,,,merged: PR 334 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #324.,,log_file,383,,,toolu_01CkkWxy9YGY1N3qfw5JpCf3
+2026-12-25T18:35:55.295737Z,99,progress,,,,,,,progress: 58 of 86 done,,log_file,383,,,toolu_01CkkWxy9YGY1N3qfw5JpCf3
+2026-12-25T18:36:42.809527Z,99,ready,229,,,,,,"ready: #229 5e magic: durations, rituals, summoning, shapeshifting (build; lane 5e; sonnet, medium, next-subissue), open PR: #333 into integration/182-v2-1-0-the-build",,direct,387,,,toolu_01AA3AW7N75kTzSAvzsnd6r2
+2026-12-25T18:36:42.809527Z,99,waiting,230,,,,,,"waiting: #230 5e characters: creation and levels 1 to 20, for #229",,direct,387,,,toolu_01AA3AW7N75kTzSAvzsnd6r2
+2026-12-25T18:36:42.809527Z,99,waiting,231,,,,,,"waiting: #231 5e characters: species, backgrounds, feats and presets, for #230",,direct,387,,,toolu_01AA3AW7N75kTzSAvzsnd6r2
+2026-12-25T18:36:42.809527Z,99,waiting,232,,,,,,"waiting: #232 Review the shared 5e modules before the classes, for #231, #335",,direct,387,,,toolu_01AA3AW7N75kTzSAvzsnd6r2
+2026-12-25T18:36:42.809527Z,99,waiting,325,,,,,,"waiting: #325 5e spells 1 of 5: Acid arrow to Create food and water, for #229, #335",,direct,387,,,toolu_01AA3AW7N75kTzSAvzsnd6r2
+2026-12-25T18:36:42.809527Z,99,waiting,326,,,,,,"waiting: #326 5e spells 2 of 5: Create or destroy water to Gaseous form, for #229, #335",,direct,387,,,toolu_01AA3AW7N75kTzSAvzsnd6r2
+2026-12-25T18:36:42.809527Z,99,waiting,327,,,,,,"waiting: #327 5e spells 3 of 5: Gate to Meld into stone, for #229, #335",,direct,387,,,toolu_01AA3AW7N75kTzSAvzsnd6r2
+2026-12-25T18:36:42.809527Z,99,waiting,328,,,,,,"waiting: #328 5e spells 4 of 5: Mending to Shillelagh, for #229, #335",,direct,387,,,toolu_01AA3AW7N75kTzSAvzsnd6r2
+2026-12-25T18:36:42.809527Z,99,waiting,329,,,,,,"waiting: #329 5e spells 5 of 5: Shocking grasp to Zone of truth, for #229, #335",,direct,387,,,toolu_01AA3AW7N75kTzSAvzsnd6r2
+2026-12-25T18:36:42.809527Z,99,waiting,335,,,,,,"waiting: #335 5e magic: walls, illusions, triggers and readied spells, for #229",,direct,387,,,toolu_01AA3AW7N75kTzSAvzsnd6r2
+2026-12-25T19:32:04.514408Z,104,merged,,333,229 309 321 331,,,,"merged: PR 333 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #229, #309, #321, #331.",,log_file,396,,,toolu_01Mn8U2KVTSdNmGrervcZUXi
+2026-12-25T19:32:04.514408Z,104,start,230,,,build,sonnet,medium,"start: #230 5e characters: creation and levels 1 to 20 (build; sonnet, medium)",,log_file,396,,,toolu_01Mn8U2KVTSdNmGrervcZUXi
+2026-12-25T19:32:04.514408Z,104,start,335,,,build,sonnet,medium,"start: #335 5e magic: walls, illusions, triggers and readied spells (build; sonnet, medium)",,log_file,396,,,toolu_01Mn8U2KVTSdNmGrervcZUXi
+2026-12-25T19:32:04.514408Z,104,progress,,,,,,,progress: 59 of 87 done,,log_file,396,,,toolu_01Mn8U2KVTSdNmGrervcZUXi
+2026-12-25T20:52:22.655818Z,110,merged,,338,230,,,,merged: PR 338 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #230.,,log_file,403,,,toolu_01TmeVBhWMcSobRu2kTwU51P
+2026-12-25T20:52:22.655818Z,110,start,231,,,build,sonnet,medium,"start: #231 5e characters: species, backgrounds, feats and presets (build; sonnet, medium)",,log_file,403,,,toolu_01TmeVBhWMcSobRu2kTwU51P
+2026-12-25T20:52:22.655818Z,110,start,341,,,build,opus,high,"start: #341 Keep the test run inside its limits as 5e grows (build; opus, high)",,log_file,403,,,toolu_01TmeVBhWMcSobRu2kTwU51P
+2026-12-25T20:52:22.655818Z,110,progress,,,,,,,progress: 60 of 89 done,,log_file,403,,,toolu_01TmeVBhWMcSobRu2kTwU51P
+2026-12-25T21:19:03.657805Z,113,merged,,339,335 332,,,,"merged: PR 339 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #335, #332.",,log_file,414,,,toolu_01X63LfprULNHMqw9J8SYQ3j
+2026-12-25T21:19:03.657805Z,113,start,340,,,build,opus,high,"start: #340 5e magic: each class casts its own spells its own way (build; opus, high)",,log_file,414,,,toolu_01X63LfprULNHMqw9J8SYQ3j
+2026-12-25T21:19:03.657805Z,113,start,342,,,build,sonnet,medium,"start: #342 5e: make room for spells, classes and monsters to be written side by side (build; sonnet, medium)",,log_file,414,,,toolu_01X63LfprULNHMqw9J8SYQ3j
+2026-12-25T21:19:03.657805Z,113,progress,,,,,,,progress: 61 of 90 done,,log_file,414,,,toolu_01X63LfprULNHMqw9J8SYQ3j
+2026-12-25T22:11:55.104872Z,117,merged,,347,342,,,,merged: PR 347 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #342.,,log_file,423,,,toolu_01Ny5ArMfw4MCrwdf8JvK1qL
+2026-12-25T22:11:55.104872Z,117,start,325,,,build,sonnet,medium,"start: #325 5e spells 1 of 5: Acid arrow to Create food and water (build; sonnet, medium)",,log_file,423,,,toolu_01Ny5ArMfw4MCrwdf8JvK1qL
+2026-12-25T22:11:55.104872Z,117,start,326,,,build,sonnet,medium,"start: #326 5e spells 2 of 5: Create or destroy water to Gaseous form (build; sonnet, medium)",,log_file,423,,,toolu_01Ny5ArMfw4MCrwdf8JvK1qL
+2026-12-25T22:11:55.104872Z,117,start,327,,,build,sonnet,medium,"start: #327 5e spells 3 of 5: Gate to Meld into stone (build; sonnet, medium)",,log_file,423,,,toolu_01Ny5ArMfw4MCrwdf8JvK1qL
+2026-12-25T22:11:55.104872Z,117,start,328,,,build,sonnet,medium,"start: #328 5e spells 4 of 5: Mending to Shillelagh (build; sonnet, medium)",,log_file,423,,,toolu_01Ny5ArMfw4MCrwdf8JvK1qL
+2026-12-25T22:11:55.104872Z,117,start,329,,,build,sonnet,medium,"start: #329 5e spells 5 of 5: Shocking grasp to Zone of truth (build; sonnet, medium)",,log_file,423,,,toolu_01Ny5ArMfw4MCrwdf8JvK1qL
+2026-12-25T22:11:55.104872Z,117,progress,,,,,,,progress: 62 of 90 done,,log_file,423,,,toolu_01Ny5ArMfw4MCrwdf8JvK1qL
+2026-12-25T22:17:28.662068Z,118,merged,,349,341 337,,,,"merged: PR 349 passed the gate (`npm run check`; 5 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #341, #337.",,log_file,425,,,toolu_01YZUz6wCcNo8NbyJPxmvYJS
+2026-12-25T22:17:28.662068Z,118,progress,,,,,,,progress: 63 of 90 done,,log_file,425,,,toolu_01YZUz6wCcNo8NbyJPxmvYJS
+2026-12-25T22:29:59.881184Z,120,merged,,346,340 336,,,,"merged: PR 346 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #340, #336.",,log_file,437,,,toolu_01BQ3FPhML3iMzj7UQaZeDbJ
+2026-12-25T22:29:59.881184Z,120,progress,,,,,,,progress: 64 of 90 done,,log_file,437,,,toolu_01BQ3FPhML3iMzj7UQaZeDbJ
+2026-12-25T23:05:56.716768Z,128,merged,,345,231,,,,merged: PR 345 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #231.,,log_file,458,,,toolu_01Lhc7rCPUvoYkdGKqy51p9G
+2026-12-25T23:05:56.716768Z,128,start,232,,,review,opus,high,"start: #232 Review the shared 5e modules before the classes (review; opus, high)",537,log_file,458,,,toolu_01Lhc7rCPUvoYkdGKqy51p9G
+2026-12-25T23:05:56.716768Z,128,progress,,,,,,,progress: 65 of 90 done,,log_file,458,,,toolu_01Lhc7rCPUvoYkdGKqy51p9G
+2026-12-25T23:16:24.877324Z,130,ready,232,,,,,,"ready: #232 Review the shared 5e modules before the classes (review; lane 5e; opus, high, review-build; revise 2)",,direct,467,,,toolu_01DmbYzvJ6R6FEARgjKZyPKs
+2026-12-25T23:16:24.877324Z,130,ready,325,,,,,,"ready: #325 5e spells 1 of 5: Acid arrow to Create food and water (build; lane 5e spells 1; sonnet, medium, next-subissue)",,direct,467,,,toolu_01DmbYzvJ6R6FEARgjKZyPKs
+2026-12-25T23:16:24.877324Z,130,ready,326,,,,,,"ready: #326 5e spells 2 of 5: Create or destroy water to Gaseous form (build; lane 5e spells 2; sonnet, medium, next-subissue)",,direct,467,,,toolu_01DmbYzvJ6R6FEARgjKZyPKs
+2026-12-25T23:16:24.877324Z,130,ready,327,,,,,,"ready: #327 5e spells 3 of 5: Gate to Meld into stone (build; lane 5e spells 3; sonnet, medium, next-subissue)",,direct,467,,,toolu_01DmbYzvJ6R6FEARgjKZyPKs
+2026-12-25T23:16:24.877324Z,130,ready,328,,,,,,"ready: #328 5e spells 4 of 5: Mending to Shillelagh (build; lane 5e spells 4; sonnet, medium, next-subissue)",,direct,467,,,toolu_01DmbYzvJ6R6FEARgjKZyPKs
+2026-12-25T23:16:24.877324Z,130,ready,329,,,,,,"ready: #329 5e spells 5 of 5: Shocking grasp to Zone of truth (build; lane 5e spells 5; sonnet, medium, next-subissue)",,direct,467,,,toolu_01DmbYzvJ6R6FEARgjKZyPKs
+2026-12-25T23:16:24.877324Z,130,ready,350,,,,,,"ready: #350 5e hooks: what an attack tells, and what can change it (build; lane 5e hooks attacks; opus, high, next-subissue)",,direct,467,,,toolu_01DmbYzvJ6R6FEARgjKZyPKs
+2026-12-25T23:16:24.877324Z,130,ready,352,,,,,,"ready: #352 5e hooks: what a spell deals, and saving throws (build; lane 5e hooks spells; opus, high, next-subissue)",,direct,467,,,toolu_01DmbYzvJ6R6FEARgjKZyPKs
+2026-12-25T23:16:24.877324Z,130,ready,354,,,,,,"ready: #354 5e hooks: what a character keeps, and drops to 0 Hit Points (build; lane 5e hooks characters; opus, high, next-subissue)",,direct,467,,,toolu_01DmbYzvJ6R6FEARgjKZyPKs
+2026-12-25T23:30:26.649637Z,131,error,328,355,,,,,error: PR #355 for #328 5e spells 4 of 5: Mending to Shillelagh: GitHub refused PUT /pulls/355/merge: gh: Head branch was modified. Review and try the merge again. (HTTP 409),,log_file,490,,,toolu_01Dz72khKLEe5TFpquXtJuAh
+2026-12-25T23:30:26.649637Z,131,progress,,,,,,,progress: 65 of 96 done,,log_file,490,,,toolu_01Dz72khKLEe5TFpquXtJuAh
+2026-12-25T23:42:11.190926Z,134,merged,,355,328,,,,merged: PR 355 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #328.,,log_file,499,,,toolu_01243dbhJTm4pprNdf8zxti9
+2026-12-25T23:42:11.190926Z,134,progress,,,,,,,progress: 66 of 96 done,,log_file,499,,,toolu_01243dbhJTm4pprNdf8zxti9
+2026-12-25T23:52:05.866914Z,137,start,352,,,build,opus,high,"start: #352 5e hooks: what a spell deals, and saving throws (build; opus, high)",,log_file,508,,,toolu_01XYagUqhkCtDP451Vh9vGc4
+2026-12-25T23:52:05.866914Z,137,progress,,,,,,,progress: 66 of 96 done,,log_file,508,,,toolu_01XYagUqhkCtDP451Vh9vGc4
+2026-12-25T23:53:08.939215Z,137,start,352,,,build,opus,high,"start: #352 5e hooks: what a spell deals, and saving throws (build; opus, high)",,log_file,510,,,toolu_012UDhpwRb54vZgdEm1q3jY5
+2026-12-25T23:53:08.939215Z,137,progress,,,,,,,progress: 66 of 96 done,,log_file,510,,,toolu_012UDhpwRb54vZgdEm1q3jY5
+2026-12-25T23:58:11.037865Z,137,gate merged,,359,352,,,,PR 359 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #352.,,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,ready,232,,,,,,"ready: #232 Review the shared 5e modules before the classes (review; lane 5e; opus, high, review-build; revise 2)",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,ready,325,,,,,,"ready: #325 5e spells 1 of 5: Acid arrow to Create food and water (build; lane 5e spells 1; sonnet, medium, next-subissue)",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,ready,326,,,,,,"ready: #326 5e spells 2 of 5: Create or destroy water to Gaseous form (build; lane 5e spells 2; sonnet, medium, next-subissue)",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,ready,327,,,,,,"ready: #327 5e spells 3 of 5: Gate to Meld into stone (build; lane 5e spells 3; sonnet, medium, next-subissue)",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,ready,329,,,,,,"ready: #329 5e spells 5 of 5: Shocking grasp to Zone of truth (build; lane 5e spells 5; sonnet, medium, next-subissue), open PR: #357 into integration/182-v2-1-0-the-build",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,ready,350,,,,,,"ready: #350 5e hooks: what an attack tells, and what can change it (build; lane 5e hooks attacks; opus, high, next-subissue), open PR: #361 into integration/182-v2-1-0-the-build",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,ready,353,,,,,,"ready: #353 5e hooks: how a spell is cast (build; lane 5e hooks spells; opus, high, next-subissue)",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,ready,354,,,,,,"ready: #354 5e hooks: what a character keeps, and drops to 0 Hit Points (build; lane 5e hooks characters; opus, high, next-subissue), open PR: #362 into integration/182-v2-1-0-the-build",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,ready,356,,,,,,"ready: #356 5e: faults the review ran, and hooks for how monsters move (build; lane 5e hooks movement; sonnet, medium, next-subissue)",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,waiting,233,,,,,,"waiting: #233 5e barbarian, for #232, #351, #353, #354, #356",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,waiting,234,,,,,,"waiting: #234 5e bard, for #232, #351, #353, #354, #356",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,waiting,235,,,,,,"waiting: #235 5e cleric, for #232, #351, #353, #354, #356",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,waiting,236,,,,,,"waiting: #236 5e druid, for #232, #351, #353, #354, #356",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,waiting,237,,,,,,"waiting: #237 5e fighter, for #232, #351, #353, #354, #356",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,waiting,238,,,,,,"waiting: #238 5e monk, for #232, #351, #353, #354, #356",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,waiting,239,,,,,,"waiting: #239 5e paladin, for #232, #351, #353, #354, #356",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,waiting,240,,,,,,"waiting: #240 5e ranger, for #232, #351, #353, #354, #356",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,waiting,241,,,,,,"waiting: #241 5e rogue, for #232, #351, #353, #354, #356",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,waiting,242,,,,,,"waiting: #242 5e sorcerer, for #232, #351, #353, #354, #356",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,waiting,243,,,,,,"waiting: #243 5e warlock, for #232, #351, #353, #354, #356",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,waiting,244,,,,,,"waiting: #244 5e wizard, for #232, #351, #353, #354, #356",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-25T23:58:11.037865Z,137,waiting,245,,,,,,"waiting: #245 5e monster parts and their conformance, for #232, #351, #353, #354, #356",,direct,513,,,toolu_01ExX6P89fUtq2fjB2mV59M4
+2026-12-26T00:00:51.766376Z,138,ready,232,,,,,,"ready: #232 Review the shared 5e modules before the classes (review; lane 5e; opus, high, review-build; revise 2)",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,ready,325,,,,,,"ready: #325 5e spells 1 of 5: Acid arrow to Create food and water (build; lane 5e spells 1; sonnet, medium, next-subissue)",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,ready,326,,,,,,"ready: #326 5e spells 2 of 5: Create or destroy water to Gaseous form (build; lane 5e spells 2; sonnet, medium, next-subissue)",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,ready,327,,,,,,"ready: #327 5e spells 3 of 5: Gate to Meld into stone (build; lane 5e spells 3; sonnet, medium, next-subissue)",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,ready,329,,,,,,"ready: #329 5e spells 5 of 5: Shocking grasp to Zone of truth (build; lane 5e spells 5; sonnet, medium, next-subissue), open PR: #357 into integration/182-v2-1-0-the-build",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,ready,350,,,,,,"ready: #350 5e hooks: what an attack tells, and what can change it (build; lane 5e hooks attacks; opus, high, next-subissue), open PR: #361 into integration/182-v2-1-0-the-build",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,ready,353,,,,,,"ready: #353 5e hooks: how a spell is cast (build; lane 5e hooks spells; opus, high, next-subissue)",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,ready,354,,,,,,"ready: #354 5e hooks: what a character keeps, and drops to 0 Hit Points (build; lane 5e hooks characters; opus, high, next-subissue), open PR: #362 into integration/182-v2-1-0-the-build",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,ready,356,,,,,,"ready: #356 5e: faults the review ran, and hooks for how monsters move (build; lane 5e hooks movement; sonnet, medium, next-subissue)",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,waiting,233,,,,,,"waiting: #233 5e barbarian, for #232, #351, #353, #354, #356",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,waiting,234,,,,,,"waiting: #234 5e bard, for #232, #351, #353, #354, #356",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,waiting,235,,,,,,"waiting: #235 5e cleric, for #232, #351, #353, #354, #356",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,waiting,236,,,,,,"waiting: #236 5e druid, for #232, #351, #353, #354, #356",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,waiting,237,,,,,,"waiting: #237 5e fighter, for #232, #351, #353, #354, #356",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,waiting,238,,,,,,"waiting: #238 5e monk, for #232, #351, #353, #354, #356",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,waiting,239,,,,,,"waiting: #239 5e paladin, for #232, #351, #353, #354, #356",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,waiting,240,,,,,,"waiting: #240 5e ranger, for #232, #351, #353, #354, #356",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,waiting,241,,,,,,"waiting: #241 5e rogue, for #232, #351, #353, #354, #356",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,waiting,242,,,,,,"waiting: #242 5e sorcerer, for #232, #351, #353, #354, #356",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,waiting,243,,,,,,"waiting: #243 5e warlock, for #232, #351, #353, #354, #356",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,waiting,244,,,,,,"waiting: #244 5e wizard, for #232, #351, #353, #354, #356",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,waiting,245,,,,,,"waiting: #245 5e monster parts and their conformance, for #232, #351, #353, #354, #356",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,waiting,246,,,,,,"waiting: #246 List the classes and monsters, and record matches, for #233, #234, #235, #236, #237, #238, #239, #240, #241, #242, #243, #244, #245, #325, #326, #327, #329",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,not in the flow,363,,,,,,not in the flow: #363 5e: the map and a Counterspell give away what a creature cannot know,,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,not in the flow,364,,,,,,"not in the flow: #364 5e: areas and walls that last, and the ground they leave",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,not in the flow,365,,,,,,"not in the flow: #365 5e: shipped items, spells and gear that differ from the SRD",,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:00:51.766376Z,138,not in the flow,366,,,,,,not in the flow: #366 5e: examine the magic items the ledger set aside,,direct,519,,,toolu_01A48VJFYYoHnRASWgvxYNCM
+2026-12-26T00:02:00.892398Z,138,ready,350,,,,,,"ready: #350 5e hooks: what an attack tells, and what can change it (build; lane 5e hooks attacks; opus, high, next-subissue), open PR: #361 into integration/182-v2-1-0-the-build",,direct,531,,,toolu_01UK9ox41UMm9r5ZdUVvs5yg
+2026-12-26T00:02:00.892398Z,138,ready,354,,,,,,"ready: #354 5e hooks: what a character keeps, and drops to 0 Hit Points (build; lane 5e hooks characters; opus, high, next-subissue), open PR: #362 into integration/182-v2-1-0-the-build",,direct,531,,,toolu_01UK9ox41UMm9r5ZdUVvs5yg
+2026-12-26T00:02:00.892398Z,138,ready,365,,,,,,"ready: #365 5e: shipped items, spells and gear that differ from the SRD (build; lane 5e fixes content; sonnet, medium, next-subissue)",,direct,531,,,toolu_01UK9ox41UMm9r5ZdUVvs5yg
+2026-12-26T00:02:00.892398Z,138,waiting,233,,,,,,"waiting: #233 5e barbarian, for #351, #353, #354, #356",,direct,531,,,toolu_01UK9ox41UMm9r5ZdUVvs5yg
+2026-12-26T00:02:00.892398Z,138,waiting,246,,,,,,"waiting: #246 List the classes and monsters, and record matches, for #233, #234, #235, #236, #237, #238, #239, #240, #241, #242, #243, #244, #245, #325, #326, #327, #329, #363, #364, #365, #366",,direct,531,,,toolu_01UK9ox41UMm9r5ZdUVvs5yg
+2026-12-26T00:02:00.892398Z,138,waiting,247,,,,,,"waiting: #247 Test every class by simulated building, export and coverage, for #246",,direct,531,,,toolu_01UK9ox41UMm9r5ZdUVvs5yg
+2026-12-26T00:02:00.892398Z,138,waiting,248,,,,,,"waiting: #248 Write the 5e behavior set on the new scoring, for #247, #363",,direct,531,,,toolu_01UK9ox41UMm9r5ZdUVvs5yg
+2026-12-26T00:02:00.892398Z,138,waiting,250,,,,,,"waiting: #250 Hold both behavior sets to the property tests, for #248",,direct,531,,,toolu_01UK9ox41UMm9r5ZdUVvs5yg
+2026-12-26T00:02:00.892398Z,138,waiting,363,,,,,,"waiting: #363 5e: the map and a Counterspell give away what a creature cannot know, for #350",,direct,531,,,toolu_01UK9ox41UMm9r5ZdUVvs5yg
+2026-12-26T00:02:00.892398Z,138,waiting,364,,,,,,"waiting: #364 5e: areas and walls that last, and the ground they leave, for #329",,direct,531,,,toolu_01UK9ox41UMm9r5ZdUVvs5yg
+2026-12-26T00:02:00.892398Z,138,waiting,366,,,,,,"waiting: #366 5e: examine the magic items the ledger set aside, for #365",,direct,531,,,toolu_01UK9ox41UMm9r5ZdUVvs5yg
+2026-12-26T00:17:34.839116Z,139,merged,,361,350,,,,merged: PR 361 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #350.,,log_file,539,,,toolu_01KKUojxzSNsyJJfxjbANiAj
+2026-12-26T00:17:34.839116Z,139,start,351,,,build,opus,high,"start: #351 5e hooks: kinds of action, attacks left, and extra turns (build; opus, high)",,log_file,539,,,toolu_01KKUojxzSNsyJJfxjbANiAj
+2026-12-26T00:17:34.839116Z,139,start,363,,,build,opus,high,"start: #363 5e: the map and a Counterspell give away what a creature cannot know (build; opus, high)",,log_file,539,,,toolu_01KKUojxzSNsyJJfxjbANiAj
+2026-12-26T00:17:34.839116Z,139,progress,,,,,,,progress: 69 of 100 done,,log_file,539,,,toolu_01KKUojxzSNsyJJfxjbANiAj
+2026-12-26T00:29:06.441005Z,140,merged,,362,354 344,,,,"merged: PR 362 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #354, #344.",,log_file,548,,,toolu_01TADyvC9rQqYzYTtGH3MtER
+2026-12-26T00:29:06.441005Z,140,progress,,,,,,,progress: 70 of 100 done,,log_file,548,,,toolu_01TADyvC9rQqYzYTtGH3MtER
+2026-12-26T00:42:30.977480Z,143,merged,,362,354 344,,,,"merged: PR 362 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #354, #344.",,log_file,548,1,,toolu_01Y4cvSF5R7k2cgpHRmxBeUS
+2026-12-26T00:42:30.977480Z,143,progress,,,,,,,progress: 70 of 100 done,,log_file,548,1,,toolu_01Y4cvSF5R7k2cgpHRmxBeUS
+2026-12-26T00:48:37.354574Z,143,merged,,357,329,,,,merged: PR 357 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #329.,,log_file,554,,,toolu_01PXk5hADNGgzfQLD2NbmqVz
+2026-12-26T00:48:37.354574Z,143,start,364,,,build,sonnet,medium,"start: #364 5e: areas and walls that last, and the ground they leave (build; sonnet, medium)",,log_file,554,,,toolu_01PXk5hADNGgzfQLD2NbmqVz
+2026-12-26T00:48:37.354574Z,143,progress,,,,,,,progress: 71 of 100 done,,log_file,554,,,toolu_01PXk5hADNGgzfQLD2NbmqVz
+2026-12-26T01:11:52.576044Z,149,merged,,368,356,,,,merged: PR 368 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #356.,,log_file,571,,,toolu_01M2rbdpynbkuPfgySVsxhum
+2026-12-26T01:11:52.576044Z,149,progress,,,,,,,progress: 72 of 100 done,,log_file,571,,,toolu_01M2rbdpynbkuPfgySVsxhum
+2026-12-26T01:23:10.255630Z,149,merged,,370,353 343,,,,"merged: PR 370 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #353, #343.",,log_file,574,,,toolu_01MaCrKBipBX78qMfywkFWri
+2026-12-26T01:23:10.255630Z,149,progress,,,,,,,progress: 73 of 100 done,,log_file,574,,,toolu_01MaCrKBipBX78qMfywkFWri
+2026-12-26T01:33:57.218205Z,149,merged,,372,351,,,,merged: PR 372 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #351.,,log_file,580,,,toolu_01RfAUTF31RQ4BBr9BMGpfsH
+2026-12-26T01:33:57.218205Z,149,start,233,,,build,sonnet,medium,"start: #233 5e barbarian (build; sonnet, medium)",,log_file,580,,,toolu_01RfAUTF31RQ4BBr9BMGpfsH
+2026-12-26T01:33:57.218205Z,149,start,234,,,build,sonnet,medium,"start: #234 5e bard (build; sonnet, medium)",,log_file,580,,,toolu_01RfAUTF31RQ4BBr9BMGpfsH
+2026-12-26T01:33:57.218205Z,149,start,235,,,build,sonnet,medium,"start: #235 5e cleric (build; sonnet, medium)",,log_file,580,,,toolu_01RfAUTF31RQ4BBr9BMGpfsH
+2026-12-26T01:33:57.218205Z,149,start,236,,,build,sonnet,medium,"start: #236 5e druid (build; sonnet, medium)",,log_file,580,,,toolu_01RfAUTF31RQ4BBr9BMGpfsH
+2026-12-26T01:33:57.218205Z,149,start,237,,,build,sonnet,medium,"start: #237 5e fighter (build; sonnet, medium)",,log_file,580,,,toolu_01RfAUTF31RQ4BBr9BMGpfsH
+2026-12-26T01:33:57.218205Z,149,start,238,,,build,sonnet,medium,"start: #238 5e monk (build; sonnet, medium)",,log_file,580,,,toolu_01RfAUTF31RQ4BBr9BMGpfsH
+2026-12-26T01:33:57.218205Z,149,start,239,,,build,sonnet,medium,"start: #239 5e paladin (build; sonnet, medium)",,log_file,580,,,toolu_01RfAUTF31RQ4BBr9BMGpfsH
+2026-12-26T01:33:57.218205Z,149,start,240,,,build,sonnet,medium,"start: #240 5e ranger (build; sonnet, medium)",,log_file,580,,,toolu_01RfAUTF31RQ4BBr9BMGpfsH
+2026-12-26T01:33:57.218205Z,149,start,241,,,build,sonnet,medium,"start: #241 5e rogue (build; sonnet, medium)",,log_file,580,,,toolu_01RfAUTF31RQ4BBr9BMGpfsH
+2026-12-26T01:33:57.218205Z,149,start,242,,,build,sonnet,medium,"start: #242 5e sorcerer (build; sonnet, medium)",,log_file,580,,,toolu_01RfAUTF31RQ4BBr9BMGpfsH
+2026-12-26T01:33:57.218205Z,149,start,243,,,build,sonnet,medium,"start: #243 5e warlock (build; sonnet, medium)",,log_file,580,,,toolu_01RfAUTF31RQ4BBr9BMGpfsH
+2026-12-26T01:33:57.218205Z,149,start,244,,,build,sonnet,medium,"start: #244 5e wizard (build; sonnet, medium)",,log_file,580,,,toolu_01RfAUTF31RQ4BBr9BMGpfsH
+2026-12-26T01:33:57.218205Z,149,start,245,,,build,sonnet,medium,"start: #245 5e monster parts and their conformance (build; sonnet, medium)",,log_file,580,,,toolu_01RfAUTF31RQ4BBr9BMGpfsH
+2026-12-26T01:33:57.218205Z,149,progress,,,,,,,progress: 74 of 100 done,,log_file,580,,,toolu_01RfAUTF31RQ4BBr9BMGpfsH
+2026-12-26T01:56:03.087721Z,151,merged,,377,364,,,,merged: PR 377 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #364.,,log_file,580,,,toolu_01CRnjMxXVFrbQW99BVDsYCV
+2026-12-26T01:56:03.087721Z,151,progress,,,,,,,progress: 75 of 100 done,,log_file,580,,,toolu_01CRnjMxXVFrbQW99BVDsYCV
+2026-12-26T02:06:35.686228Z,151,merged,,373,363,,,,merged: PR 373 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #363.,,log_file,599,,,toolu_01Kn8tE8TiSFSTvui33kJckS
+2026-12-26T02:06:35.686228Z,151,progress,,,,,,,progress: 76 of 100 done,,log_file,599,,,toolu_01Kn8tE8TiSFSTvui33kJckS
+2026-12-26T02:36:32.124062Z,152,merged,,376,326,,,,merged: PR 376 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #326.,,log_file,619,,,toolu_01SgFmZ5ngr4NLMMCjQX4ZUF
+2026-12-26T02:36:32.124062Z,152,left alone,,386,,,,,"left alone: PR #386 fix(rulesets)!: end barred 5e steps and stop more at force, which names no sub-issue of the plan",,log_file,619,,,toolu_01SgFmZ5ngr4NLMMCjQX4ZUF
+2026-12-26T02:36:32.124062Z,152,progress,,,,,,,progress: 77 of 100 done,,log_file,619,,,toolu_01SgFmZ5ngr4NLMMCjQX4ZUF
+2026-12-26T02:54:18.766949Z,154,gate merged,,390,233 237 365 348,,,,"PR 390 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #233, #237, #365, #348.",,log_file,643,,,toolu_01JaeDzhWPF7wRqiZJ9ixKgX
+2026-12-26T03:49:33.484309Z,166,gate check failed,,400,,,,,PR 400: `npm run check` failed on the merged result. The end of its output:,,log_file,701,,,toolu_01N8t8ZsKeick8Yy1SG178A7
+2026-12-26T04:10:47.703496Z,168,pr problems,,407,,,,,PR 407:,,background_output,735,,,toolu_01RFNkz6bggzcJT38ZYF9oT9
+2026-12-26T04:11:00.916565Z,168,pr problems,,407,,,,,PR 407:,,log_file,735,1,,toolu_01TuLFVURqp7PEdbtRngUAmc
+2026-12-26T05:59:26.137071Z,192,gate merged,,412,388 234 235 236 238 239 240 241 242 243 244 325 327 366 371 374 375,,,,"PR 412 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #388, #234, #235, #236, #238, #239, #240, #241, #242, #243, #244, #325, #327,…",,background_output,867,,,toolu_01PEtLvwShpBFkZawieyEbKm
+2026-12-26T05:59:26.137071Z,192,gate merged,,412,388 234 235 236 238 239 240 241 242 243 244 325 327 366 371 374 375,,,,"PR 412 passed the gate (`npm run check`; 4 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #388, #234, #235, #236, #238, #239, #240, #241, #242, #243, #244, #325, #327,…",,background_output,867,1,,toolu_01PEtLvwShpBFkZawieyEbKm
+2026-12-26T06:24:21.842213Z,197,gate merged,,419,245 387 369 384 402 406 391,,,,"PR 419 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #245, #387, #369, #384, #402, #406, #391.",,background_output,915,,,toolu_01VAmphBREsK1m8tBpjNGQXj
+2026-12-26T07:22:20.588487Z,206,gate merged,,421,246 393 405 411 416,,,,"PR 421 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #246, #393, #405, #411, #416.",,direct,954,,,toolu_012n47Ww5gXQCbQCeuCqgune
+2026-12-26T07:22:20.588487Z,206,blocked,247,,,,,,"blocked: #247 Test every class by simulated building, export and coverage, by #422",,direct,954,,yes,toolu_012n47Ww5gXQCbQCeuCqgune
+2026-12-26T07:22:20.588487Z,206,blocked,248,,,,,,"blocked: #248 Write the 5e behavior set on the new scoring, by #247, #409, #420",,direct,954,,,toolu_012n47Ww5gXQCbQCeuCqgune
+2026-12-26T07:22:20.588487Z,206,blocked,250,,,,,,"blocked: #250 Hold both behavior sets to the property tests, by #248",,direct,954,,,toolu_012n47Ww5gXQCbQCeuCqgune
+2026-12-26T07:22:20.588487Z,206,blocked,251,,,,,,"blocked: #251 Move the last of the spec into docs, by #250",,direct,954,,,toolu_012n47Ww5gXQCbQCeuCqgune
+2026-12-26T07:22:20.588487Z,206,blocked,252,,,,,,"blocked: #252 Review the whole build, by #251",,direct,954,,,toolu_012n47Ww5gXQCbQCeuCqgune
+2026-12-26T07:22:20.588487Z,206,progress,,,,,,,progress: 95 of 100 done,,direct,954,,,toolu_012n47Ww5gXQCbQCeuCqgune
+2026-12-26T08:41:21.181068Z,217,gate merged,,429,247,,,,PR 429 passed the gate (`npm run check`; 3 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #247.,,background_output,973,,,toolu_01H6rdTAkwEGkhVFQtUyojic
+2026-12-26T08:56:30.092741Z,220,gate merged,,431,248 409 367 420 422,,,,"PR 431 passed the gate (`npm run check`; 7 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #248, #409, #367, #420, #422.",,background_output,986,,,toolu_014jAEa5z3sjJvrXgvSMt1ew
+2026-12-26T09:50:57.757799Z,231,gate merged,,442,250 424 425 427 428 430,,,,"PR 442 passed the gate (`npm run check`; 7 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #250, #424, #425, #427, #428, #430.",,background_output,1006,,,toolu_016fNa4Jyp3n7N7UTzWcLcjS
+2026-12-26T10:29:28.966295Z,237,gate merged,,440,251 307 432 433 434 435 436 437 438 439,,,,"PR 440 passed the gate (`npm run check`; 9 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: #251, #307, #432, #433, #434, #435, #436, #437, #438, #439.",,direct,1024,,,toolu_015fybq2s6ThrTaRZ6uvFMC9
+2026-12-26T10:29:28.966295Z,237,working,252,,,,,,working: #252 Review the whole build,,direct,1024,,yes,toolu_015fybq2s6ThrTaRZ6uvFMC9
+2026-12-26T10:29:28.966295Z,237,progress,,,,,,,progress: 99 of 100 done,,direct,1024,,,toolu_015fybq2s6ThrTaRZ6uvFMC9
+2026-12-26T16:47:06.594049Z,297,pr problems,,465,,,,,PR 465:,,background_output,1168,,,toolu_018iAVSmm6J6MU5nr7w2sUfQ
+2026-12-26T16:47:40.882605Z,297,check-pr ok,,465,,,,,"PR 465 is a step PR, and its title, description and paths are in order.",,direct,1171,,,toolu_019yDDokFjvXXMoK9ni4cymU
+2026-12-26T16:48:27.180100Z,298,gate failing checks,,465,,,,,PR 465 has failing checks:,,background_output,1173,,,toolu_01B9JW2nTcR4nE5r4FtZ3SSn
+2026-12-26T17:42:22.033910Z,301,gate merged,,465,,,,,PR 465 passed the gate (`npm run check`; 7 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: nothing.,,background_output,1181,,,toolu_01ANf8ChAFryFvZeSb8WW1Lx
+2026-12-26T21:49:23.828592Z,320,gate merged,,467,,,,,PR 467 passed the gate (`npm run check`; 8 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: nothing.,,background_output,1250,,,toolu_016n1eVpgB8py9LMfx8Qt2Gj
+2026-12-26T21:49:34.998562Z,320,usage,,,,,,,Usage: kit final-pr <plan issue> [--branch <branch>],,direct,1255,,,toolu_01AyXNAXKmbt8w1UC6UtzWrF
+2026-12-27T00:44:41.796965Z,328,gate merged,,469,,,,,PR 469 passed the gate (`npm run check`; 7 on GitHub) and merged into integration/182-v2-1-0-the-build by squash. Closed: nothing.,,direct,1272,,,toolu_01T8nY989j1NZZ1j8PwGUjnM
+2026-12-27T00:44:41.796965Z,328,usage,,,,,,,Usage: kit verify [--base <branch>],,direct,1272,,,toolu_01T8nY989j1NZZ1j8PwGUjnM
+2026-12-27T01:10:35.023121Z,329,verify passed,,,,,,,Passed at 24fc6244. For the PR's Testing section:,,background_output,1275,,,toolu_017QbErhHkNKZGmn6tfB4SdP
+2026-12-27T01:16:45.490822Z,330,check-pr ok,,471,,,,,"PR 471 is a final PR, and its title, description and paths are in order.",,direct,1282,,,toolu_012xi94LExNfneQp1MfgFnJW

@@ -1,0 +1,20 @@
+stage,agent,model,first,last,calls,input,cache_write,cache_read,output
+coordinate,Coordinator,session default,2026-12-27T08:20:13.714Z,2026-12-27T22:25:44.861Z,70,131,549653,17376836,112990
+collect: read sessions,Page the session list,sonnet,2026-12-27T08:25:23.808Z,2026-12-27T08:25:43.063Z,8,16,140440,703349,1483
+collect: build tables,Collect the GitHub ledger,session default,2026-12-27T08:27:38.584Z,2026-12-27T09:09:21.136Z,77,154,515624,14112703,163121
+collect: read sessions,Harvest transcripts shard 1,sonnet,2026-12-27T08:27:38.859Z,2026-12-27T08:30:27.900Z,19,40,201063,2917561,24563
+collect: read sessions,Harvest transcripts shard 3,sonnet,2026-12-27T08:27:38.865Z,2026-12-27T08:28:54.545Z,11,24,109777,1106387,10966
+collect: read sessions,Harvest transcripts shard 0,sonnet,2026-12-27T08:27:38.905Z,2026-12-27T08:34:38.146Z,77,156,264739,19635666,31783
+collect: read sessions,Harvest transcripts shard 5,sonnet,2026-12-27T08:27:38.982Z,2026-12-27T08:38:16.728Z,139,280,428118,29155070,47742
+collect: read sessions,Harvest transcripts shard 4,sonnet,2026-12-27T08:27:39.100Z,2026-12-27T08:30:58.900Z,28,56,243560,5443429,25250
+collect: read sessions,Harvest transcripts shard 2,sonnet,2026-12-27T08:27:39.152Z,2026-12-27T08:28:01.845Z,4,8,47137,281852,2988
+collect: read sessions,Harvest transcripts shard 2,sonnet,2026-12-27T08:29:27.712Z,2026-12-27T08:32:38.574Z,28,56,245709,5836009,22574
+collect: read sessions,Harvest transcripts shard 3,sonnet,2026-12-27T08:29:27.856Z,2026-12-27T08:31:52.134Z,25,52,132883,3481712,15874
+collect: build tables,Build the sessions ledger,session default,2026-12-27T08:32:30.030Z,2026-12-27T09:10:58.225Z,101,204,618452,22096538,229509
+collect: build tables,Build the orchestrator actions ledger,session default,2026-12-27T08:32:30.036Z,2026-12-27T09:18:17.803Z,107,216,606858,23803395,257932
+collect: read sessions,Harvest transcripts shard 5,sonnet,2026-12-27T08:38:40.422Z,2026-12-27T08:44:39.721Z,103,208,104107,10363142,16676
+read,"Reader B: scheduling, orchestrator, cost",session default,2026-12-27T09:19:54.744Z,2026-12-27T22:12:22.988Z,103,206,775668,21274768,176403
+read,"Reader C: handovers, rules, record, owner",session default,2026-12-27T09:19:54.771Z,2026-12-27T09:47:34.213Z,136,272,549800,29278940,163974
+read,"Reader A: outcome, faults, reviews",session default,2026-12-27T09:19:54.782Z,2026-12-27T10:03:54.922Z,146,292,800587,31391104,163466
+collect: read sessions,Harvest transcripts of two owner sessions,sonnet,2026-12-27T09:19:55.581Z,2026-12-27T09:20:54.501Z,18,38,86436,1361896,3378
+skeptic,"Skeptic: disprove findings, write report",session default,2026-12-27T10:04:22.045Z,2026-12-27T22:23:29.112Z,59,118,315743,12345220,105905
