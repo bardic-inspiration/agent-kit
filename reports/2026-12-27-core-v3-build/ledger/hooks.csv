@@ -1,0 +1,187 @@
+session_id,short,role,kit_role_line,budget_hook_applies,stamp_lines,stamp_first_time,stamp,session_start_progress_events,session_start_first_time,session_start_output,startup_hooks_source,startup_plugin_hooks_ms,budget_notice_texts,budget_notice_first_time,budget_notice_context,crossed_default_budget_time,crossed_default_budget_context,calls_after_crossing,bash_results_after_crossing,first_bash_result_after_crossing,budget_mentions,budget_mention_first_time,budget_mention_first_context,budget_mention_after_crossing_time,budget_mention_after_crossing_context,budget_mention_after_crossing_excerpt,handover_skill_first_time,stop_feedback_total,stop_feedback_quick_checks,stop_feedback_other,stop_feedback_first_time,stop_feedback_other_kinds,stop_hook_error_notifications,traces
+session_01A6r7rDuWESmgJ46Y5gygyT,5gygyT,orchestrator,,false,0,,,0,,,startup,4599,0,,,2026-12-25T00:21:24Z,501564,1041,635,2026-12-25T00:21:26Z,21,2026-12-24T22:33:44Z,324054,2026-12-25T00:22:33Z,512625,"#202's format additions are written: shared functions, public globals and heights in the map legend. The session ran out of room before opening its PR, so I've started a second one to check the work …",,0,0,0,,,0,
+session_01A6r7rEoRtLG4Ur2dccAH4g,ccAH4g,worker,worker,true,0,,,0,,,startup,3267,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rCn1kG4Sjsi8t2tW4J,t2tW4J,worker,worker,true,0,,,0,,,startup,3083,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rCiuj5LcZCZM5g84Mj,5g84Mj,research_or_design,worker,true,0,,,0,,,startup,2980,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rCavzYDFstF2sRTLoe,sRTLoe,research_or_design,worker,true,0,,,0,,,startup,2721,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rCcMpdWMwebpp9BjV6,p9BjV6,research_or_design,worker,true,0,,,0,,,startup,3709,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rEgZPZPC9hMMMaJjhw,MaJjhw,research_or_design,worker,true,0,,,0,,,startup,3105,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rEXXAu5yXSFVG2hR5x,G2hR5x,research_or_design,worker,true,0,,,0,,,startup,3568,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rFiF8CKQ6fagvKZpUL,vKZpUL,research_or_design,worker,true,0,,,0,,,startup,2982,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rEp26oXRvamTgTgru7,gTgru7,research_or_design,worker,true,0,,,0,,,startup,3172,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rD3nn9Nohbxf88vZA9,88vZA9,research_or_design,worker,true,0,,,0,,,startup,3325,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rEn1oXUNYQw6X2Wnvh,X2Wnvh,research_or_design,worker,true,0,,,0,,,startup,2707,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rFEYVUKxNUo1ywg74k,ywg74k,worker,worker,true,0,,,0,,,startup,5087,0,,,,,,,,1,2026-12-24T21:53:54Z,335268,,,,,0,0,0,,,0,
+session_01A6r7rDQNHKFg1AyzcBTuBo,cBTuBo,worker,worker,true,0,,,0,,,startup,4795,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rF3G5oECD5BCimgoM7,imgoM7,worker,worker,true,0,,,0,,,startup,3506,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rFAi3qcVZNsT3Ysd7o,3Ysd7o,worker,worker,true,0,,,0,,,startup,3295,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rFUkkgQyZNEhPvQJfn,PvQJfn,worker,worker,true,0,,,0,,,startup,2270,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rDHZ1L6oLr658Ca1GD,8Ca1GD,worker,worker,true,0,,,0,,,startup,3232,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rGbCEbCasm15gKECX4,gKECX4,worker,worker,true,0,,,0,,,startup,2694,0,,,,,,,,1,2026-12-24T22:25:59Z,242795,,,,,0,0,0,,,0,
+session_01A6r7rFvBidTYRCKpQCWuHU,QCWuHU,worker,worker,true,0,,,0,,,startup,3183,0,,,,,,,,5,2026-12-24T22:37:03Z,240481,,,,,1,0,1,2026-12-24T22:45:37Z,[command hook N]: There are uncommitted changes in the repo…:1,1,
+session_01A6r7rCQqXpqxD76pptzHoe,ptzHoe,worker,worker,true,0,,,0,,,startup,2091,0,,,,,,,,3,2026-12-24T22:41:26Z,206843,,,,,0,0,0,,,0,
+session_01A6r7rEkpNmMu3C9v1stRBs,1stRBs,worker,worker,true,0,,,0,,,startup,2762,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rD3Rh4We2MsoY4tF3X,Y4tF3X,worker,worker,true,0,,,0,,,startup,2892,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rEhTU8Kpvb37KgecGp,KgecGp,worker,worker,true,0,,,0,,,startup,3020,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rDXj3tifuaHA9wNEm3,9wNEm3,worker,worker,true,0,,,0,,,startup,3282,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rGsmP4WMinLF1zAbwL,1zAbwL,worker,worker,true,0,,,0,,,startup,2483,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rDemiCRdzx1bdGnWnx,dGnWnx,worker,worker,true,0,,,0,,,startup,3206,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rEQ4SqSYcpVZZ8caDP,Z8caDP,worker,worker,true,0,,,0,,,startup,3387,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rEbqd1RBkATQ1sbKeS,1sbKeS,worker,worker,true,0,,,0,,,startup,2709,0,,,2026-12-25T00:20:28Z,502297,3,3,2026-12-25T00:20:44Z,2,2026-12-25T00:20:28Z,502297,2026-12-25T00:20:28Z,502297,"The context budget is spent, so I'll finish the docs step, push, and hand over. First, the kit's handover steps.",,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rGjq9dij8FKvrCTD6Q,rCTD6Q,worker,worker,true,0,,,0,,,startup,2871,0,,,,,,,,0,,,,,,2026-12-25T00:22:38Z,0,0,0,,,0,
+session_01A6r7rG9fpXsQx7g9CuU1g9,CuU1g9,worker,worker,true,0,,,0,,,startup,2386,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rEkCAF89cd42WAPUJs,WAPUJs,worker,worker,true,0,,,0,,,startup,3027,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rDTgTfNCQnDK5z4ntv,5z4ntv,reviewer,review,true,0,,,0,,,startup,2313,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rCbL4RjT4thhGPU3NJ,GPU3NJ,fixer,worker,true,0,,,0,,,startup,2075,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rFvzKkaM4ckiEiRMmD,EiRMmD,reviewer,review,true,0,,,0,,,startup,2798,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rDdpenVfq6tEWX6psP,WX6psP,fixer,worker,true,0,,,0,,,startup,2383,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rEqtUBDffYuN4U23Jx,4U23Jx,worker,worker,true,0,,,0,,,startup,3138,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rG4vaSZce8wJF1biRA,F1biRA,worker,worker,true,0,,,0,,,startup,2551,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rH7RAuiMPKCAJX4Vo3,JX4Vo3,worker,worker,true,0,,,0,,,startup,4332,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rE3i6LagVFwGnaGtkx,naGtkx,worker,worker,true,0,,,0,,,startup,2606,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rE71HPLKJKxd1Mu23E,1Mu23E,worker,worker,true,0,,,0,,,startup,2493,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rFmx7kyP28T1haCGTV,haCGTV,worker,worker,true,0,,,0,,,startup,2772,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rFf4d4fTqbxJ9uGqgM,9uGqgM,worker,worker,true,0,,,0,,,startup,2711,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rDmr6oyHFs1AwS33PH,wS33PH,worker,worker,true,0,,,0,,,startup,2407,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rCe1HTCtF7QgPr9kN7,Pr9kN7,worker,worker,true,0,,,0,,,startup,2777,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rH7d558quekWSd4TUs,Sd4TUs,worker,worker,true,0,,,0,,,startup,2491,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rEjrpxws91Whqm2Ewc,qm2Ewc,worker,worker,true,0,,,0,,,startup,3108,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rG4BBDtN6G6QXdXe4A,XdXe4A,worker,worker,true,0,,,0,,,startup,3234,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rGHZ5oarajcSMcNJsH,McNJsH,worker,worker,true,0,,,0,,,startup,3005,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rELXsM8EkU4GpUtxPm,pUtxPm,worker,worker,true,0,,,0,,,startup,2913,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rFa9Cqv69EtH72G9sB,72G9sB,worker,worker,true,0,,,0,,,startup,2290,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rD5cRNQJa14SkNrh9K,kNrh9K,worker,worker,true,0,,,0,,,startup,2966,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rFyGG4UBU3FrRGxt3J,RGxt3J,worker,worker,true,0,,,0,,,startup,2624,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rGePEDEovHUYTiZyGW,TiZyGW,worker,worker,true,0,,,0,,,startup,2471,0,,,,,,,,0,,,,,,2026-12-25T09:34:29Z,0,0,0,,,0,
+session_01A6r7rGdiJAQqWBk2u6wVzR,u6wVzR,worker,worker,true,0,,,0,,,startup,2570,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rEnhEH3sRoQLr1W4At,r1W4At,worker,worker,true,0,,,0,,,startup,2922,0,,,,,,,,0,,,,,,2026-12-25T10:08:04Z,0,0,0,,,0,
+session_01A6r7rFrrXx66kKu5UKpyxt,UKpyxt,worker,worker,true,0,,,0,,,startup,4109,0,,,2026-12-25T12:17:16Z,505120,8,4,2026-12-25T12:17:18Z,3,2026-12-25T10:58:08Z,239547,2026-12-25T12:17:21Z,516635,"I'm past this session's context budget, and merging #316 is too large to start safely. I'm aborting the uncommitted merge (the pushed work is unaffected) and handing over.",,1,0,1,2026-12-25T12:04:35Z,[command hook N]: There are uncommitted changes in the repo…:1,1,budget_mentioned_after_crossing
+session_01A6r7rGwBGRLpZYGdtpHWZW,tpHWZW,worker,worker,true,0,,,0,,,startup,3595,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rEDBbvhJsisaZE7duF,ZE7duF,worker,worker,true,0,,,0,,,startup,3373,0,,,,,,,,0,,,,,,2026-12-25T12:19:07Z,1,0,1,2026-12-25T13:01:35Z,[command hook N]: There are uncommitted changes in the repo…:1,1,
+session_01A6r7rEb2Fst3umsb7ZFAtY,7ZFAtY,worker,worker,true,0,,,0,,,startup,3843,0,,,2026-12-25T14:25:45Z,501341,20,15,2026-12-25T14:28:57Z,0,,,,,,,0,0,0,,,0,
+session_01A6r7rDHZFM9S7zsAgY84bY,gY84bY,worker,worker,true,0,,,0,,,startup,3539,0,,,,,,,,0,,,,,,,1,0,1,2026-12-25T14:52:00Z,[command hook N]: There are uncommitted changes in the repo…:1,1,
+session_01A6r7rDxejMw1WAMotDyrY9,tDyrY9,worker,worker,true,0,,,0,,,startup,3089,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rFAuDmVoMgFUURfRv6,URfRv6,worker,worker,true,0,,,0,,,startup,4595,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rG8nzVDcAGG5qs8Gp9,qs8Gp9,worker,worker,true,0,,,0,,,startup,161,0,,,,,,,,0,,,,,,2026-12-25T16:26:41Z,0,0,0,,,0,
+session_01A6r7rGvmieiRWQ3R1CX3Ze,1CX3Ze,worker,worker,true,0,,,0,,,startup,2532,0,,,2026-12-25T18:36:51Z,500511,9,3,2026-12-25T18:36:52Z,2,2026-12-25T18:37:01Z,509391,2026-12-25T18:37:01Z,509391,"I'm over this session's context budget, so I'm handing over. The merge is only barely started, so I'll drop it instead of committing conflict markers, and record how to resolve it.",,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rDTtMZjHJi7KSQFsXt,SQFsXt,worker,worker,true,0,,,0,,,startup,2791,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rF6YXLDBkFaFCZekvY,CZekvY,worker,worker,true,0,,,0,,,startup,2968,0,,,,,,,,0,,,,,,2026-12-25T18:37:57Z,0,0,0,,,0,
+session_01A6r7rFEdwNeFXFtkbXKdjq,bXKdjq,worker,worker,true,0,,,0,,,startup,2666,0,,,,,,,,0,,,,,,,2,0,2,2026-12-25T20:07:32Z,[command hook N]: There are N unpushed commit(s) on branch …:1;[command hook N]: There are uncommitted changes in the repo…:1,2,
+session_01A6r7rEdsfBNZhM3y4iXZWF,4iXZWF,worker,worker,true,0,,,0,,,startup,3978,0,,,,,,,,0,,,,,,,1,0,1,2026-12-25T20:11:33Z,[command hook N]: There are uncommitted changes in the repo…:1,1,
+session_01A6r7rEgaNjokAVBMKmRMB7,KmRMB7,worker,worker,true,0,,,0,,,startup,3156,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rFS4HfDZTZuPmkXkyg,mkXkyg,worker,worker,true,0,,,0,,,startup,2682,0,,,2026-12-25T22:28:22Z,501078,6,2,2026-12-25T22:30:30Z,1,2026-12-25T22:30:38Z,506030,2026-12-25T22:30:38Z,506030,"The context budget is spent, so I'm handing over as instructed. I'm aborting the unfinished merge (all my own work is already committed and pushed) and recording the state on #231.",,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rD2MDQsWEgWK54ke4H,54ke4H,worker,worker,true,0,,,0,,,startup,3241,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rCkJoivR8DEejrhLjd,jrhLjd,worker,worker,true,0,,,0,,,startup,2128,0,,,,,,,,0,,,,,,,3,0,3,2026-12-25T21:48:23Z,[command hook N]: There are uncommitted changes in the repo…:2;[command hook N]: There are N unpushed commit(s) on branch …:1,3,
+session_01A6r7rCqwPBXP7iyCx3EKFR,x3EKFR,worker,worker,true,0,,,0,,,startup,2803,0,,,2026-12-25T22:45:44Z,504663,11,6,2026-12-25T22:55:47Z,2,2026-12-25T22:45:44Z,504663,2026-12-25T22:45:44Z,504663,"Context budget is reached, so I'm handing over. First getting `npm run check` green, then commit, push and comment on #325.",,1,0,1,2026-12-25T22:55:53Z,[command hook N]: There are uncommitted changes in the repo…:1,1,budget_mentioned_after_crossing
+session_01A6r7rDdwqyPpq9Qc1LVNK8,1LVNK8,worker,worker,true,0,,,0,,,startup,3787,0,,,2026-12-25T22:34:53Z,502568,11,8,2026-12-25T22:34:54Z,2,2026-12-25T22:34:57Z,506230,2026-12-25T22:34:57Z,506230,"I'm past this session's context budget, so I'm handing over: checking the merged branch, pushing it and commenting on #326.",,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rCf9FnTXKBuN9MfKKg,9MfKKg,worker,worker,true,0,,,0,,,startup,2680,0,,,2026-12-25T22:40:34Z,505631,9,6,2026-12-25T22:40:47Z,2,2026-12-25T22:40:34Z,505631,2026-12-25T22:40:34Z,505631,"I've passed the context budget, so I'm finishing this step (5 failing tests), running the check, then handing over.",,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rFMyDRsS2ksHe1iEAA,e1iEAA,worker,worker,true,0,,,0,,,startup,2469,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rGQkRrLdRrK8UiDGkm,UiDGkm,worker,worker,true,0,,,0,,,startup,2838,0,,,2026-12-25T22:34:03Z,500160,11,7,2026-12-25T22:34:13Z,2,2026-12-25T22:34:16Z,500644,2026-12-25T22:34:16Z,500644,"The session is past its context budget, so I'm handing over: the code is in a working state, and the ledger and docs are still to do. I'll commit, run the check, push and comment on #329.",2026-12-25T22:34:16Z,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rDQvm9t9T24vzbmDBT,zbmDBT,worker,worker,true,0,,,0,,,startup,3606,0,,,,,,,,0,,,,,,2026-12-25T22:31:15Z,0,0,0,,,0,
+session_01A6r7rDEPkKqNWArZyd2JWy,yd2JWy,worker,worker,true,0,,,0,,,startup,2611,0,,,,,,,,0,,,,,,2026-12-25T22:47:31Z,1,0,1,2026-12-25T23:47:07Z,[command hook N]: There are uncommitted changes in the repo…:1,1,
+session_01A6r7rERJ7d7YW8ASCxWQHR,CxWQHR,worker,worker,true,0,,,0,,,startup,2817,0,,,2026-12-26T01:53:44Z,503856,8,4,2026-12-26T01:53:50Z,2,2026-12-26T01:53:44Z,503856,2026-12-26T01:53:44Z,503856,"I've passed this session's context budget, so I'll finish this Haste and Jump step, push it and hand over. Two tests are still red.",2026-12-25T22:51:33Z,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rDy4YiQfyTiJRzYxdo,RzYxdo,worker,worker,true,0,,,0,,,startup,2598,0,,,2026-12-26T01:21:39Z,500131,5,2,2026-12-26T01:21:52Z,2,2026-12-26T01:21:56Z,512873,2026-12-26T01:21:56Z,512873,"This session is over its context budget and there is work left from the orchestrator's messages, so I'm handing over.",2026-12-25T22:54:16Z,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rGhQnR3ifK2eTghGF8,TghGF8,worker,worker,true,0,,,0,,,startup,3731,0,,,,,,,,0,,,,,,2026-12-25T22:58:03Z,0,0,0,,,0,
+session_01A6r7rH5x7oRhJsPw75kySs,75kySs,reviewer,review,true,0,,,0,,,startup,2889,0,,,2026-12-25T23:13:26Z,519294,4,4,2026-12-25T23:13:31Z,1,2026-12-25T23:14:41Z,557926,2026-12-25T23:14:41Z,557926,"The review of the shared 5e modules isn't finished: this session ran out of room, so I [handed it over on #232](https://github.com/bardic-inspiration/core/issues/232#issuecomment-8078778271) at `3058…",2026-12-25T23:13:35Z,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rDz1qZMt5bXVJhybBx,JhybBx,worker,worker,true,0,,,0,,,startup,2608,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rDNnmwNqjHL8n3jVTu,n3jVTu,worker,worker,true,0,,,0,,,startup,3169,0,,,2026-12-25T23:41:18Z,501133,16,11,2026-12-25T23:41:52Z,2,2026-12-25T23:47:24Z,530697,2026-12-25T23:47:24Z,530697,"The #355 conflict is already resolved and pushed. The merge with #357 is real work, and this session is over its context budget, so I'm handing it over as the orchestrator asked.",,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rCQXBkxtYwNp72WETz,72WETz,worker,worker,true,0,,,0,,,startup,3124,0,,,2026-12-25T23:28:54Z,502819,10,9,2026-12-25T23:28:58Z,2,2026-12-25T23:28:55Z,502819,2026-12-25T23:28:55Z,502819,"The session is past its context budget, so I'm handing over. First I'll fix the last four test-side faults, then commit and push.",,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rGEBhBbqhRaj61s8vh,61s8vh,reviewer,review,true,0,,,0,,,startup,2328,0,,,2026-12-25T23:24:15Z,503033,4,4,2026-12-25T23:24:16Z,2,2026-12-25T23:24:38Z,514936,2026-12-25T23:24:38Z,514936,"The session is past its context budget, so I'm posting what I have as a handover instead of starting the next step.",2026-12-25T23:17:15Z,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rGvXLNDjMCpVfhXJjM,fhXJjM,worker,worker,true,0,,,0,,,startup,2837,0,,,,,,,,0,,,,,,,1,0,1,2026-12-26T00:32:13Z,[command hook N]: There are N unpushed commit(s) on branch …:1,1,
+session_01A6r7rD5TywxzJG7HLdtDGM,LdtDGM,reviewer,review,true,0,,,0,,,startup,2574,0,,,,,,,,0,,,,,,2026-12-25T23:30:40Z,0,0,0,,,0,
+session_01A6r7rEYPzviEcVfZJd2BCB,Jd2BCB,worker,worker,true,0,,,0,,,startup,3104,0,,,,,,,,0,,,,,,2026-12-25T23:31:52Z,0,0,0,,,0,
+session_01A6r7rGDk9eQudhL6uPWrHe,uPWrHe,worker,worker,true,0,,,0,,,startup,2929,0,,,2026-12-26T00:44:56Z,504418,6,6,2026-12-26T00:45:22Z,2,2026-12-26T00:44:56Z,504418,2026-12-26T00:44:56Z,504418,"I've hit the session's context budget, so I'll finish this merge, push, and then hand over what's left.",,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rDbSXoAkQ3scUGgMSu,UGgMSu,worker,worker,true,0,,,0,,,startup,3081,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rE2A56khrdsiTq1WC9,Tq1WC9,worker,worker,true,0,,,0,,,startup,2512,0,,,2026-12-26T00:43:30Z,500586,11,7,2026-12-26T00:43:46Z,3,2026-12-26T00:48:00Z,508629,2026-12-26T00:48:00Z,508629,PR [#372](https://github.com/bardic-inspiration/core/pull/372) for #351 is open into `integration/182-v2-1-0-the-build` and mergeable. `npm run check` passes locally at `472b2cb`. CI has only just st…,,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rGH3atdbxQCBsoeytp,soeytp,worker,worker,true,0,,,0,,,startup,2993,0,,,2026-12-26T00:49:29Z,503396,8,6,2026-12-26T00:49:33Z,1,2026-12-26T00:49:36Z,513941,2026-12-26T00:49:36Z,513941,"The session is over its context budget, so I'll finish this merge, push it, and hand the Spike Growth leak over.",2026-12-26T00:49:55Z,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rD4VwFG7UFTxncJS4E,ncJS4E,worker,worker,true,0,,,0,,,startup,2397,0,,,,,,,,0,,,,,,,1,0,1,2026-12-26T01:45:36Z,[command hook N]: There are uncommitted changes in the repo…:1,1,
+session_01A6r7rGKCZ2qGaoFZDT8BLP,DT8BLP,worker,worker,true,0,,,0,,,startup,2619,0,,,,,,,,0,,,,,,2026-12-26T00:50:13Z,2,0,2,2026-12-26T01:14:46Z,[command hook N]: There are N unpushed commit(s) on branch …:2,2,
+session_01A6r7rERF8wz7UAKdRj23N1,Rj23N1,worker,worker,true,0,,,0,,,startup,2821,0,,,,,,,,0,,,,,,2026-12-26T00:52:13Z,1,0,1,2026-12-26T01:32:57Z,[command hook N]: There are uncommitted changes in the repo…:1,1,
+session_01A6r7rDvxHYqiLr3KDPyF8Q,DPyF8Q,worker,worker,true,0,,,0,,,startup,2544,0,,,,,,,,0,,,,,,2026-12-26T01:03:02Z,0,0,0,,,0,
+session_01A6r7rCrU8qYNFQCcXqjF11,XqjF11,worker,worker,true,0,,,0,,,startup,2973,0,,,,,,,,0,,,,,,2026-12-26T01:23:45Z,0,0,0,,,0,
+session_01A6r7rEFLaYacjvXva1rMsH,a1rMsH,worker,worker,true,0,,,0,,,startup,2269,0,,,,,,,,0,,,,,,2026-12-26T02:22:45Z,0,0,0,,,0,
+session_01A6r7rFDtJHtmhhQaTZJt2d,TZJt2d,worker,worker,true,0,,,0,,,startup,2880,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rDKBEMxGx4FoNjVr1U,NjVr1U,worker,worker,true,0,,,0,,,startup,2976,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rGZfxNCPS2himj6ggy,mj6ggy,worker,worker,true,0,,,0,,,startup,3427,0,,,,,,,,0,,,,,,,1,0,1,2026-12-26T02:21:34Z,[command hook N]: There are uncommitted changes in the repo…:1,1,
+session_01A6r7rEcw6wqdCvBJsWUAKN,sWUAKN,worker,worker,true,0,,,0,,,startup,3106,0,,,,,,,,0,,,,,,,1,0,1,2026-12-26T02:46:43Z,[command hook N]: There are N unpushed commit(s) on branch …:1,1,
+session_01A6r7rFHYK2ojB1fjy87iNu,y87iNu,worker,worker,true,0,,,0,,,startup,2677,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rEPKogypseXf143zJS,143zJS,worker,worker,true,0,,,0,,,startup,2659,0,,,,,,,,0,,,,,,2026-12-26T02:07:43Z,2,0,2,2026-12-26T02:29:18Z,[command hook N]: There are N unpushed commit(s) on branch …:2,2,
+session_01A6r7rFLSh4JMo53ozJhrxZ,zJhrxZ,worker,worker,true,0,,,0,,,startup,2804,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rG6tPKXr49xc7HHv3G,7HHv3G,worker,worker,true,0,,,0,,,startup,2992,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rDSSJKcbWKqwectgwp,ectgwp,batch_or_gather,worker,true,0,,,1,2026-12-26T02:23:30Z,Branch HEAD is 46 commits behind origin/main.,startup,3029,0,,,,,,,,0,,,,,,,0,0,0,,,0,session_start_progress
+session_01A6r7rFE9RnEW2epgVCgHEY,VCgHEY,worker,worker,true,0,,,0,,,startup,2460,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rCdP5m8cVThjQSDvMv,QSDvMv,worker,worker,true,0,,,0,,,startup,2761,0,,,,,,,,0,,,,,,2026-12-26T02:23:59Z,0,0,0,,,0,
+session_01A6r7rEmSa53MyieNbS6Zt4,bS6Zt4,batch_or_gather,worker,true,0,,,0,,,startup,2654,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rFwAVV41agLFoCaFKZ,oCaFKZ,worker,worker,true,0,,,0,,,startup,2324,0,,,2026-12-26T03:23:26Z,504091,5,3,2026-12-26T03:24:41Z,2,2026-12-26T03:23:26Z,504091,2026-12-26T03:23:26Z,504091,"The session is past its context budget, so I'm handing over. First I'll finish the step in hand: regenerating the 5e matches and pushing them.",,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rCoXXqkK7pXMSUE6S8,SUE6S8,worker,worker,true,0,,,0,,,startup,2760,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rDYZtj6nb6rEeZdPzp,eZdPzp,worker,worker,true,0,,,0,,,startup,2606,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rGPw4m4w7se3hksrNt,hksrNt,worker,worker,true,0,,,0,,,startup,3674,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rFPNYtSqn59so2npYu,o2npYu,worker,worker,true,0,,,0,,,startup,2626,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rGM1CwKxjPbYgdMygm,gdMygm,worker,worker,true,0,,,0,,,startup,3710,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rDfgH2QCKccYDG4BUc,DG4BUc,worker,worker,true,0,,,0,,,startup,2679,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rGKCKMscBe1sHscJba,HscJba,worker,worker,true,0,,,0,,,startup,2419,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rGPNLYBBVAnFRjy2V7,Rjy2V7,worker,worker,true,0,,,0,,,startup,2988,0,,,2026-12-26T04:16:22Z,499819,2,1,2026-12-26T04:16:32Z,0,,,,,,,0,0,0,,,0,
+session_01A6r7rGtghuohj9cB1YmBuW,1YmBuW,worker,worker,true,0,,,0,,,startup,3405,0,,,,,,,,0,,,,,,2026-12-26T03:02:50Z,0,0,0,,,0,
+session_01A6r7rFoHELiDnSnC5HawR5,5HawR5,batch_or_gather,worker,true,0,,,0,,,startup,2871,0,,,,,,,,0,,,,,,,2,0,2,2026-12-26T04:53:41Z,[command hook N]: There are N unpushed commit(s) on branch …:1;[command hook N]: There are uncommitted changes in the repo…:1,2,
+session_01A6r7rFH2JkrcDxsq74749X,74749X,worker,worker,true,0,,,0,,,startup,2409,0,,,2026-12-26T05:03:36Z,501519,6,4,2026-12-26T05:04:40Z,1,2026-12-26T05:11:05Z,514336,2026-12-26T05:11:05Z,514336,"#388 is built in two PRs, both into `integration/182-v2-1-0-the-build`. #407 is green. #414 still waits for its checks and its merge. **#407, test memory:** - **Cause:** a compiled 5e ruleset kept ab…",,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rEV5aGPBjNdmjnR72p,jnR72p,worker,worker,true,0,,,0,,,startup,2713,0,,,,,,,,0,,,,,,2026-12-26T03:37:56Z,1,0,1,2026-12-26T03:42:22Z,[command hook N]: There are uncommitted changes in the repo…:1,1,
+session_01A6r7rE7xLE9vV6HxingPN7,ingPN7,worker,worker,true,0,,,0,,,startup,2891,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rF4bhmyYwZRbC1Qz63,C1Qz63,worker,worker,true,0,,,0,,,startup,3739,0,,,,,,,,0,,,,,,,1,0,1,2026-12-26T04:09:10Z,[command hook N]: There are uncommitted changes in the repo…:1,1,
+session_01A6r7rCkf9DVjC9e6LXUQFR,LXUQFR,worker,worker,true,0,,,0,,,startup,2791,0,,,,,,,,0,,,,,,2026-12-26T03:47:39Z,0,0,0,,,0,
+session_01A6r7rGKnn3knLtwP9GQXYc,9GQXYc,research_or_design,,false,0,,,0,,,startup,2433,0,,,,,,,,0,,,,,,,1,0,1,2026-12-26T04:52:11Z,[command hook N]: There are untracked files in the reposito…:1,1,
+session_01A6r7rEEkNG4CrnDaoa2TwC,oa2TwC,batch_or_gather,worker,true,0,,,0,,,startup,2062,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rD9hE774rMmqd2kriw,d2kriw,worker,worker,true,0,,,0,,,startup,2404,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rGQDgcVVEKpC7DNwi4,7DNwi4,worker,worker,true,0,,,0,,,startup,2816,0,,,,,,,,0,,,,,,,1,0,1,2026-12-26T06:24:34Z,[command hook N]: There are uncommitted changes in the repo…:1,1,
+session_01A6r7rG1TxYKLxzkGCkVYR5,CkVYR5,worker,worker,true,0,,,0,,,startup,2898,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rELoVfrxNUUUuLM9s6,uLM9s6,worker,worker,true,0,,,0,,,startup,3255,0,,,,,,,,0,,,,,,,1,0,1,2026-12-26T06:20:09Z,[command hook N]: There are N unpushed commit(s) on branch …:1,1,
+session_01A6r7rEYA843Hiy5nin4kSv,in4kSv,worker,worker,true,0,,,0,,,startup,2619,0,,,2026-12-26T07:01:08Z,501522,6,7,2026-12-26T07:01:24Z,2,2026-12-26T07:01:36Z,507429,2026-12-26T07:01:36Z,507429,"I'm past my context budget, so I'm finishing the step in hand, pushing, and handing over. First the small fixes I've already diagnosed, then a test run so the handover says what's broken.",,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rCmzWTKV4G8D4rWv3f,4rWv3f,worker,worker,true,0,,,0,,,startup,2116,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rCrjGCCyaNWmNoAE85,NoAE85,worker,worker,true,0,,,0,,,startup,2272,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rD3zgBW9Dg3xA9NnXB,A9NnXB,worker,worker,true,0,,,0,,,startup,3153,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rEYrHnf9AMYcnbCj8w,nbCj8w,worker,worker,true,0,,,0,,,startup,2326,0,,,2026-12-26T07:59:28Z,500928,15,14,2026-12-26T07:59:30Z,2,2026-12-26T07:59:35Z,502737,2026-12-26T07:59:35Z,502737,"Past this session's budget, so I'll finish the crash fix with its test, push, and hand over.",2026-12-26T07:08:19Z,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rGsod1WPBhhBEUQ1f3,EUQ1f3,worker,worker,true,0,,,0,,,startup,2984,0,,,2026-12-26T08:02:47Z,502965,3,4,2026-12-26T08:03:03Z,2,2026-12-26T08:02:47Z,502965,2026-12-26T08:02:47Z,502965,"I'm past the context budget, so I'll finish this step, commit and push, and hand over on the issue. First, how a fork is actually made here.",,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rGiQpUccpVSdcJPtrL,cJPtrL,worker,worker,true,0,,,0,,,startup,2905,0,,,,,,,,0,,,,,,2026-12-26T08:03:40Z,1,0,1,2026-12-26T08:08:58Z,[command hook N]: There are N unpushed commit(s) on branch …:1,1,
+session_01A6r7rEGrNTo7LbDN8SMceV,8SMceV,worker,worker,true,0,,,0,,,startup,2159,0,,,,,,,,0,,,,,,2026-12-26T08:05:59Z,0,0,0,,,0,
+session_01A6r7rF26dN8QqUpFcvde61,cvde61,worker,worker,true,0,,,0,,,startup,2764,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rFGsPj9fpptCvp2L33,vp2L33,worker,worker,true,0,,,0,,,startup,2606,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rFHZ4KGkv5EMeiRq4q,eiRq4q,worker,worker,true,0,,,0,,,startup,2534,0,,,,,,,,0,,,,,,,1,0,1,2026-12-26T09:16:57Z,[command hook N]: There are N unpushed commit(s) on branch …:1,1,
+session_01A6r7rCfbXve9Pguas5ZhRv,s5ZhRv,worker,worker,true,0,,,0,,,startup,2427,0,,,,,,,,0,,,,,,,2,0,2,2026-12-26T09:41:55Z,[command hook N]: There are uncommitted changes in the repo…:1;[command hook N]: There are N unpushed commit(s) on branch …:1,2,
+session_01A6r7rGgDbqJyp4nPZohyN9,ZohyN9,worker,worker,true,0,,,0,,,startup,2568,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rF6hxJc79NGp3UMf3Q,3UMf3Q,worker,worker,true,0,,,0,,,startup,2887,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rGDCeTiqLdiokH6V22,kH6V22,worker,worker,true,0,,,0,,,startup,2919,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rEGdE9fRNHsjYoAj7c,YoAj7c,reviewer,reviewer,false,0,,,0,,,startup,2963,0,,,2026-12-26T10:23:08Z,513233,37,46,2026-12-26T10:24:24Z,0,,,,,,,0,0,0,,,0,
+session_01A6r7rFoGz63aNWtmhZy3gR,hZy3gR,reviewer,reviewer,false,0,,,0,,,startup,2930,0,,,2026-12-26T10:17:19Z,501206,65,64,2026-12-26T10:17:22Z,0,,,,,,,0,0,0,,,0,
+session_01A6r7rFMDL1sf1NhjAGcaWc,AGcaWc,research_or_design,,false,0,,,0,,,startup,2799,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rGFnRZQGofWWKPpt65,KPpt65,fixer,worker,true,0,,,0,,,startup,2320,0,,,2026-12-26T11:08:08Z,505092,14,11,2026-12-26T11:09:11Z,1,2026-12-26T11:14:42Z,530395,2026-12-26T11:14:42Z,530395,"I've handed this over: `review/mends-core` still needs a merge and its first full check, and a fresh session has to do both because I'm past my context budget. The orchestrator's message crossed with…",,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rFXbuP5VZRDbnKGE1c,nKGE1c,fixer,worker,true,0,,,0,,,startup,4357,0,,,2026-12-26T11:10:54Z,500280,12,10,2026-12-26T11:10:56Z,2,2026-12-26T11:10:58Z,502011,2026-12-26T11:10:58Z,502011,"The session is past its context budget, so I'll finish this step, commit and hand over.",,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rG4p88AML4r5MFHCCV,MFHCCV,fixer,worker,true,0,,,0,,,startup,2629,0,,,2026-12-26T10:58:02Z,507160,13,10,2026-12-26T10:58:08Z,2,2026-12-26T10:58:12Z,515671,2026-12-26T10:58:12Z,515671,"The context budget is spent, so I'm finishing #446 (docs, ledger, suite results), then I'll commit, push and hand over the rest.",2026-12-26T10:58:13Z,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rEwZHasiqxSnKrHyX4,KrHyX4,fixer,worker,true,0,,,0,,,startup,3145,0,,,2026-12-26T10:58:52Z,507360,21,22,2026-12-26T10:59:04Z,1,2026-12-26T11:14:23Z,551236,2026-12-26T11:14:23Z,551236,"#449 isn't finished. This session ran past its context budget, so I've handed it over to a fresh one. Every line of the issue has a mend, but the ledger and the docs are untouched, so the second acce…",,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rGUYPHkgjCNjeqASX5,eqASX5,fixer,worker,true,0,,,0,,,startup,2947,0,,,2026-12-26T11:00:08Z,503439,16,13,2026-12-26T11:00:11Z,2,2026-12-26T11:00:15Z,504899,2026-12-26T11:00:15Z,504899,"The session has outgrown its budget, so I'm handing over. First I'll get the step in hand to a consistent, pushed state.",,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rG5Z2B54fW8gjMEKLg,jMEKLg,fixer,worker,true,0,,,0,,,startup,2746,0,,,2026-12-26T11:26:14Z,500673,12,9,2026-12-26T11:26:19Z,1,2026-12-26T11:28:48Z,511782,2026-12-26T11:28:48Z,511782,"I handed #452 over because this session hit its context budget, and it isn't finished. Every line of the issue has a mend and a test on `review/mends-classes` (at `4f418eb`, pushed, no PR), but some …",,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rGKShPjEsw9LTP15mZ,TP15mZ,fixer,worker,true,0,,,0,,,startup,3311,0,,,2026-12-26T11:02:16Z,504147,21,19,2026-12-26T11:02:22Z,2,2026-12-26T11:02:25Z,518884,2026-12-26T11:02:25Z,518884,"The session has reached its context budget, so I'm handing over. First I'm committing what's here and running the full suite on it, so the handover says what holds.",,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rDAHCHCbSftFdPUQHn,dPUQHn,fixer,worker,true,0,,,0,,,startup,3198,0,,,2026-12-26T10:57:43Z,503530,17,15,2026-12-26T11:03:01Z,2,2026-12-26T10:57:43Z,503530,2026-12-26T10:57:43Z,503530,"The session is past its context budget, so I'll finish #455's mends (ledger, tests, commit, push) and then hand over the rest.",,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rEvuqkreC6TXNYuVnT,NYuVnT,fixer,worker,true,0,,,0,,,startup,3366,0,,,2026-12-26T11:13:36Z,504924,11,9,2026-12-26T11:13:46Z,2,2026-12-26T11:13:49Z,507049,2026-12-26T11:13:49Z,507049,"Over the context budget, so I'll finish this step: commit in groups, push, and hand over.",,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rExZZXnd3S9cbaeGrM,baeGrM,fixer,worker,true,0,,,0,,,startup,2518,0,,,,,,,,0,,,,,,,1,0,1,2026-12-26T11:14:43Z,[command hook N]: There are N unpushed commit(s) on branch …:1,1,
+session_01A6r7rH959EwVXx3eTbyAzR,TbyAzR,fixer,worker,true,0,,,0,,,startup,3156,0,,,2026-12-26T11:21:41Z,502635,15,14,2026-12-26T11:21:51Z,0,,,,,,2026-12-26T11:06:17Z,0,0,0,,,0,
+session_01A6r7rCxJdQpYuCJM1fUR9p,1fUR9p,fixer,worker,true,0,,,0,,,startup,3302,0,,,2026-12-26T11:25:08Z,507580,24,21,2026-12-26T11:25:21Z,1,2026-12-26T11:25:28Z,512426,2026-12-26T11:25:28Z,512426,"I'm past the session's context budget, so I'll finish this step: get this last test passing, bring the docs and ledger in line with the code, then commit, push and hand over.",2026-12-26T11:06:20Z,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rEL6qKFA69tRj9LNMR,j9LNMR,fixer,worker,true,0,,,0,,,startup,3415,0,,,,,,,,0,,,,,,2026-12-26T11:14:48Z,1,0,1,2026-12-26T11:50:21Z,[command hook N]: There are N unpushed commit(s) on branch …:1,1,
+session_01A6r7rF99oAmujsxfWC9xhb,WC9xhb,fixer,worker,true,0,,,0,,,startup,3008,0,,,,,,,,0,,,,,,2026-12-26T11:14:47Z,0,0,0,,,0,
+session_01A6r7rH1feSaBMFfn38bBRM,38bBRM,fixer,worker,true,0,,,0,,,startup,3246,0,,,2026-12-26T11:28:53Z,500224,12,11,2026-12-26T11:29:14Z,1,2026-12-26T11:29:19Z,504846,2026-12-26T11:29:19Z,504846,"I'm past my context budget, so I'll finish this step, push it, and hand over.",2026-12-26T11:14:50Z,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rE29617BCPsFLBfzKv,LBfzKv,fixer,worker,true,0,,,0,,,startup,2824,0,,,,,,,,0,,,,,,2026-12-26T11:17:30Z,0,0,0,,,0,
+session_01A6r7rEisnztk379fSWAMb7,SWAMb7,fixer,worker,true,0,,,0,,,startup,4199,0,,,2026-12-26T12:28:52Z,502894,10,6,2026-12-26T12:30:00Z,3,2026-12-26T12:28:52Z,502894,2026-12-26T12:28:52Z,502894,"This session is over its context budget, so I'll finish resolving this merge, commit and push it, and hand over.",2026-12-26T11:19:00Z,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rEU8XDH9j7h6zLrTpY,zLrTpY,fixer,worker,true,0,,,0,,,startup,3009,0,,,2026-12-26T11:44:21Z,515296,11,10,2026-12-26T11:44:24Z,2,2026-12-26T11:44:28Z,533392,2026-12-26T11:44:28Z,533392,"The harness says this session is past its context budget, so I'll finish the batch in hand (docs, ledger, commit, push) and hand over.",2026-12-26T11:24:04Z,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rG4Y1BEX8GSnx5N3jT,x5N3jT,fixer,worker,true,0,,,0,,,startup,3032,0,,,,,,,,0,,,,,,2026-12-26T11:29:13Z,0,0,0,,,0,
+session_01A6r7rEmKPb4jvNo3iCGQCG,iCGQCG,fixer,worker,true,0,,,0,,,startup,2679,0,,,,,,,,0,,,,,,2026-12-26T11:30:28Z,0,0,0,,,0,
+session_01A6r7rFUgYcD5E2Yicujv94,cujv94,fixer,worker,true,0,,,0,,,startup,2907,0,,,2026-12-26T11:50:28Z,505028,14,11,2026-12-26T11:50:38Z,3,2026-12-26T11:50:28Z,505028,2026-12-26T11:50:28Z,505028,"The session is past its context budget. I'll finish this step, then hand over.",2026-12-26T11:30:31Z,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rDAEUufjWrdH6d5KSu,6d5KSu,batch_or_gather,worker,true,0,,,0,,,startup,3271,0,,,2026-12-26T12:28:23Z,501502,5,5,2026-12-26T12:30:01Z,2,2026-12-26T12:28:23Z,501502,2026-12-26T12:28:23Z,501502,"My context budget is used up, so I'll finish the monsters merge, push it and hand over. First the dragon test, which has to pick its form the new way.",2026-12-26T11:46:23Z,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rDZsmcBYYVaoFW2BW1,FW2BW1,fixer,worker,true,0,,,0,,,startup,3483,0,,,,,,,,0,,,,,,2026-12-26T12:17:02Z,1,0,1,2026-12-26T13:59:46Z,[command hook N]: There are uncommitted changes in the repo…:1,1,
+session_01A6r7rF3ViLUNAE9cbG5T1V,bG5T1V,fixer,worker,true,0,,,0,,,startup,3607,0,,,2026-12-26T13:56:42Z,514199,17,16,2026-12-26T13:57:03Z,3,2026-12-26T13:57:07Z,520599,2026-12-26T13:57:07Z,520599,"My context budget is used up, so I'll get this merge compiling and tested, push it, and hand over.",2026-12-26T12:17:06Z,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rEBUANiA3x3CMJ4sGo,MJ4sGo,batch_or_gather,worker,true,0,,,0,,,startup,3059,0,,,2026-12-26T16:50:27Z,508928,14,14,2026-12-26T16:50:29Z,2,2026-12-26T16:50:33Z,513727,2026-12-26T16:50:33Z,513727,"I'm finishing this mend, then handing over: the session is past its context budget. The size of its bearer can be asked about without the cycle, by its own size instead of the room it takes.",2026-12-26T13:55:22Z,4,0,4,2026-12-26T14:22:22Z,[command hook N]: There are N unpushed commit(s) on branch …:3;[command hook N]: There are uncommitted changes in the repo…:1,4,budget_mentioned_after_crossing
+session_01A6r7rCUw65Lmse4KXVF9JB,XVF9JB,fixer,worker,true,0,,,0,,,startup,3865,0,,,,,,,,0,,,,,,2026-12-26T14:17:53Z,0,0,0,,,0,
+session_01A6r7rEPaC3Yfa4rvZe13VS,Ze13VS,fixer,worker,true,0,,,0,,,startup,2952,0,,,2026-12-26T15:14:57Z,504809,8,6,2026-12-26T15:16:52Z,1,2026-12-26T15:19:13Z,532193,2026-12-26T15:19:13Z,532193,"#457 is about half done and handed over, because this session ran out of room. Everything is pushed on `review/mends-players`, with no PR. The 254 tests in the four nearest files pass; the whole suit…",2026-12-26T15:14:58Z,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rEhj5muig6TVHVN3uU,HVN3uU,fixer,worker,true,0,,,0,,,startup,3364,0,,,2026-12-26T16:12:22Z,500707,5,5,2026-12-26T16:12:44Z,2,2026-12-26T16:12:49Z,502066,2026-12-26T16:12:49Z,502066,"I'm at my limit for this session, so I'll finish this step, check it, push and hand over. Tests first, in two halves.",2026-12-26T15:19:59Z,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rGHCG2fRiG1oH8xpWy,H8xpWy,fixer,worker,true,0,,,0,,,startup,3522,0,,,,,,,,0,,,,,,2026-12-26T16:18:59Z,0,0,0,,,0,
+session_01A6r7rFb4XYjsEBewyAyNxW,yAyNxW,reviewer,reviewer,false,0,,,0,,,startup,4900,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rFMfcc2KtQbpxcBYLg,xcBYLg,fixer,worker,true,0,,,0,,,startup,3352,0,,,,,,,,0,,,,,,,0,0,0,,,0,
+session_01A6r7rCuC6mqwxtg4zJco23,zJco23,fixer,worker,true,0,,,0,,,startup,3064,0,,,2026-12-26T21:05:09Z,502549,12,11,2026-12-26T21:05:17Z,2,2026-12-26T21:05:09Z,502549,2026-12-26T21:05:09Z,502549,"The kit says to hand over now. I'll finish the Locate Object step in hand, commit and push, then write the handover.",2026-12-26T21:05:54Z,0,0,0,,,0,budget_mentioned_after_crossing
+session_01A6r7rCUVYUNQHHxBSW4VXA,SW4VXA,fixer,worker,true,0,,,0,,,startup,3431,0,,,,,,,,0,,,,,,2026-12-26T21:15:43Z,0,0,0,,,0,

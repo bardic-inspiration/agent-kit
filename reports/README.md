@@ -10,6 +10,7 @@ What the December 2026 reviews of Reif's repos found, and what became of each fi
 | [Sources](2026-12-23-sources.md) | Dec 23 | The files the kit was distilled from, by repo and commit |
 | [Codex compatibility](2026-12-24-codex-compatibility.md) | Dec 24 | Native plugin discovery, hooks, everyday skills and a seven-step integration plan |
 | [One handover, traced](2026-12-24-handover-954.md) | Dec 24 | What two ttrpg-library sessions and their orchestrator passed on, lost and changed in #954. Its five changes are built: the [`handover`](../skills/handover/SKILL.md) skill, which `next-subissue` and `sentinel` follow, the prompts of `kit advance`, and the budget notice. `kit advance` still obeys a handover posted on finished work. |
+| [The core v3.0.0 build](2026-12-27-core-v3-build.md) | Dec 27 | The 186 sessions, 116 PRs and 176 issues of core's plan 182, with a [ledger](2026-12-27-core-v3-build/README.md). It proposes ten changes to the kit, none of them built or decided. |
 
 R, H and T number the findings as their reports do: the coding review's prioritized changes, the history dig's candidates, and the token review's fixes.
 

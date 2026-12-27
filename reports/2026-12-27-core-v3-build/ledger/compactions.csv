@@ -1,0 +1,5 @@
+session_id,short,role,time,turn,detected_by,context_before,context_after,summary_chars,autocompact_threshold,autocompact_source
+session_01A6r7rDuWESmgJ46Y5gygyT,5gygyT,orchestrator,2026-12-25T10:28:29Z,69,summary_text+context_drop,901344,169209,21313,901600,settings
+session_01A6r7rDuWESmgJ46Y5gygyT,5gygyT,orchestrator,2026-12-26T00:53:49Z,148,summary_text+context_drop,899724,167362,21055,901600,settings
+session_01A6r7rDuWESmgJ46Y5gygyT,5gygyT,orchestrator,2026-12-26T07:11:11Z,203,summary_text+context_drop,901486,169675,21590,901600,settings
+session_01A6r7rDuWESmgJ46Y5gygyT,5gygyT,orchestrator,2026-12-26T15:19:11Z,290,summary_text+context_drop,901374,166202,20938,901600,settings

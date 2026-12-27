@@ -1,0 +1,108 @@
+part,result,check,detail
+counts,agrees,merged PRs into the integration branch = commits on its first-parent line,"78 PRs, 78 commits"
+counts,agrees,"every merged PR's merge commit is on the line, once",78 of 78
+counts,agrees,every commit on the line is the merge commit of a PR (none pushed directly),78 of 78; without a PR: none
+counts,agrees,the PR a commit's subject names is the PR whose merge commit it is,78 of 78
+counts,agrees,"every commit on the line has one parent (a squash, not a merge)",78 of 78
+counts,agrees,"every commit on the line arrived by a PR merge in the activity log, one at a time","{""pr_merge"":78}"
+counts,agrees,"PR merges in the activity log = PRs merged in the window, whatever their base","80 log entries, 80 PRs (78 into the integration branch, 2 into main: #471, #179)"
+counts,agrees,no push went straight to the integration branch,0 pushes; the log holds 80 entries for the branch
+counts,agrees,each PR's commits counted in git = the count the API gives,116 of 116; differ: none
+counts,agrees,each PR's last head in the activity log = the head the API gives,116 of 116
+counts,agrees,each merged PR's merged_at is within 5 s of its commit's time and of its landing in the log,
+counts,agrees,recount.csv agrees with prs.csv,"114 opened, 78 merged"
+counts,agrees,every workflow run started by a PR event is joined to one PR,512 of 512; 4 runs were started by something else (push on main; dynamic on main)
+counts,agrees,checks.csv has one row per run and one more per earlier attempt,"521 rows, 516 runs"
+counts,agrees,the workflow runs counted on PRs add up to the runs joined to the window's PRs,509
+counts,agrees,every check run on a PR head commit (commits/{sha}/check-runs) is a job of a listed workflow run,"852 check runs on 932 commits, 0 not among the 862 jobs"
+counts,agrees,every job on those commits is among their check runs,"852 jobs, 0 not listed"
+counts,agrees,comments per issue and PR = the count the API gives on each,"292 issues and PRs, 213 comments; differ: none"
+counts,agrees,"comments = 'commented' events on the timelines read, plus comments on issues from before the window",213 = 212 + 1 (on #35)
+counts,agrees,sub-issues of the plan = tasks in the plan = 'sub_issue_added' events on the plan,"100 sub-issues, 100 tasks, 100 events"
+counts,agrees,every task in the plan has the plan as its parent (issues/{n}/parent),100 of 100
+counts,agrees,'blocked by' links = 'blocking' links read from the other end,246 and 246
+counts,agrees,'blocked by' links = links added - links removed on the timelines,246 = 248 - 2
+counts,agrees,flow.json holds every sub-issue as a node and every link among them as an edge,"100 nodes, 246 edges"
+counts,agrees,the flow block names exactly the plan's sub-issues,not in the block: none; not sub-issues: none
+counts,agrees,tasks.csv = issues created in the window = faults.csv,"176 tasks, 176 rows of faults"
+counts,agrees,branches that exist now = heads git ls-remote shows,64
+counts,agrees,"every PR's head branch is in branches.csv, marked as having had a PR",116 PRs
+counts,agrees,every issue a merged step PR says it closes is closed,"128 issues named by ""Closes""; open: none"
+counts,listed,"issues a merged step PR closes that closed more than 2 minutes after it merged, or before it",none
+counts,agrees,closed issues = those with a PR they landed in + those closed without one,"164 closed as completed: 153 landed in a merged PR (by ""Closes"" or ""Part of"": 130; only by a closing note or a carrier: 23), 11 without"
+counts,listed,issues closed as completed that no merged PR of the build names,"11: #183, #184, #185, #186, #187, #188, #189, #190, #191, #192, #232"
+counts,listed,issues closed for another reason,1: #265 not_planned
+times,agrees,"PRs: created before closed, and merged when closed",116 rows
+times,agrees,PRs: branch created before the PR opened,116 with a creation in the log; without: none
+times,agrees,PRs: first green after it opened and not after it closed,98 with a first green
+times,listed,merged PRs with no moment at which every check on the head had passed,none
+times,listed,PRs closed unmerged that were never green,"18: #255 (spike, 4 runs), #256 (spike, 2 runs), #257 (spike, 2 runs), #259 (spike, 3 runs), #260 (spike, 4 runs), #261 (spike, 4 runs), #262 (spike, 0 runs), #263 (spike, 4 runs), #389 (step, 0 runs), #394 (step, 0 runs), #395 (step, 0 runs), #396 (step, 2 runs), #398 (step, 2 runs), #408 (step, 3 runs), #410 (step, 2 runs), #413 (step, 2 runs), #415 (step, 2 runs), #417 (step, 2 runs)"
+times,listed,PRs with no workflow run at all,"4: #262 (dirty), #389 (dirty), #394 (dirty), #395 (dirty)"
+times,agrees,"commits: authored before committed, in order along the line, landed when committed",78 rows
+times,agrees,"merges: authored before committed, committed before first pushed",270 rows; never seen in a push: none
+times,agrees,checks: created before started before updated,521 rows
+times,agrees,comments: created in the window and before updated,214 rows
+times,agrees,timeline: no event before the issue or PR was created,3826 rows
+times,agrees,tasks: created before closed,176 rows
+times,agrees,tasks: last PR merged after first PR opened,
+times,listed,tasks whose first PR opened before the issue was created,"1: #276 (PR 2026-12-24T22:44:01Z, issue 2026-12-24T22:49:21Z)"
+times,listed,tasks whose first PR opened before their last blocker closed,"6: #198, #246, #247, #248, #250, #251"
+times,listed,tasks closed before their last blocker closed,"5: #246 (6 s), #247 (905 s), #248 (4 s), #250 (6 s), #251 (11 s)"
+times,agrees,"activity: each branch's entries are in time order, and each push starts where the last one ended","143 branches, 628 entries"
+spot check: prs,same,"#345: title, head_ref, base_ref, state, merged, merged_at, closed_at, commits, additions, deletions, changed_files, head_sha","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: prs,same,"#413: title, head_ref, base_ref, state, merged, merged_at, closed_at, commits, additions, deletions, changed_files, head_sha","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: prs,same,"#355: title, head_ref, base_ref, state, merged, merged_at, closed_at, commits, additions, deletions, changed_files, head_sha","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: prs,same,"#379: title, head_ref, base_ref, state, merged, merged_at, closed_at, commits, additions, deletions, changed_files, head_sha","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: prs,same,"#338: title, head_ref, base_ref, state, merged, merged_at, closed_at, commits, additions, deletions, changed_files, head_sha","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: tasks,same,"#222: title, state, state_reason, created_at, closed_at, labels, blocked_by","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: tasks,same,"#325: title, state, state_reason, created_at, closed_at, labels, blocked_by","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: tasks,same,"#423: title, state, state_reason, created_at, closed_at, labels, blocked_by","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: tasks,same,"#235: title, state, state_reason, created_at, closed_at, labels, blocked_by","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: tasks,same,"#337: title, state, state_reason, created_at, closed_at, labels, blocked_by","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: commits,same,"6516449: authored_at, committed_at, subject, insertions, deletions, parents","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: commits,same,"ccc35ad: authored_at, committed_at, subject, insertions, deletions, parents","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: commits,same,"30a3fa5: authored_at, committed_at, subject, insertions, deletions, parents","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: commits,same,"128f5a4: authored_at, committed_at, subject, insertions, deletions, parents","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: commits,same,"912726e: authored_at, committed_at, subject, insertions, deletions, parents","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: checks,same,"51874282647: workflow, event, head_branch, head_sha, attempt, status, conclusion, created_at, updated_at, failed_jobs","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: checks,same,"51992482402: workflow, event, head_branch, head_sha, attempt, status, conclusion, created_at, updated_at, failed_jobs","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: checks,same,"51719715694: workflow, event, head_branch, head_sha, attempt, status, conclusion, created_at, updated_at, failed_jobs","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: checks,same,"51924782983: workflow, event, head_branch, head_sha, attempt, status, conclusion, created_at, updated_at, failed_jobs","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: checks,same,"51719690797: workflow, event, head_branch, head_sha, attempt, status, conclusion, created_at, updated_at, failed_jobs","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: comments,same,"8092510760 on #452: author, created_at, length, number, excerpt","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: comments,same,"8082531131 on #246: author, created_at, length, number, excerpt","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: comments,same,"8049304506 on #202: author, created_at, length, number, excerpt","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: comments,same,"8046549303 on #190: author, created_at, length, number, excerpt","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: comments,same,"8099285387 on #443: author, created_at, length, number, excerpt","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: timeline,same,"#465 head_ref_deleted 2026-12-26T17:42:19Z: an event of this kind, at this time, naming this issue, actor, detail","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: timeline,same,"#228 parent_issue_added 2026-12-24T20:09:47Z: an event of this kind, at this time, naming this issue, actor, detail","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: timeline,same,"#420 closed 2026-12-26T08:56:19Z: an event of this kind, at this time, naming this issue, actor, detail","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: timeline,same,"#283 merged 2026-12-24T23:37:38Z: an event of this kind, at this time, naming this issue, actor, detail","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: timeline,same,"#340 parent_issue_added 2026-12-25T20:45:39Z: an event of this kind, at this time, naming this issue, actor, detail","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: branches,same,"feat/352-5e-hooks-what-a-spell-deals: exists_now, tip_now, prs","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: branches,same,"feat/214-build-gin-rummy: exists_now, tip_now, prs","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: branches,same,"test/250-hold-behavior-sets-to-properties: exists_now, tip_now, prs","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: branches,same,"feat/287-prove-links-on-import-and: exists_now, tip_now, prs","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: branches,same,"feat/218-pathfinder-2e-slice: exists_now, tip_now, prs","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: faults,same,"#328: title, created_at, state, every piece of stated_source is in the body","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: faults,same,"#374: title, created_at, state, every piece of stated_source is in the body","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: faults,same,"#243: title, created_at, state, every piece of stated_source is in the body","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: faults,same,"#248: title, created_at, state, every piece of stated_source is in the body","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: faults,same,"#204: title, created_at, state, every piece of stated_source is in the body","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: flow,same,"#215: edges into it, lane, model_named, effort_named, type","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: flow,same,"#201: edges into it, lane, model_named, effort_named, type","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: flow,same,"#204: edges into it, lane, model_named, effort_named, type","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: flow,same,"#250: edges into it, lane, model_named, effort_named, type","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: flow,same,"#232: edges into it, lane, model_named, effort_named, type","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: versions,same,"agent-kit 15bd66b: authored_at, committed_at, subject, pr, merged_to_main_at","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: versions,same,"agent-kit 9ee671f: authored_at, committed_at, subject, pr, merged_to_main_at","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: versions,same,"agent-kit 5474406: authored_at, committed_at, subject, pr, merged_to_main_at","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: versions,same,"agent-kit ac78405: authored_at, committed_at, subject, pr, merged_to_main_at","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: versions,same,"agent-kit 9460063: authored_at, committed_at, subject, pr, merged_to_main_at","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: merges,same,"758f76e: committed_at, subject, parents","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: merges,same,"ad0bdd7: committed_at, subject, parents","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: merges,same,"cf8fff6: committed_at, subject, parents","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: merges,same,"7b9b18c: committed_at, subject, parents","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: merges,same,"a6f71f1: committed_at, subject, parents","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: recount,same,"PRs into the integration branch: opened, merged, closed unmerged, spikes","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"
+spot check: recount,same,"issues filed after the run began: filed, up to when the cache was filled, of them open then or now, sub-issues of the plan","against calls made 2026-12-27T09:01:29.904Z, seed 20261227"

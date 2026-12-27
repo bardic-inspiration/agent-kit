@@ -1,0 +1,14 @@
+kind,command,runs,runs_orchestrator,runs_children,failures,failures_orchestrator,failures_children,sessions_with_a_failure,by_exit,by_word
+permission_denied,git push,,,,15,0,15,15,none:15,
+kit,kit check-pr,112,4,108,8,0,8,7,0:5 denied:2 1:1,pr problems:6
+kit,kit gate,24,24,0,6,6,0,1,none:4 0:2,pr problems:4 gate check failed:1 gate failing checks:1
+kit,kit verify,86,4,82,6,1,5,6,0:5 none:1,usage:4 verify failed:2
+kit,kit advance,78,78,0,5,5,0,1,0:5,failed:4 kit error:1
+permission_denied,git add,,,,1,0,1,1,none:1,
+permission_denied,git commit,,,,1,0,1,1,none:1,
+kit,kit --help,1,1,0,1,1,0,1,0:1,usage:1
+kit,kit branch,58,1,57,1,0,1,1,0:1,kit error:1
+kit,kit final-pr,3,3,0,1,1,0,1,0:1,usage:1
+permission_denied,rm $P/*,,,,1,0,1,1,none:1,
+kit,kit claims,5,0,5,0,0,0,0,,
+kit,kit next,55,14,41,0,0,0,0,,
