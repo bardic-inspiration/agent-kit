@@ -73,7 +73,7 @@ A file that every change rewrites, such as recorded output, conflicts whenever t
 { "generated": { "paths": ["data/**"], "rebuild": "npm run record" } }
 ```
 
-When a step PR conflicts with its base in these files alone, `kit gate --merge` merges the base, runs `setup` and `rebuild`, and pushes the merge to the PR's branch. Its checks run again, and the next gate merges it. `rebuild` must write the files from the sources alone. The gate runs it from each side's copy and pushes only if both give the same: a file it leaves alone, or brings up to date from what is there as a lock file is, would lose one side's change, so that conflict goes to a session.
+When a step PR conflicts with its base in these files alone, `kit gate --merge` merges the base, runs `setup` and `rebuild`, and pushes the merge to the PR's branch. Its checks run again, and the next gate merges it. `rebuild` must write the files from the sources alone. The gate runs it from each side's copy and pushes only if both give the same: a file it leaves alone, or brings up to date from what is there as a lock file is, would lose one side's change, so that conflict goes to a session. Turn off any cache that `rebuild` keeps, because a second run that replays the first would match it.
 
 `kit claims` leaves these files out, and `kit final-pr` counts their lines apart.
 

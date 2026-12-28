@@ -100,9 +100,16 @@ describe('kit next', () => {
 
 describe('kit gate', () => {
   /** A real repo with a PR branch pushed to it, and the PR as GitHub would describe it. */
-  function build(t, { policy = {}, start = {}, change = { 'b.txt': 'two\n' }, onBase = {}, deleteOnBase, github: extra = {}, fields = {} } = {}) {
+  function build(t, { policy = {}, start = {}, change = { 'b.txt': 'two\n' }, onBase = {}, deleteOnBase, deleteInPull, executable, github: extra = {}, fields = {} } = {}) {
     const { cwd, git, commit } = repo(t, { ...start, 'a.txt': 'one\n', '.agents/kit.json': { checks: 'node check.js', ...policy }, 'check.js': "require('fs').existsSync('bad.txt') && (console.error('bad.txt is here'), process.exit(1))" });
     git('switch', '-q', '-c', 'feat/thing');
+    if (deleteInPull) git('rm', '-q', deleteInPull);
+    if (executable) {
+      write(cwd, change);
+      git('add', '-A');
+      git('update-index', '--chmod=+x', executable);
+      git('config', 'core.fileMode', 'false'); // or the next add would take it back
+    }
     const sha = commit('work', change);
     git('push', '-q', 'origin', 'feat/thing');
     git('switch', '-q', 'main');
@@ -220,6 +227,42 @@ describe('kit gate', () => {
       git('fetch', '-q', 'origin', 'feat/thing');
       assert.equal(git('show', 'FETCH_HEAD:data/all.txt'), 'a,b');
     });
+    /** The merge that was pushed, as `git show` has a file of it. */
+    const pushed = ({ run, git }) => {
+      assert.match(run({ merge: true }).error.message, /rebuilt and pushed/);
+      git('fetch', '-q', 'origin', 'feat/thing');
+      return { file: (path) => git('show', `FETCH_HEAD:${path}`), paths: git('ls-tree', '-r', '--name-only', 'FETCH_HEAD').split('\n') };
+    };
+    it('gives the setup and the rebuild a finished merge to work on', (t) => {
+      const reads = { 'setup.js': "JSON.parse(require('fs').readFileSync('data/all.json', 'utf8'))", 'sum.js': "const fs = require('fs'); fs.writeFileSync('data/all.json', JSON.stringify(fs.readdirSync('parts').sort()))" };
+      const json = (...parts) => ({ 'data/all.json': JSON.stringify(parts) });
+      const setup = build(t, { start: { 'parts/a': '', ...reads, ...json('a') }, change: { 'parts/b': '', ...json('a', 'b') }, onBase: { 'parts/c': '', ...json('a', 'c') }, policy: { generated, setup: 'node setup.js' } });
+      assert.equal(pushed(setup).file('data/all.json'), '["a","b","c"]');
+
+      const lists = "const { execSync } = require('child_process'); const files = execSync('git ls-files parts data', { encoding: 'utf8' }); require('fs').writeFileSync('data/all.txt', files)";
+      const listing = (...parts) => ({ 'data/all.txt': ['data/all.txt', ...parts.map((part) => `parts/${part}`)].join('\n') });
+      const tracked = build(t, { start: { 'parts/a': '', 'sum.js': lists, ...listing('a') }, change: { 'parts/b': '', ...listing('a', 'b') }, onBase: { 'parts/c': '', ...listing('a', 'c') }, policy: { generated } });
+      assert.equal(pushed(tracked).file('data/all.txt'), 'data/all.txt\nparts/a\nparts/b\nparts/c');
+    });
+    it('rebuilds with a command that skips what is newer than its sources, as make does', (t) => {
+      const ifOld = `const { statSync } = require('fs'); if (statSync('data/all.txt').mtimeMs < statSync('parts/a').mtimeMs) { ${sum} }`;
+      assert.equal(pushed(build(t, { start: { ...start, 'sum.js': ifOld }, change, onBase, policy: { generated } })).file('data/all.txt'), 'a,b,c');
+    });
+    it('lets a side that took the file out of git and ignored it have its way', (t) => {
+      const ignored = { '.gitignore': 'data/\n' };
+      const onTheBase = build(t, { start, change, onBase: { 'parts/c': '', ...ignored }, deleteOnBase: 'data/all.txt', policy: { generated } });
+      assert.equal(pushed(onTheBase).paths.includes('data/all.txt'), false);
+      const inThePull = build(t, { start, change: { 'parts/b': '', ...ignored }, deleteInPull: 'data/all.txt', onBase, policy: { generated } });
+      assert.equal(pushed(inThePull).paths.includes('data/all.txt'), false);
+    });
+    it('leaves a file whose kind or permissions differ to a session', (t) => {
+      const folder = build(t, { start: { ...start, 'data/z': 'x\n' }, change: { ...change, 'data/z': 'mine\n' }, onBase: { ...onBase, 'data/z/in': '1\n' }, deleteOnBase: 'data/z', policy: { generated } });
+      const mode = build(t, { start, change, executable: 'data/all.txt', onBase, policy: { generated } });
+      for (const { run, git, sha } of [folder, mode]) {
+        assert.match(run({ merge: true }).error.message, /whose name, kind or permissions differ between the two/);
+        assert.equal(git('ls-remote', 'origin', 'feat/thing').split('\t')[0], sha);
+      }
+    });
     it('leaves a conflict in any other file to a session, and pushes nothing', (t) => {
       const { run, git, sha } = build(t, { start, change: { ...change, 'a.txt': 'mine\n' }, onBase: { ...onBase, 'a.txt': 'theirs\n' }, policy: { generated } });
       assert.match(run({ merge: true }).error.message, /conflicts with integration\/43-plan: merge/);
@@ -263,12 +306,15 @@ describe('kit gate', () => {
     assert.equal(says('- Met: it saves. `a.test.js`\n- **Not met:** it loads.'), 'passed');
     assert.equal(says('1. Met: it saves.\n2. Not checked: it loads.'), 'passed');
     assert.match(says('- Met: it saves.\n  - Met: small files.\n  - Met: large files.'), /judges 1 of the 2/, 'details of one answer');
+    assert.equal(says('- #12 The task\n  - Met: it saves.\n  - Met: it loads.'), 'passed', 'grouped by task');
+    assert.equal(says('  - Met: it saves.\n  - Met: it loads.'), 'passed', 'indented');
   });
 
   it('refuses a step that does not lead to its task', (t) => {
     const says = (Summary, extra) => build(t, { fields: { body: description({ Summary }) }, github: extra }).run().error?.message ?? 'passed';
     assert.match(says('It works.'), /Name the sub-issue of #43/);
     assert.match(says('Closes #99'), /Name the sub-issue of #43/);
+    assert.match(says('Closes #12. Closes #43.'), /#43 is the plan, and only the final PR closes it/);
     assert.match(says('Part of #12.'), /Name the sub-issue of #43/, 'a build must close its issue');
     assert.match(says('Part of #43.'), /Name the sub-issue of #43/, 'a task is still open, so this is no fix of the last review');
     assert.equal(says('Part of #43.', { issues: [{ number: 12, state: 'closed' }, { number: 43 }] }), 'passed');
@@ -342,6 +388,9 @@ describe('after a build', () => {
     assert.match(whole().join(), /Call 3 changed/);
     for (const { body } of pulls) assert.equal(whole().filter((text) => text.includes(body.slice(-200))).length <= 1, true);
     for (const day of [1, 2, 3]) assert.equal(whole().filter((text) => text.includes(`**#${day} feat: part ${day}**`)).length, 1, 'nothing old is left behind');
+    for (const one of pulls) one.body = description({ 'For the owner': '- One call.' });
+    assert.match(draft(), /All 3 calls, by PR: #100/, 'a list that is short again stays where the last one was');
+    assert.doesNotMatch(whole().join(), /Call \d/);
   });
 
   it('counts the lines a build changes, with generated files apart', (t) => {

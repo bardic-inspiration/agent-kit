@@ -136,8 +136,14 @@ describe('kit file-plan with a flow', () => {
     const before = writes();
     assert.match(more('102').error.message, /#102 isn't a review in the flow of #100/);
     close(105);
+    assert.equal(more('104').error, undefined, 'a run that stopped halfway goes on, though its first task is built');
+    assert.equal(github.state.issues.get(105).state, 'closed');
+    const after = writes();
+    write(folder, { 'T1.md': '# Something else\n\nPart of #PLAN.' });
     assert.match(more('104').error.message, /T1 was filed as #105, which is closed\. Put new drafts in a new folder/);
-    assert.equal(writes(), before + 1, 'nothing but the close above');
+    close(104);
+    assert.match(more('104').error.message, /#104 is closed, so nothing would review these/);
+    assert.equal(writes(), after + 1, 'nothing but the close above');
     assert.match(printed(() => filePlan({ args: [folder], options: { before: '104' }, github })).error.message, /goes with --plan/);
   });
   it('checks that new tasks fit a plan with no flow before it files one of them', (t) => {

@@ -43,7 +43,7 @@ The orchestrator of a plan. `kit advance` does the bookkeeping: it merges, close
    | `error` | GitHub or the command failed, not the PR. Try again at the next check. |
    | `owner` | Only the owner can do this. Put it in your report. |
    | `not in the flow` | Part of the plan, and in no session. If the build needs it, [give it a session](../../docs/flow.md#changing-a-filed-flow). Otherwise put it in your report. |
-   | `left alone` | Put it in your report. A PR the owner opened is theirs to merge. |
+   | `left alone` | If one of your sessions opened it, have it name the issue it is for. Otherwise put it in your report: a PR the owner opened is theirs to merge. |
    | `note` | A review comes late in the plan. If it has a flow, [add one](../../docs/flow.md#changing-a-filed-flow) after the phase it names, and otherwise put it in your report. |
    | `finished` | Go to step 5. |
 4. **Keep the notes, then end the turn.** When something in them has changed, write them again with `kit notes <plan> --write <file>`: the branch and worker skill, each running session's id, its sub-issue and what you last told it, what you tell every session, each snag and the way past it, and what you meant to do next. Make sure one repeating check is set for the whole run. At the check, go to step 2.

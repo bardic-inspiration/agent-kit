@@ -75,15 +75,18 @@ const MAX_BODY = 60_000;
 /** How many items a section holds: its list items, or one if it is prose. */
 const items = (text) => Math.max(1, [...text.matchAll(/^(?:[-*]|\d+\.) /gm)].length);
 
+const partMark = (plan, part) => `<!-- kit ${OWNER_LABEL} ${plan.number} part ${part} -->`;
+const callsIssue = (github, plan) => github.list(`/issues?state=all&labels=${OWNER_LABEL}`).find((issue) => issue.body?.startsWith(partMark(plan, 1)));
+
 /** Files every call for the owner as one issue, by PR, or brings that issue up to date. What doesn't fit its body goes in comments. */
 function fileCalls(github, plan, entries) {
-  const mark = (part) => `<!-- kit ${OWNER_LABEL} ${plan.number} part ${part} -->`;
+  const mark = (part) => partMark(plan, part);
   const parts = [`Every call that the PRs of #${plan.number} left for the owner, and every criterion they didn't meet or check. The final PR holds those most worth reversing.`];
   for (const entry of entries) {
     if (parts.at(-1).length + entry.length > MAX_BODY) parts.push(entry);
     else parts[parts.length - 1] += `\n\n${entry}`;
   }
-  const old = github.list(`/issues?state=all&labels=${OWNER_LABEL}`).find((issue) => issue.body?.startsWith(mark(1)));
+  const old = callsIssue(github, plan);
   const body = `${mark(1)}\n${parts[0]}`;
   const issue = old ? github.patch(`/issues/${old.number}`, { body }) : github.post('/issues', { title: `For the owner: every call of plan #${plan.number}`, body, labels: [OWNER_LABEL] });
   const comments = github.list(`/issues/${issue.number}/comments`);
@@ -128,12 +131,14 @@ export function finalPull({ cwd, args, options, github = connect(cwd) }) {
 
   const calls = collect((body) => [sectionText(body, 'For the owner'), judgedIn(body).filter(({ verdict }) => verdict !== 'met').map(({ line }) => `- ${line}`).join('\n')].filter(Boolean).join('\n'));
   const total = calls.reduce((sum, [, text]) => sum + items(text), 0);
+  // Once there is an issue it stays the place for them, or it would go on showing an old list.
+  const inIssue = total > MAX_CALLS || callsIssue(github, plan) !== undefined;
   const forOwner = [
     ...open.map((task) => `- Not built: #${task.number} ${task.title}.`),
     ...left.map(({ url }) => `- Findings left open: ${url}`),
-    total > MAX_CALLS ? `All ${total} calls, by PR: #${fileCalls(github, plan, calls.map(quoted))}` : calls.map(quoted).join('\n\n'),
+    inIssue ? `All ${total} calls, by PR: #${fileCalls(github, plan, calls.map(quoted))}` : calls.map(quoted).join('\n\n'),
   ].filter(Boolean);
-  const advice = total > MAX_CALLS ? `At most ${MAX_CALLS} calls from the issue below, those most worth reversing first, each in a sentence or two. Keep the link to the rest.` : 'Merge duplicates, and lead with the calls most worth reversing.';
+  const advice = inIssue ? `At most ${MAX_CALLS} calls from the issue below, those most worth reversing first, each in a sentence or two. Keep the link to the rest.` : 'Merge duplicates, and lead with the calls most worth reversing.';
 
   const goals = checklist(plan.body, DONE_WHEN);
   const decisions = collect((body) => sectionText(body, 'Decisions')).map(quoted).join('\n\n');

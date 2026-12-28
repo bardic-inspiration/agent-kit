@@ -124,7 +124,7 @@ function said(comments, label, words) {
     .filter((comment) => comment.said);
 }
 export const verdictsIn = (comments) => said(comments, 'Verdict', ['pass', 'fix']);
-export const statusIn = (comments) => said(comments, 'Status', ['answered', 'handed over']).at(-1);
+export const statusIn = (comments) => said(comments, 'Status', ['answered', 'handed over', 'finished']).at(-1);
 
 /**
  * What a review needs next: a reviewer, a fix, or nothing. The record is its comments, the merged PRs

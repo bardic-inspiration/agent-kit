@@ -66,6 +66,7 @@ it("reads an issue's criteria however they are listed", () => {
     for (const level of ['##', '###']) assert.deepEqual(checklist(`Goal.\n\n${level} Acceptance criteria:\n${list}\n\n${level} Out of scope\n- [ ] Not this.`, ACCEPTANCE), two, about);
   }
   assert.deepEqual(checklist('Nothing listed.', ACCEPTANCE), []);
+  for (const aside of ['Notes:', '**Out of scope:**', '### Out of scope', '* * *']) assert.deepEqual(checklist(`## Acceptance criteria\n- It saves.\n- It loads \`x\`.\n\n${aside}\n${aside.startsWith('* *') ? '' : '- Not this.'}`, ACCEPTANCE), two, aside);
   const done = (heading) => checklist(`## Done so far\n- One.\n\n## ${heading}\n- [ ] Saves load.`, DONE_WHEN);
-  for (const heading of ['Done when', 'Done', 'What "done" means', 'Definition of done']) assert.deepEqual(done(heading), ['Saves load.'], heading);
+  for (const heading of ['Done when', 'Done', 'What "done" means', 'Definition of done', 'Done when all of these hold', 'Definition of done (all of it)']) assert.deepEqual(done(heading), ['Saves load.'], heading);
 });

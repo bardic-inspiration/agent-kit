@@ -4,9 +4,10 @@
 import { issueNumber, integrationBranch } from './plan.mjs';
 import { gatePull } from './gate.mjs';
 import { EXIT, KitError } from '../lib/errors.mjs';
-import { checklist, DONE_WHEN, judged, judgedIn } from '../lib/description.mjs';
+import { checklist, DONE_WHEN, judgedIn } from '../lib/description.mjs';
 import { lateReviews, TYPES } from '../lib/flow.mjs';
 import { connect } from '../lib/github.mjs';
+import { onlyMergeLeft } from '../lib/handover.mjs';
 import { closeIssue } from '../lib/plan-issue.mjs';
 import { lastMerged, pullsFor, readRun, reviewStands, statusIn, trustedComments, waitsFor } from '../lib/run.mjs';
 
@@ -29,35 +30,16 @@ function promptFor(job, { number, parent, branch, skill, verdict, fixes, last, h
     research: `${skill ? `Run ${named(skill)} for` : 'Answer the question in'} ${task}, working from \`${branch}\`. Change no file, and post the answer as one comment on #${number}. End the comment with a line of its own: \`Status: answered\`.`,
   }[job];
   const where = pull ? `, on the branch of PR #${pull.number}` : builds ? ', on the branch it names, or on a new one from the base if it names none' : '';
-  const earlier = handover ? ` An earlier session handed over in ${handover.url}: continue from there${where}.${failed ? ` \`kit gate\` has failed on that PR since, and its output is in a comment there.` : ''} Take over as ${named('handover')} says.` : '';
+  const earlier = handover ? ` An earlier session handed over in ${handover.url}: continue from there${where}.${failed ? ` \`kit gate\` has failed on that PR since, and its output is in a comment there.` : ''} Take over as ${named('handover')} says.${pull ? ` If nothing is left to push, say so in a comment on #${number} that ends with a line of its own: \`Status: finished\`. Until then, or a push, the handover stands.` : ''}` : '';
   const unfinished = ` If you run out of room before you finish, comment on #${number} with what is done and what is left, ending with a line of its own: \`Status: handed over\`. A handover that is only in your reply is lost.${builds ? ' A PR that waits only for its checks or its merge is finished: leave that line out.' : ''}`;
   return `kit-role: ${job === 'review' ? 'review' : 'worker'}\n\n${text}${unfinished}${earlier}`;
 }
 
-const NOTHING = /^(?:[-*]\s+|\d+\.\s+)?(?:none|nothing)?[.\s]*$/i;
-/** The lines of a handover that say nothing is left. `handover` gives the form; anything else is work, or something the next session should read. */
-const HARMLESS = [
-  NOTHING,
-  /^(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?\**met\**\s*:/i,
-  /^\W*status:\W*handed over\W*$/i,
-  /^\*\*branch:\*\*/i,
-  /^\*\*last full test run:\*\*(?=.*\bpassed\b)(?!.*\b(?:fail|failed|fails|not|but|except)\b)/i,
-];
-
-/**
- * Whether a PR and the handover posted on its issue both say that only the merge is left: every
- * criterion met in both, and nothing under the handover's other headings. A handover that can't be
- * read as that is obeyed, because a needless session costs less than merging half the work.
- */
+/** Whether a PR and the handover posted on its issue both say that only the merge is left. */
 function saysFinished(pull, handover) {
   const inPull = judgedIn(pull.body);
   if (pull.draft || inPull.length === 0 || inPull.some(({ verdict }) => verdict !== 'met')) return false;
-  if (judged(handover.body).length < inPull.length) return false;
-  return handover.body.split('\n').every((line) => {
-    // "**Left,** in order:" is a heading, and what follows its colon is not.
-    const rest = /^\*\*(?:criteria|rules|left|not on the branch)\b[^:]*:\**(.*)$/i.exec(line.trim())?.[1] ?? line;
-    return HARMLESS.some((pattern) => pattern.test(rest.trim()));
-  });
+  return onlyMergeLeft(handover.body, { head: pull.head.sha, criteria: inPull.filter(({ nested }) => !nested).length });
 }
 
 /** Tries to merge a PR. A failure goes on the PR, once per commit, so that its author and the next run both see it. */
@@ -158,7 +140,7 @@ function pass(context) {
 
   for (const session of run.sessions.filter(({ key }) => states[key] === 'waiting')) lines.push(`blocked: #${session.key} ${session.title}, by ${waitsFor(session, states)}`);
   for (const task of run.strangers) lines.push(`not in the flow: #${task.number} ${task.title}`);
-  for (const pull of openPulls.filter(({ body }) => !run.sessions.some(({ key }) => pullsFor([{ body }], key).length > 0))) lines.push(`left alone: PR #${pull.number} ${pull.title}, which names no sub-issue of the plan`);
+  for (const pull of openPulls.filter(({ body }) => !run.sessions.some(({ key }) => states[key] !== 'done' && pullsFor([{ body }], key).length > 0))) lines.push(`left alone: PR #${pull.number} ${pull.title}, which names no open sub-issue of the plan`);
   const done = run.sessions.filter(({ key }) => states[key] === 'done').length;
   lines.push(`progress: ${done} of ${run.sessions.length} done`);
   // Said until the first task is done, while the plan is still cheap to change.

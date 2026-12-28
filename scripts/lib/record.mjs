@@ -9,7 +9,7 @@ const planOf = (branch) => Number(/^integration\/(\d+)-/.exec(branch)?.[1]);
 
 /** What the description lacks in verdicts. Whether something is met is for people to read, so an unmet one passes. */
 function unjudged(pull, wanted, where) {
-  const { length } = judgedIn(pull.body);
+  const { length } = judgedIn(pull.body).filter(({ nested }) => !nested);
   if (length >= wanted) return [];
   return [`"## Criteria" judges ${length} of the ${wanted} ${where}. Give each a line that starts "- Met:", "- Not met:" or "- Not checked:", with what shows it.`];
 }
@@ -22,6 +22,7 @@ function stepProblems(github, pull) {
   const sessions = text === undefined ? undefined : parseFlow(text, `#${plan}`, { filed: true }).sessions;
   const children = subIssues(github, plan);
   const closes = closedIssues(pull.body);
+  if (closes.includes(plan)) return [`#${plan} is the plan, and only the final PR closes it. Say \`Part of #${plan}\` in place of \`Closes\`.`];
   const closedReviews = closes.filter((number) => sessions?.[number]?.type === 'review');
   if (closedReviews.length > 0) return [`${closedReviews.map((number) => `#${number}`).join(', ')} is a review, and closing it would leave these fixes unreviewed. Say \`Part of #${closedReviews[0]}\` in place of \`Closes\`.`];
   // Past GitHub's limit on sub-issues a task is one the flow lists and that says it is part of the plan.

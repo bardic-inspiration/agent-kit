@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, lutimesSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { classify, loadPolicy } from '../lib/policy.mjs';
@@ -63,23 +63,54 @@ const listed = (text) => text.split('\0').filter(Boolean);
  * otherwise lose one side's change with nobody told.
  */
 function rebuildGenerated({ inside, worktree, policy, pull, conflicts }) {
+  const at = (path) => join(worktree, path);
+  const literal = (path) => `:(literal)${path}`;
   const run = (commands) => {
     const failed = runChecks(commands, worktree).find((result) => !result.ok);
     if (failed) throw new KitError(`PR ${pull.number} conflicts with ${pull.base} in generated files, and \`${failed.command}\` failed while rebuilding them. The end of its output:\n\n${failed.output}`);
   };
-  const at = (path) => join(worktree, path);
+  const leave = (paths, why) => {
+    if (paths.length > 0) throw new KitError(`PR ${pull.number} conflicts with ${pull.base} in ${paths.join(', ')}, ${why}, so one side's change would be lost: merge ${pull.base} into ${pull.head}, resolve it and push.`);
+  };
+
+  const [ours, theirs] = ['HEAD', 'MERGE_HEAD'].map((commit) => ({
+    commit,
+    modes: new Map(listed(inside('ls-tree', '-r', '-z', commit)).map((row) => [row.slice(row.indexOf('\t') + 1), row.slice(0, 6)])),
+  }));
+  leave(conflicts.filter((path) => {
+    // Where one side has a folder in the file's place, git gives the file a name that neither side has.
+    const modes = [ours, theirs].map((side) => side.modes.get(path)).filter(Boolean);
+    return modes.length === 0 || new Set(modes).size > 1 || !modes[0].startsWith('100');
+  }), "whose name, kind or permissions differ between the two, which a rebuild doesn't settle");
+
+  // A rebuild that compares dates, as make does, must find every generated file older than its sources.
+  const makeOld = (paths) => paths.filter((path) => existsSync(at(path))).forEach((path) => lutimesSync(at(path), 1, 1));
+  /** Puts one side's copies in place, from its commit, so that the index too is as after a finished merge. */
+  const take = (side) => {
+    for (const path of conflicts) {
+      if (side.modes.has(path)) inside('checkout', side.commit, '--', literal(path));
+      else {
+        inside('rm', '-q', '-f', '--ignore-unmatch', '--', literal(path));
+        rmSync(at(path), { force: true });
+      }
+    }
+    makeOld(conflicts);
+  };
   const rebuiltFrom = (side) => {
-    // A side that deleted the file has no copy to check out.
-    for (const path of conflicts) if (!inside.ok('checkout', side, '--', path)) rmSync(at(path), { force: true });
+    take(side);
     run(policy.generated.rebuild);
     return conflicts.map((path) => (existsSync(at(path)) ? readFileSync(at(path), 'base64') : null));
   };
+  makeOld(listed(inside('ls-files', '-z')).filter((path) => matchesAny(path, policy.generated.paths)));
+  take(theirs);
   run(policy.setup);
-  const [ours, theirs] = ['--ours', '--theirs'].map(rebuiltFrom);
-  const uneven = conflicts.filter((_, index) => ours[index] !== theirs[index]);
-  if (uneven.length > 0) throw new KitError(`PR ${pull.number} conflicts with ${pull.base} in ${uneven.join(', ')}, which the policy's "rebuild" doesn't write from scratch, so one side's change would be lost: merge ${pull.base} into ${pull.head}, resolve it and push.`);
+  const [fromOurs, fromTheirs] = [ours, theirs].map(rebuiltFrom);
+  leave(conflicts.filter((_, index) => fromOurs[index] !== fromTheirs[index]), 'which the policy\'s "rebuild" doesn\'t write from scratch');
+
+  // A side that took a file out of git and ignored it is right, though the rebuild still writes it.
+  for (const path of conflicts) if (![ours, theirs].every((side) => side.modes.has(path)) && inside.ok('check-ignore', '-q', '--no-index', '--', path)) inside('rm', '-q', '-f', '--cached', '--ignore-unmatch', '--', literal(path));
   const changed = [...new Set(listed(inside('ls-files', '-z', '--others', '--modified', '--deleted', '--exclude-standard')))].filter((path) => matchesAny(path, policy.generated.paths));
-  inside('add', '-A', '--', ...new Set([...conflicts, ...changed]));
+  if (changed.length > 0) inside('add', '-A', '--', ...changed.map(literal));
   inside(...AS_KIT, 'commit', '-q', '-m', `Merge ${pull.base} into ${pull.head}, and rebuild generated files`);
   try {
     inside('push', '-q', 'origin', `HEAD:refs/heads/${pull.head}`);

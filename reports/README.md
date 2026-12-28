@@ -71,7 +71,7 @@ None has been tried in a build yet. Each issue holds the evidence and, except fo
 | [24](https://github.com/bardic-inspiration/agent-kit/issues/24) | One repeating check outlives a turn that dies on a usage limit. | `sentinel` |
 | [25](https://github.com/bardic-inspiration/agent-kit/issues/25) | A step PR has an answer for each criterion of its task, and a final PR for each "Done when" line of its plan. | `kit gate`, `kit check-pr`, `kit final-pr` |
 | [26](https://github.com/bardic-inspiration/agent-kit/issues/26) | A large diff is sized first, read from the criteria, and split by area. | `review-build` |
-| [27](https://github.com/bardic-inspiration/agent-kit/issues/27) | When a PR and its handover both say that nothing is left, the gate comes before the handover. | `kit advance` |
+| [27](https://github.com/bardic-inspiration/agent-kit/issues/27) | When a PR and its handover both say that nothing is left, the gate comes before the handover. A session that finds nothing left ends a handover with `Status: finished`. | `kit advance` |
 | [28](https://github.com/bardic-inspiration/agent-kit/issues/28) | Each criterion is checked for whether it can be met before it is filed. | `write-spec` |
 | [29](https://github.com/bardic-inspiration/agent-kit/issues/29) | Scoring scripts stay as they are, or both numbers are reported. | `evaluate` |
 | [30](https://github.com/bardic-inspiration/agent-kit/issues/30) | The final PR names the commit tested, what reviews didn't check, its size and every session's cost. | `kit final-pr`, `kit verify`, `sentinel` |

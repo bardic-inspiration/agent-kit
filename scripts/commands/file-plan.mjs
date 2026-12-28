@@ -28,13 +28,19 @@ function joinProblems(api, { number, children, before, filed }) {
   const sessions = text === undefined ? undefined : parseFlow(text, `#${number}`, { filed: true }).sessions;
   if (before !== undefined && sessions && sessions[before]?.type !== 'review') problems.push(`--before ${before}: #${before} isn't a review in the flow of #${number}.`);
   if (before !== undefined && !sessions && before !== number) problems.push(`--before ${before}: #${number} has no flow, so its one review is its own. Pass --before ${number}.`);
+  if (before !== undefined && problems.length === 0 && api.get(`/issues/${before}`).state === 'closed') problems.push(`--before ${before}: #${before} is closed, so nothing would review these. Reopen it first.`);
   const linked = subIssues(api, number).map((issue) => issue.number);
   const joining = children.filter(({ key }) => !linked.includes(filed[key]?.number));
   const beyond = joining.slice(Math.max(0, SUB_ISSUE_LIMIT - linked.length));
   if (beyond.length > 0 && !sessions) problems.push(`GitHub gives a plan ${SUB_ISSUE_LIMIT} sub-issues at most. #${number} has ${linked.length}, and no flow that could list ${joining.length} more.`);
   if (beyond.length > 0 && sessions) problems.push(...beyond.filter(({ body }) => !PART_OF_PLAN.test(body)).map(({ key }) => mustSayPart(key)));
-  // Drafts are filed once. Another round of them needs a folder of its own, or it would rename the last one's issues.
-  for (const { key } of children) if (filed[key] && api.get(`/issues/${filed[key].number}`).state === 'closed') problems.push(`${key} was filed as #${filed[key].number}, which is closed. Put new drafts in a new folder.`);
+  // Another round of drafts needs a folder of its own, or it would rename the last one's issues. The same
+  // draft again is a run that stopped halfway, whose first tasks may have been built since.
+  const isOther = ({ key, title }) => {
+    const issue = filed[key] && api.get(`/issues/${filed[key].number}`);
+    return issue?.state === 'closed' && issue.title !== title;
+  };
+  for (const { key } of children.filter(isOther)) problems.push(`${key} was filed as #${filed[key].number}, which is closed. Put new drafts in a new folder.`);
   return problems;
 }
 

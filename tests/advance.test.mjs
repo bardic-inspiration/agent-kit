@@ -197,6 +197,11 @@ describe('kit advance', () => {
     assert.match(turn(), /failed: PR #4 for #104 [\s\S]*#104 is a review, and closing it would leave these fixes unreviewed\. Say `Part of #104`/);
     assert.equal(state(104), 'open');
 
+    const astray = plan(t, { closed: [101, 102, 103] });
+    astray.comment(104, 'Verdict: fix', '2026-12-01T00:00:00Z');
+    astray.open(4, 'Fixes #103. Part of #104.');
+    assert.match(astray.turn(), /left alone: PR #4 .*, which names no open sub-issue of the plan/);
+
     const again = plan(t, { closed: [101, 102, 103] });
     again.comment(104, 'Verdict: fix', '2026-12-01T00:00:00Z');
     for (const [number, merged_at] of [[12, '2026-12-05T00:00:00Z'], [5, '2026-11-01T00:00:00Z']]) again.pulls.push(pull({ number, state: 'closed', merged_at, body: 'Closes #103', base }));
@@ -204,32 +209,31 @@ describe('kit advance', () => {
     assert.match(again.turn(), /PR #12 fixes it/);
   });
 
-  it('merges a finished PR in spite of a handover, and continues it when the gate fails', (t) => {
-    const bodies = { 101: '## Acceptance criteria\n- [ ] It saves.\n- [ ] It loads.' };
-    const finished = (Criteria, note, files) => {
-      const built = plan(t, { bodies });
-      built.open(1, 'Closes #101', files, { sections: { Criteria } });
-      built.comment(101, `${note}\n\nStatus: handed over`, '2026-01-02T00:00:00Z');
-      return built.turn();
-    };
+  describe('with a handover on an open PR', () => {
     const met = '- Met: it saves. `save.test.js`\n- Met: it loads. `load.test.js`';
-    /** The form in the `handover` skill, filled in. */
-    const form = ({ criteria = met, run = '`npm test` passed at `abc1234`.', rules = '', left = '', other = ' none.' } = {}) =>
-      `**Branch:** \`feat/1\` at \`abc1234\`, into \`${BRANCH}\`. PR #1.\n\n**Last full test run:** ${run}\n\n**Criteria,** every one, in the issue's order:\n${criteria}\n\n**Rules** of the design that the work breaks, or that you haven't checked it against:${rules}\n\n**Left,** in order, starting with the next command:${left}\n\n**Not on the branch:**${other}`;
-    assert.match(finished(met, form()), /^merged: PR 1 /);
-    assert.match(finished(met, form(), { 'bad.txt': 'x' }), /^start: #101 Store [\s\S]*on the branch of PR #1\. `kit gate` has failed on that PR since/);
-    for (const [about, note, criteria = met] of [
-      ['only prose', 'Half done: the import path is not written.'],
-      ['one criterion not met', form({ criteria: '- Met: it saves.\n- Not met: it loads.' })],
-      ['one criterion left out', form({ criteria: '- Met: it saves.' })],
-      ['the old form', form({ criteria: `${met}\n- It loads: not met.` })],
-      ['no bullet', form({ criteria: `${met}\nNot met: it loads.` })],
-      ['a failed run', form({ run: '`npm test` passed at `abc1234`, but `load.test.js` fails now.' })],
-      ['a broken rule', form({ rules: '\n- Saves are written twice.' })],
-      ['work left', form({ left: '\n1. Write the import.' })],
-      ['something the branch does not show', form({ other: ' I suspect the cache.' })],
-      ['a PR that is not finished', form(), '- Met: it saves.\n- Not checked: it loads.'],
-    ]) assert.match(finished(criteria, note), /^start: #101 Store/, about);
+    function handed(t, { Criteria = met, left = ' none.', files } = {}) {
+      const built = plan(t, { bodies: { 101: '## Acceptance criteria\n- [ ] It saves.\n- [ ] It loads.' } });
+      built.open(1, 'Closes #101', files, { sections: { Criteria } });
+      const { sha } = built.pulls[0].head;
+      built.comment(101, `**Branch:** \`feat/1\` at \`${sha.slice(0, 7)}\`, into \`${BRANCH}\`. PR #1.\n\n**Last full test run:** \`npm test\` passed at \`${sha.slice(0, 7)}\`.\n\n**Criteria:**\n${met}\n\n**Rules:** none.\n\n**Left:**${left}\n\nStatus: handed over`, '2026-01-02T00:00:00Z');
+      return built;
+    }
+
+    it('merges it when both say that only the merge is left, and continues it when the gate fails', (t) => {
+      assert.match(handed(t).turn(), /^merged: PR 1 /);
+      assert.match(handed(t, { files: { 'bad.txt': 'x' } }).turn(), /^start: #101 Store [\s\S]*on the branch of PR #1\. `kit gate` has failed on that PR since/);
+    });
+    it('continues it when either says that something is left', (t) => {
+      assert.match(handed(t, { left: '\n1. Write the import.' }).turn(), /^start: #101 Store/);
+      assert.match(handed(t, { Criteria: '- Met: it saves.\n- Not checked: it loads.' }).turn(), /^start: #101 Store/);
+      assert.match(handed(t, { Criteria: `${met}\n  - Not met: old files.` }).turn(), /^start: #101 Store/);
+    });
+    it('starts no more sessions once one has said that it is finished', (t) => {
+      const { turn, comment } = handed(t, { left: '\nThe merge, I think.' });
+      assert.match(turn(), /say so in a comment on #101 that ends with a line of its own: `Status: finished`/);
+      comment(101, 'Nothing is left to push.\n\nStatus: finished', '2026-01-03T00:00:00Z');
+      assert.match(turn(), /^merged: PR 1 /);
+    });
   });
 
   it('runs a task past the 100 sub-issues GitHub allows, and names a part of the plan in no session', (t) => {
