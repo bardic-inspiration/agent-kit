@@ -106,7 +106,7 @@ The skills run these for you, and CI runs some of them too. `node scripts/kit.mj
 | `kit next <plan>` | Finds what a plan can start next and what blocks the rest |
 | `kit advance <plan>` | Merges what passes, closes what is done, and says which sessions to start |
 | `kit notes <plan> [--write <file>]` | Prints an orchestrator's standing notes on a plan, or replaces them |
-| `kit gate <pr> [--merge]` | Checks a PR as merged; merges it and closes its issues |
+| `kit gate <pr> [--merge]` | Checks a PR as merged; merges it and closes its issues, or pushes a rebuild of the [generated files](docs/policy.md#generated-files) it conflicts in |
 | `kit final-pr <plan>` | Drafts a build's final PR from its merged PRs, and files a long list of calls for the owner as an issue |
 | `kit close-issues <pr>` | Closes the issues a merged PR names |
 | `kit claims [<base>] [<path>...]` | Lists the limits a diff states and where each came from |

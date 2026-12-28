@@ -14,7 +14,7 @@
 | `groups` | none | Named sets of paths. CI gets the names a PR touches, to choose jobs by. |
 | `title` | Conventional Commits, 72 characters | The title's `pattern`, a `help` line for when it doesn't match, and its `max` length. |
 | `requiredChecks` | none | Check names GitHub must see pass before a merge. |
-| `checksInCI` | none | Names of the GitHub checks that together run all of `checks`. Once they have passed on a commit that holds the base's tip, `kit gate` doesn't run `checks` again. Leave it out if CI runs only a sample. |
+| `checksInCI` | none | Names of the GitHub checks that together run all of `checks`. Once they have passed on a commit that holds the base's tip, `kit gate` doesn't run `checks` again. It still runs `docsChecks` and a kind's own checks. Leave it out if CI runs only a sample. |
 | `generated` | none | Files that a command writes: their `paths`, and the `rebuild` command that writes them. See [Generated files](#generated-files). |
 | `strictChecks` | `true` | Whether a branch must be up to date with `main` to merge. |
 | `budget` | `500000` | Upper limit for worker and reviewer context. Hand over earlier for smaller windows or early compaction. |
@@ -73,7 +73,7 @@ A file that every change rewrites, such as recorded output, conflicts whenever t
 { "generated": { "paths": ["data/**"], "rebuild": "npm run record" } }
 ```
 
-When a step PR conflicts with its base in these files alone, `kit gate --merge` merges the base, runs `setup` and `rebuild`, and pushes the merge to the PR's branch. Its checks run again, and the next gate merges it. If `rebuild` leaves a conflicting file unwritten, nothing is pushed and the conflict goes to a session, because one side's change would be lost.
+When a step PR conflicts with its base in these files alone, `kit gate --merge` merges the base, runs `setup` and `rebuild`, and pushes the merge to the PR's branch. Its checks run again, and the next gate merges it. `rebuild` must write the files from the sources alone. The gate runs it from each side's copy and pushes only if both give the same: a file it leaves alone, or brings up to date from what is there as a lock file is, would lose one side's change, so that conflict goes to a session.
 
 `kit claims` leaves these files out, and `kit final-pr` counts their lines apart.
 

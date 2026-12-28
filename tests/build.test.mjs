@@ -1,6 +1,6 @@
 // The commands that run a build: file the plan, find the next task, gate and merge it, draft the final PR.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { filePlan } from '../scripts/commands/file-plan.mjs';
@@ -170,12 +170,13 @@ describe('kit gate', () => {
 
   it('judges each check by its newest run, within its own workflow', (t) => {
     const run = (id, conclusion, fields) => ({ id, name: 'pr', status: 'completed', conclusion, check_suite: { id }, html_url: '', ...fields });
-    const workflowRuns = [[1, 'a'], [2, 'a'], [3, 'b']].map(([check_suite_id, workflow_id]) => ({ check_suite_id, workflow_id, event: 'pull_request' }));
+    const workflowRuns = [[1, 'a'], [2, 'a'], [3, 'b'], [4, 'a', 'feat/other']].map(([check_suite_id, workflow_id, head_branch = 'feat/thing']) => ({ check_suite_id, workflow_id, head_branch, event: 'pull_request' }));
     const says = (...checkRuns) => build(t, { github: { checkRuns, workflowRuns } }).run().error?.message ?? 'passed';
     assert.equal(says(run(2, 'success'), run(1, 'failure')), 'passed', 'the description was put right');
     assert.equal(says(run(1, 'cancelled'), run(2, 'success')), 'passed');
     assert.match(says(run(1, 'success'), run(2, 'failure')), /pr: failure/);
     assert.match(says(run(1, 'failure'), run(3, 'success')), /pr: failure/, 'another workflow has a check of the same name');
+    assert.match(says(run(1, 'failure'), run(4, 'success')), /pr: failure/, 'another PR has the same commit at its head');
     assert.match(says(run(1, 'failure'), run(2, 'skipped')), /pr: failure/, 'a skipped run judged nothing');
     assert.match(says(run(1, 'failure'), run(2, undefined, { status: 'in_progress' })), /waiting for pr/);
     assert.match(says(run(2, 'success'), run(2, 'failure')), /pr: failure/, 'two jobs of one run share a name');
@@ -187,6 +188,9 @@ describe('kit gate', () => {
     assert.match(behind.run().error.message, /`node nowhere.js` failed/, 'the base has moved on');
     assert.match(build(t, { policy }).run().text, /passes the gate \(nothing here, because `gate` ran the checks on this commit; 1 on GitHub\)/);
     assert.match(build(t, { policy: { ...policy, checksInCI: ['gate', 'more'] } }).run().error.message, /failed/, 'one of them has not passed');
+    const other = (more, fields) => build(t, { policy: { checks: 'node check.js', checksInCI: ['gate'], ...more }, ...fields }).run().error?.message ?? 'passed';
+    assert.match(other({ docsChecks: 'node links.js' }, { change: { 'docs/a.md': 'x' } }), /`node links.js` failed/, "CI's word covers `checks` alone");
+    assert.match(other({ kinds: { step: { checks: 'node step.js' } } }), /`node step.js` failed/);
   });
 
   describe('with generated files', () => {
@@ -221,11 +225,27 @@ describe('kit gate', () => {
       assert.match(run({ merge: true }).error.message, /conflicts with integration\/43-plan: merge/);
       assert.equal(git('ls-remote', 'origin', 'feat/thing').split('\t')[0], sha);
     });
+    it('leaves a file that the rebuild brings up to date from what is there to a session, too', (t) => {
+      const update = "const fs = require('fs'); const all = JSON.parse(fs.readFileSync('data/lock.json')); for (const part of fs.readdirSync('parts')) all[part] ??= 'default'; fs.writeFileSync('data/lock.json', JSON.stringify(all))";
+      const lock = (value) => ({ 'data/lock.json': JSON.stringify(value) });
+      const { run, git, sha } = build(t, { start: { 'sum.js': update, 'parts/a': '', ...lock({ a: 'default' }) }, change: lock({ a: 'pinned' }), onBase: { 'parts/c': '', ...lock({ a: 'default', c: 'default' }) }, policy: { generated } });
+      assert.match(run({ merge: true }).error.message, /in data\/lock\.json, which the policy's "rebuild" doesn't write from scratch/);
+      assert.equal(git('ls-remote', 'origin', 'feat/thing').split('\t')[0], sha);
+    });
+    it('says why a push was refused, and waits only when the branch has moved', { skip: process.platform === 'win32' }, (t) => {
+      const { run, git } = build(t, { start, change, onBase, policy: { generated } });
+      const hook = join(git('remote', 'get-url', 'origin'), 'hooks/update');
+      writeFileSync(hook, '#!/bin/sh\necho "protected branch"\nexit 1\n', { mode: 0o755 });
+      const { error } = run({ merge: true });
+      assert.equal(error.exitCode, 1);
+      assert.match(error.message, /the push was refused: [\s\S]*protected branch/);
+      assert.equal(git('worktree', 'list').split('\n').length, 1);
+    });
     it('leaves a file that the rebuild did not write to a session, because one side would be lost', (t) => {
       const both = { start: { ...start, 'data/by-hand.txt': 'old\n' }, change: { ...change, 'data/by-hand.txt': 'mine\n' }, policy: { generated } };
       for (const base of [{ onBase: { ...onBase, 'data/by-hand.txt': 'theirs\n' } }, { onBase, deleteOnBase: 'data/by-hand.txt' }]) {
         const { run, git, sha } = build(t, { ...both, ...base });
-        assert.match(run({ merge: true }).error.message, /conflicts with integration\/43-plan in data\/by-hand\.txt, which the policy's "rebuild" didn't write/);
+        assert.match(run({ merge: true }).error.message, /conflicts with integration\/43-plan in data\/by-hand\.txt, which the policy's "rebuild" doesn't write from scratch/);
         assert.equal(git('ls-remote', 'origin', 'feat/thing').split('\t')[0], sha);
       }
     });
@@ -241,6 +261,8 @@ describe('kit gate', () => {
     assert.match(says(), /"## Criteria" judges 0 of the 2 acceptance criteria of #12/);
     assert.match(says('- Met: it saves.\n- It loads.'), /judges 1 of the 2/);
     assert.equal(says('- Met: it saves. `a.test.js`\n- **Not met:** it loads.'), 'passed');
+    assert.equal(says('1. Met: it saves.\n2. Not checked: it loads.'), 'passed');
+    assert.match(says('- Met: it saves.\n  - Met: small files.\n  - Met: large files.'), /judges 1 of the 2/, 'details of one answer');
   });
 
   it('refuses a step that does not lead to its task', (t) => {
@@ -318,6 +340,8 @@ describe('after a build', () => {
     assert.equal(github.state.issues.has(101), false);
     assert.equal(whole().length, before);
     assert.match(whole().join(), /Call 3 changed/);
+    for (const { body } of pulls) assert.equal(whole().filter((text) => text.includes(body.slice(-200))).length <= 1, true);
+    for (const day of [1, 2, 3]) assert.equal(whole().filter((text) => text.includes(`**#${day} feat: part ${day}**`)).length, 1, 'nothing old is left behind');
   });
 
   it('counts the lines a build changes, with generated files apart', (t) => {

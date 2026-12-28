@@ -142,14 +142,16 @@ describe('a review session', () => {
     const { hookEventName, permissionDecision, permissionDecisionReason } = asked('git push');
     assert.deepEqual([hookEventName, permissionDecision], ['PreToolUse', 'deny']);
     assert.match(permissionDecisionReason, /`git push` is refused/);
-    for (const command of ['git add -A && git commit -m "fix: it"', 'cd /tmp/x; git push -u origin HEAD', 'git -C "/a b" commit -qm x', 'git -c user.name=x --no-pager commit', 'GIT_EDITOR=true git commit --amend', 'if true; then git push; fi', 'git status\ngit push']) {
+    for (const command of ['git add -A && git commit -m "fix: it"', 'cd /tmp/x; git push -u origin HEAD', 'git -C "/a b" commit -qm x', 'git -c user.name=x --no-pager commit', 'GIT_EDITOR=true git commit --amend', 'if true; then git push; fi', 'git status\ngit push',
+      'until git push; do sleep 5; done', 'if git push; then echo ok; fi', 'while ! git push; do :; done', '{ git push; }', 'timeout 60 git push', 'timeout -k 5 60s git push', 'env GIT_X=1 git commit', 'sudo git push', 'time git push',
+      '/usr/bin/git push', 'git --git-dir /x/.git commit', 'git \\\n  push', 'out="$(git push 2>&1)"', "cat > r.md <<'END-OF-REPORT'\nfine\nEND-OF-REPORT\ngit push"]) {
       assert.ok(asked(command), command);
     }
     assert.ok(asked('git push', { agent_id: 'a1' }), 'nor may its subagents');
   });
   it('may read, and may write about commits and pushes', (t) => {
     const asked = decide(t);
-    for (const command of ['git log --grep push', 'git stash push', 'git show commit', 'git commit-tree --help', 'grep -rn "git push" docs', "gh api x -f body='run\ngit push\nagain'", 'gh api x --input - <<EOF\nThe hook runs\ngit commit\nEOF', "cat > r.md <<'EOF'\ngit push\nEOF\nls"]) {
+    for (const command of ['git log --grep push', 'git stash push', 'git show commit', 'git commit-tree --help', 'grep -rn "git push" docs', "gh api x -f body='run\ngit push\nagain'", 'gh api x --input - <<EOF\nThe hook runs\ngit commit\nEOF', "cat > r.md <<'EOF'\ngit push\nEOF\nls", "cat > r.md <<'END-OF-REPORT'\ngit push\nEND-OF-REPORT\nls", 'gh api x -f body="$(cat <<\'EOF\'\ngit push\nEOF\n)"', 'echo git push', 'git diff --stat push', 'timeout 60 git fetch']) {
       assert.equal(asked(command), '', command);
     }
     assert.ok(asked("cat > r.md <<'EOF'\nfine\nEOF\ngit push"), 'after the quoted text');

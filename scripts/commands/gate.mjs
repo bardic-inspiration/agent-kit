@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, rmSync, statSync, utimesSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { classify, loadPolicy } from '../lib/policy.mjs';
@@ -17,12 +17,13 @@ const suiteOf = (run) => run.check_suite?.id ?? 0;
 /**
  * The check runs that count. Editing a description starts its check again on the same commit and
  * leaves the old run beside the new one, so an older run gives way to a newer one of the same name,
- * workflow and event. The workflow matters because two of them can each have a check called "test".
+ * workflow, event and branch. Those matter because two workflows can each have a check called "test",
+ * and two PRs can have the same commit at their head.
  */
 function currentRuns(github, sha) {
   const runs = github.list(`/commits/${sha}/check-runs`, 'check_runs');
   if (new Set(runs.map((run) => run.name)).size === runs.length) return runs;
-  const workflows = new Map(github.list(`/actions/runs?head_sha=${sha}`, 'workflow_runs').map((run) => [run.check_suite_id, `${run.workflow_id} ${run.event}`]));
+  const workflows = new Map(github.list(`/actions/runs?head_sha=${sha}`, 'workflow_runs').map((run) => [run.check_suite_id, `${run.workflow_id} ${run.event} ${run.head_branch}`]));
   const groups = Map.groupBy(runs, (run) => `${workflows.get(suiteOf(run)) ?? run.app?.slug} ${run.name}`);
   return [...groups.values()].flatMap((group) => {
     // A skipped run judged nothing, so it can't replace one that did.
@@ -56,26 +57,36 @@ const listed = (text) => text.split('\0').filter(Boolean);
 /**
  * Finishes a merge that conflicts in generated files alone: writes them afresh and pushes the merge to
  * the PR's branch. Its checks then run again, so this always ends the gate for now.
+ *
+ * It rebuilds twice, from each side's copy, and goes on only if both give the same. A file the rebuild
+ * leaves alone, such as a fixture made by hand, or one it brings up to date from what is there, would
+ * otherwise lose one side's change with nobody told.
  */
 function rebuildGenerated({ inside, worktree, policy, pull, conflicts }) {
-  // Either side will do, because the rebuild writes them again. A file that the base deleted has no such
-  // side. Each is dated long ago, to see afterwards that the rebuild did write it: a file it leaves alone,
-  // such as a fixture made by hand, would lose one side's change with nobody told.
-  const LONG_AGO = 1;
-  for (const path of conflicts) {
-    if (inside.ok('checkout', '--theirs', '--', path)) {
-      inside('add', '--', path);
-      utimesSync(join(worktree, path), LONG_AGO, LONG_AGO);
-    } else inside('rm', '-q', '-f', '--', path);
-  }
-  const failed = runChecks([...policy.setup, ...policy.generated.rebuild], worktree).find((result) => !result.ok);
-  if (failed) throw new KitError(`PR ${pull.number} conflicts with ${pull.base} in generated files, and \`${failed.command}\` failed while rebuilding them. The end of its output:\n\n${failed.output}`);
-  const unwritten = conflicts.filter((path) => !existsSync(join(worktree, path)) || statSync(join(worktree, path)).mtimeMs <= LONG_AGO * 1000);
-  if (unwritten.length > 0) throw new KitError(`PR ${pull.number} conflicts with ${pull.base} in ${unwritten.join(', ')}, which the policy's "rebuild" didn't write: merge ${pull.base} into ${pull.head}, resolve it and push.`);
+  const run = (commands) => {
+    const failed = runChecks(commands, worktree).find((result) => !result.ok);
+    if (failed) throw new KitError(`PR ${pull.number} conflicts with ${pull.base} in generated files, and \`${failed.command}\` failed while rebuilding them. The end of its output:\n\n${failed.output}`);
+  };
+  const at = (path) => join(worktree, path);
+  const rebuiltFrom = (side) => {
+    // A side that deleted the file has no copy to check out.
+    for (const path of conflicts) if (!inside.ok('checkout', side, '--', path)) rmSync(at(path), { force: true });
+    run(policy.generated.rebuild);
+    return conflicts.map((path) => (existsSync(at(path)) ? readFileSync(at(path), 'base64') : null));
+  };
+  run(policy.setup);
+  const [ours, theirs] = ['--ours', '--theirs'].map(rebuiltFrom);
+  const uneven = conflicts.filter((_, index) => ours[index] !== theirs[index]);
+  if (uneven.length > 0) throw new KitError(`PR ${pull.number} conflicts with ${pull.base} in ${uneven.join(', ')}, which the policy's "rebuild" doesn't write from scratch, so one side's change would be lost: merge ${pull.base} into ${pull.head}, resolve it and push.`);
   const changed = [...new Set(listed(inside('ls-files', '-z', '--others', '--modified', '--deleted', '--exclude-standard')))].filter((path) => matchesAny(path, policy.generated.paths));
-  if (changed.length > 0) inside('add', '-A', '--', ...changed);
+  inside('add', '-A', '--', ...new Set([...conflicts, ...changed]));
   inside(...AS_KIT, 'commit', '-q', '-m', `Merge ${pull.base} into ${pull.head}, and rebuild generated files`);
-  if (!inside.ok('push', '-q', 'origin', `HEAD:refs/heads/${pull.head}`)) throw new KitError(`PR ${pull.number} was pushed to during the gate. Run it again.`, EXIT.pending);
+  try {
+    inside('push', '-q', 'origin', `HEAD:refs/heads/${pull.head}`);
+  } catch (error) {
+    if (inside.try('ls-remote', 'origin', `refs/heads/${pull.head}`)?.split('\t')[0] !== pull.headSha) throw new KitError(`PR ${pull.number} was pushed to during the gate. Run it again.`, EXIT.pending);
+    throw new KitError(`PR ${pull.number} conflicts with ${pull.base} in generated files alone. They were rebuilt, but the push was refused: merge ${pull.base} into ${pull.head}, run the policy's "rebuild" and push.\n\n${error.message}`);
+  }
   throw new KitError(`PR ${pull.number} conflicted with ${pull.base} in generated files alone. They are rebuilt and pushed as ${inside('rev-parse', '--short', 'HEAD')}, which waits for its checks.`, EXIT.pending);
 }
 
@@ -131,7 +142,7 @@ export function gatePull({ cwd, github, number, merge = false }) {
   if (pull.draft) throw new KitError(`PR ${pull.number} is a draft.`);
 
   const paths = changedFiles(github, pull.number);
-  const { kind, checks } = classify(policy, { ...pull, paths });
+  const { kind, docsOnly, checks } = classify(policy, { ...pull, paths });
   if (merge && !kind.agentMerge) {
     throw new KitError(`PR ${pull.number} is a ${kind.name} PR into ${pull.base}, which a person merges. Run the gate without --merge.`, EXIT.usage);
   }
@@ -142,7 +153,9 @@ export function gatePull({ cwd, github, number, merge = false }) {
   if (ci.failed.length > 0) throw new KitError(`PR ${pull.number} has failing checks:\n${ci.failed.map((line) => `  - ${line}`).join('\n')}`);
   if (ci.pending.length > 0) throw new KitError(`PR ${pull.number} is waiting for ${ci.pending.join(', ')}.`, EXIT.pending);
 
-  const ranInCI = policy.checksInCI.length > 0 && policy.checksInCI.every((name) => ci.passed.includes(name));
+  // The policy promises that CI ran `checks`, and says nothing of what a docs-only change or a kind runs in their place.
+  const usual = !docsOnly && checks.join('\n') === policy.checks.join('\n');
+  const ranInCI = usual && policy.checksInCI.length > 0 && policy.checksInCI.every((name) => ci.passed.includes(name));
   const ranHere = checkMerged({ cwd, policy, pull, checks, ranInCI, merge });
   const local = !ranHere ? `nothing here, because ${policy.checksInCI.map((name) => `\`${name}\``).join(', ')} ran the checks on this commit` : checks.length > 0 ? checks.map((command) => `\`${command}\``).join(', ') : 'no local checks';
   const ran = `${local}; ${ci.total > 0 ? `${ci.total} on GitHub` : 'no checks on GitHub'}`;

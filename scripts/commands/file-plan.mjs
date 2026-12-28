@@ -1,12 +1,15 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { KitError } from '../lib/errors.mjs';
-import { partOf } from '../lib/description.mjs';
 import { flowBlock, flowText, lateReviews, MAX_FIRST_READS, resolveFlow, withFlow, withIssueNumbers } from '../lib/flow.mjs';
 import { connect } from '../lib/github.mjs';
 import { flatten, parseFlow, planProblems, readPlan, withNumbers } from '../lib/plan-files.mjs';
 import { permalinks } from '../lib/permalinks.mjs';
 import { blockers, dependencies, SUB_ISSUE_LIMIT, subIssues } from '../lib/plan-issue.mjs';
+
+/** Past GitHub's limit, what makes an issue a task is its place in the flow and its own word that it is part of the plan. */
+const PART_OF_PLAN = /\bpart of:?\s+#PLAN\b/i;
+const mustSayPart = (key) => `${key} is past the ${SUB_ISSUE_LIMIT} sub-issues GitHub allows, so its body must say "Part of #PLAN".`;
 
 /** Where a repo keeps what is designed and not built. */
 const SPEC = /\]\((?:\.\/)?(?:SPEC\.md|spec\/)/;
@@ -18,13 +21,29 @@ function reviewNotes({ flow, children }) {
   return [`${children.length} tasks and one review, after all of them. Write a flow with a review after each phase, so that none is the first to read more than ${MAX_FIRST_READS}.`];
 }
 
+/** What would stop new tasks from joining a filed plan halfway, found before the first of them is filed. */
+function joinProblems(api, { number, children, before, filed }) {
+  const problems = [];
+  const text = flowText(api.get(`/issues/${number}`).body);
+  const sessions = text === undefined ? undefined : parseFlow(text, `#${number}`, { filed: true }).sessions;
+  if (before !== undefined && sessions && sessions[before]?.type !== 'review') problems.push(`--before ${before}: #${before} isn't a review in the flow of #${number}.`);
+  if (before !== undefined && !sessions && before !== number) problems.push(`--before ${before}: #${number} has no flow, so its one review is its own. Pass --before ${number}.`);
+  const linked = subIssues(api, number).map((issue) => issue.number);
+  const joining = children.filter(({ key }) => !linked.includes(filed[key]?.number));
+  const beyond = joining.slice(Math.max(0, SUB_ISSUE_LIMIT - linked.length));
+  if (beyond.length > 0 && !sessions) problems.push(`GitHub gives a plan ${SUB_ISSUE_LIMIT} sub-issues at most. #${number} has ${linked.length}, and no flow that could list ${joining.length} more.`);
+  if (beyond.length > 0 && sessions) problems.push(...beyond.filter(({ body }) => !PART_OF_PLAN.test(body)).map(({ key }) => mustSayPart(key)));
+  // Drafts are filed once. Another round of them needs a folder of its own, or it would rename the last one's issues.
+  for (const { key } of children) if (filed[key] && api.get(`/issues/${filed[key].number}`).state === 'closed') problems.push(`${key} was filed as #${filed[key].number}, which is closed. Put new drafts in a new folder.`);
+  return problems;
+}
+
 /** Makes a review of a filed plan wait for new tasks, such as the fixes of its findings, and gives them a place in the flow. */
 function putBefore(api, plan, review, tasks) {
   const { body } = api.get(`/issues/${plan}`);
   const text = flowText(body);
   if (text === undefined) return; // Without a flow the review waits for every sub-issue as it is.
   const raw = parseFlow(text, `#${plan}`, { filed: true });
-  if (raw.sessions[review]?.type !== 'review') throw new KitError(`#${review} isn't a review in the flow of #${plan}. The new issues are filed: put them in the flow by hand.`);
   const missing = tasks.filter(({ number }) => !(number in raw.sessions));
   if (missing.length > 0) api.patch(`/issues/${plan}`, { body: withFlow(body, { ...raw, sessions: { ...raw.sessions, ...Object.fromEntries(missing.map(({ number }) => [number, {}])) } }) });
   const block = (number, ids) => {
@@ -45,16 +64,23 @@ export function filePlan({ cwd, args, options, github }) {
   const folder = args[0];
   if (!folder || !existsSync(folder)) throw new KitError('Usage: kit file-plan <folder of drafts> [--plan <existing issue> [--before <review>]] [--dry-run]', 2);
   if (options.before && !(options.plan && /^#?\d+$/.test(options.before))) throw new KitError('--before takes the number of a review, and goes with --plan.', 2);
+  if (options.plan && !/^#?\d+$/.test(options.plan)) throw new KitError('--plan takes the number of an issue.', 2);
   const plan = readPlan(folder);
   const problems = planProblems(plan);
   if (!plan.title && !options.plan) problems.push('There is no plan.md: write one, or pass --plan <existing issue>.');
   if (plan.flow && options.plan) problems.push("An existing plan's flow is in its issue: add the new sessions there, and leave flow.json out.");
   const drafts = flatten(plan).filter((node) => node.title);
-  // Past the limit, what makes an issue a task is its place in the flow and its own word that it is part of the plan.
   if (plan.children.length > SUB_ISSUE_LIMIT) {
     if (!plan.flow) problems.push(`GitHub gives a plan ${SUB_ISSUE_LIMIT} sub-issues at most, and there are ${plan.children.length} tasks. Write a flow, which can list more.`);
-    problems.push(...plan.children.slice(SUB_ISSUE_LIMIT).filter((node) => !/\bpart of:?\s+#PLAN\b/i.test(node.body)).map((node) => `${node.key} is past the ${SUB_ISSUE_LIMIT} sub-issues GitHub allows, so its body must say "Part of #PLAN".`));
+    problems.push(...plan.children.slice(SUB_ISSUE_LIMIT).filter((node) => !PART_OF_PLAN.test(node.body)).map((node) => mustSayPart(node.key)));
   }
+  for (const lane of plan.children.filter(({ children }) => children.length > SUB_ISSUE_LIMIT)) problems.push(`${lane.key}/ has ${lane.children.length} tasks, and GitHub gives an issue ${SUB_ISSUE_LIMIT} sub-issues at most. Split it.`);
+  const record = join(folder, 'filed.json');
+  const filed = existsSync(record) ? JSON.parse(readFileSync(record, 'utf8')) : {};
+  const number = options.plan && Number(options.plan.replace('#', ''));
+  const before = options.before && Number(options.before.replace('#', ''));
+  const api = number ? (github ?? connect(cwd)) : null;
+  if (api && problems.length === 0) problems.push(...joinProblems(api, { number, children: plan.children, before, filed }));
   const links = permalinks(cwd, drafts);
   problems.push(...links.problems);
   if (problems.length > 0) throw new KitError(`The drafts need fixing before anything is filed:\n${problems.map((problem) => `  - ${problem}`).join('\n')}`);
@@ -69,15 +95,17 @@ export function filePlan({ cwd, args, options, github }) {
   if (!options.plan) for (const note of reviewNotes(plan)) console.log(`Note: ${note}\n`);
   if (options['dry-run']) return print(plan);
 
-  const api = github ?? connect(cwd);
-  const record = join(folder, 'filed.json');
-  const filed = existsSync(record) ? JSON.parse(readFileSync(record, 'utf8')) : {};
+  file({ api: api ?? github ?? connect(cwd), plan, links, record, filed, number, before });
+}
+
+/** Writes the plan to GitHub, one step at a time, each safe to repeat. */
+function file({ api, plan, links, record, filed, number: existing, before }) {
   const remember = (key, issue) => {
     filed[key] = { number: issue.number, id: issue.id };
     writeFileSync(record, `${JSON.stringify(filed, null, 2)}\n`);
   };
 
-  if (options.plan && !filed.PLAN) remember('PLAN', api.get(`/issues/${options.plan}`));
+  if (existing && !filed.PLAN) remember('PLAN', api.get(`/issues/${existing}`));
   for (const node of flatten(plan)) {
     if (filed[node.key]) continue;
     const label = node.key === 'PLAN' ? 'plan' : node.children.length > 0 ? 'lane' : 'task';
@@ -96,11 +124,7 @@ export function filePlan({ cwd, args, options, github }) {
     const wanted = [];
     for (const child of parent.children) {
       if (!linked.includes(filed[child.key].number)) {
-        if (linked.length >= SUB_ISSUE_LIMIT) {
-          if (!plan.flow && flowText(api.get(`/issues/${number}`).body) === undefined) throw new KitError(`#${number} has the ${SUB_ISSUE_LIMIT} sub-issues GitHub allows, and no flow that could list more. #${filed[child.key].number} is filed and not in it.`);
-          if (!partOf(api.get(`/issues/${filed[child.key].number}`).body ?? '').includes(number)) throw new KitError(`#${number} has the ${SUB_ISSUE_LIMIT} sub-issues GitHub allows, so #${filed[child.key].number} must say "Part of #${number}" to count as a task.`);
-          continue;
-        }
+        if (linked.length >= SUB_ISSUE_LIMIT) continue; // The flow lists it.
         api.post(`/issues/${number}/sub_issues`, { sub_issue_id: filed[child.key].id });
         linked.push(filed[child.key].number);
       }
@@ -112,7 +136,7 @@ export function filePlan({ cwd, args, options, github }) {
     }
   }
 
-  if (options.before) putBefore(api, filed.PLAN.number, Number(options.before.replace('#', '')), plan.children.map((child) => filed[child.key]));
+  if (before) putBefore(api, filed.PLAN.number, before, plan.children.map((child) => filed[child.key]));
 
   for (const [key, session] of Object.entries(plan.flow?.sessions ?? {})) {
     const { number } = filed[key];

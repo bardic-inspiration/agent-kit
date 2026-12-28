@@ -33,6 +33,8 @@ A fresh session has the branch, the issue and what was written down, and nothing
 Status: handed over
 ```
 
+Leave nothing under a heading that has nothing, and keep to the form: an orchestrator's script reads it, and tries the merge first only when every criterion is met and nothing is left.
+
 "All built" is no substitute for the list: it tells the next session to stop looking. A reviewer lists the findings with their evidence, the revisions reviewed and what remains unchecked in place of the criteria and rules, and ends with the same line.
 
 ## Taking over

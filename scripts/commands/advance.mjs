@@ -8,7 +8,7 @@ import { checklist, DONE_WHEN, judged, judgedIn } from '../lib/description.mjs';
 import { lateReviews, TYPES } from '../lib/flow.mjs';
 import { connect } from '../lib/github.mjs';
 import { closeIssue } from '../lib/plan-issue.mjs';
-import { pullsFor, readRun, reviewStands, statusIn, trustedComments, waitsFor } from '../lib/run.mjs';
+import { lastMerged, pullsFor, readRun, reviewStands, statusIn, trustedComments, waitsFor } from '../lib/run.mjs';
 
 const ROUNDS = 3;
 const USAGE = 'kit advance <plan issue> [--working <sub-issues>] [--branch <branch>] [--skill <worker skill>]';
@@ -34,10 +34,30 @@ function promptFor(job, { number, parent, branch, skill, verdict, fixes, last, h
   return `kit-role: ${job === 'review' ? 'review' : 'worker'}\n\n${text}${unfinished}${earlier}`;
 }
 
-/** Whether a PR and the handover posted on its issue both say that every criterion is met, so that only the merge is left. */
+const NOTHING = /^(?:[-*]\s+|\d+\.\s+)?(?:none|nothing)?[.\s]*$/i;
+/** The lines of a handover that say nothing is left. `handover` gives the form; anything else is work, or something the next session should read. */
+const HARMLESS = [
+  NOTHING,
+  /^(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?\**met\**\s*:/i,
+  /^\W*status:\W*handed over\W*$/i,
+  /^\*\*branch:\*\*/i,
+  /^\*\*last full test run:\*\*(?=.*\bpassed\b)(?!.*\b(?:fail|failed|fails|not|but|except)\b)/i,
+];
+
+/**
+ * Whether a PR and the handover posted on its issue both say that only the merge is left: every
+ * criterion met in both, and nothing under the handover's other headings. A handover that can't be
+ * read as that is obeyed, because a needless session costs less than merging half the work.
+ */
 function saysFinished(pull, handover) {
   const inPull = judgedIn(pull.body);
-  return !pull.draft && inPull.length > 0 && [...inPull, ...judged(handover.body)].every(({ verdict }) => verdict === 'met');
+  if (pull.draft || inPull.length === 0 || inPull.some(({ verdict }) => verdict !== 'met')) return false;
+  if (judged(handover.body).length < inPull.length) return false;
+  return handover.body.split('\n').every((line) => {
+    // "**Left,** in order:" is a heading, and what follows its colon is not.
+    const rest = /^\*\*(?:criteria|rules|left|not on the branch)\b[^:]*:\**(.*)$/i.exec(line.trim())?.[1] ?? line;
+    return HARMLESS.some((pattern) => pattern.test(rest.trim()));
+  });
 }
 
 /** Tries to merge a PR. A failure goes on the PR, once per commit, so that its author and the next run both see it. */
@@ -53,7 +73,7 @@ function tryMerge(context, pull) {
     const failures = new Set(trustedComments(github, pull.number).flatMap((comment) => [...(comment.body ?? '').matchAll(/<!-- kit gate (\w+) -->/g)].map((match) => match[1])));
     if (!failures.has(pull.head.sha)) {
       failures.add(pull.head.sha);
-      github.post(`/issues/${pull.number}/comments`, { body: `${mark(pull.head.sha)}\n**\`kit gate\` failed, round ${failures.size} of ${ROUNDS}.** Fix it at its cause on this branch and push.\n\n~~~~\n${error.message}\n~~~~` });
+      github.post(`/issues/${pull.number}/comments`, { body: `${mark(pull.head.sha)}\n**\`kit gate\` failed, round ${failures.size} of ${ROUNDS}.** Fix it at its cause: on this branch, or in the PR's description if that is what it names.\n\n~~~~\n${error.message}\n~~~~` });
     }
     return { failed: error.message, round: failures.size };
   }
@@ -126,7 +146,7 @@ function pass(context) {
       return true;
     } else {
       // Merged by hand, or by a run that stopped before it closed the issue. One that was reopened is wanted again.
-      const already = session.type === 'build' && pullsFor(mergedPulls, number).at(-1);
+      const already = session.type === 'build' && lastMerged(mergedPulls, number);
       if (already && github.get(`/issues/${number}`).state_reason !== 'reopened') {
         closeIssue(github, number);
         console.log(`closed: ${about}, built by PR #${already.number}`);

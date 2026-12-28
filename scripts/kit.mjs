@@ -29,7 +29,7 @@ const COMMANDS = {
   flow: [flow, '<folder | plan issue> [--out <file>]', "Check a plan's flow and draw it as a page", { out: value }],
   next: [next, '<plan issue>', "Find what a plan can start next and what blocks the rest", {}],
   advance: [advance, '<plan issue> [--working <sub-issues>] [--branch <branch>] [--skill <worker skill>]', 'Merge what passes, close what is done, and say which sessions to start', { working: value, branch: value, skill: value }],
-  gate: [gate, '<pr> [--merge]', 'Check a PR as merged; with --merge, merge it and close its issues', { merge: flag }],
+  gate: [gate, '<pr> [--merge]', 'Check a PR as merged; with --merge, merge it and close its issues, or push a rebuild of the generated files it conflicts in', { merge: flag }],
   'final-pr': [finalPull, '<plan issue> [--branch <branch>]', "Draft a build's final PR from its merged PRs, and file its calls for the owner as an issue when there are over 20", { branch: value }],
   notes: [notes, '<plan issue> [--write <file | ->]', "Print an orchestrator's standing notes on a plan, or replace them", { write: value }],
   'close-issues': [closeIssues, '<pr>', 'Close the issues a merged PR names', {}],

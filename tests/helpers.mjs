@@ -111,7 +111,7 @@ export function fakeGitHub({ issues = [], pulls = [], subIssues = {}, checkRuns 
       Object.assign(pulls.find((candidate) => candidate.number === Number(number)), { state: 'closed', merged: true, merged_at: mergedAt() });
       return { merged: true };
     }],
-    ['GET', /^\/pulls\?state=(\w+)(?:&base=([^&]+))?/, ([wanted, base]) => pulls.filter((pull) => pull.state === wanted && (!base || pull.base.ref === decodeURIComponent(base)))],
+    ['GET', /^\/pulls\?state=(\w+)(?:&base=([^&]+))?/, ([wanted, base]) => pulls.filter((pull) => pull.state === wanted && (!base || pull.base.ref === decodeURIComponent(base))).toSorted((a, b) => b.number - a.number)], // newest first, as GitHub lists them
     ['GET', /^\/commits\/\w+\/check-runs/, () => ({ check_runs: checkRuns })],
     ['GET', /^\/actions\/runs\?head_sha=\w+/, () => ({ workflow_runs: workflowRuns })],
     ['GET', /^\/commits\/\w+\/status$/, () => ({ statuses: [] })],

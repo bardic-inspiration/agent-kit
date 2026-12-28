@@ -190,6 +190,20 @@ describe('kit advance', () => {
     assert.match(turn(), /^start: #104 Review both \(fix;/, 'one of two revisions is used');
   });
 
+  it('refuses a fix that would close its review, and names the PR that merged last', (t) => {
+    const { open, comment, turn, state } = plan(t, { closed: [101, 102, 103] });
+    comment(104, 'Verdict: fix', '2026-12-01T00:00:00Z');
+    open(4, 'Fixes #104: settles the findings.');
+    assert.match(turn(), /failed: PR #4 for #104 [\s\S]*#104 is a review, and closing it would leave these fixes unreviewed\. Say `Part of #104`/);
+    assert.equal(state(104), 'open');
+
+    const again = plan(t, { closed: [101, 102, 103] });
+    again.comment(104, 'Verdict: fix', '2026-12-01T00:00:00Z');
+    for (const [number, merged_at] of [[12, '2026-12-05T00:00:00Z'], [5, '2026-11-01T00:00:00Z']]) again.pulls.push(pull({ number, state: 'closed', merged_at, body: 'Closes #103', base }));
+    again.github.state.issues.get(103).closed_at = '2026-12-05T00:00:10Z';
+    assert.match(again.turn(), /PR #12 fixes it/);
+  });
+
   it('merges a finished PR in spite of a handover, and continues it when the gate fails', (t) => {
     const bodies = { 101: '## Acceptance criteria\n- [ ] It saves.\n- [ ] It loads.' };
     const finished = (Criteria, note, files) => {
@@ -199,10 +213,23 @@ describe('kit advance', () => {
       return built.turn();
     };
     const met = '- Met: it saves. `save.test.js`\n- Met: it loads. `load.test.js`';
-    assert.match(finished(met, 'Waits for the merge.'), /^merged: PR 1 /);
-    assert.match(finished(met, '- Not met: it loads.'), /^start: #101 Store/, 'the handover knows better');
-    assert.match(finished('- Met: it saves.\n- Not checked: it loads.', 'Half done.'), /^start: #101 Store/);
-    assert.match(finished(met, 'Waits for the merge.', { 'bad.txt': 'x' }), /^start: #101 Store [\s\S]*on the branch of PR #1\. `kit gate` has failed on that PR since/);
+    /** The form in the `handover` skill, filled in. */
+    const form = ({ criteria = met, run = '`npm test` passed at `abc1234`.', rules = '', left = '', other = ' none.' } = {}) =>
+      `**Branch:** \`feat/1\` at \`abc1234\`, into \`${BRANCH}\`. PR #1.\n\n**Last full test run:** ${run}\n\n**Criteria,** every one, in the issue's order:\n${criteria}\n\n**Rules** of the design that the work breaks, or that you haven't checked it against:${rules}\n\n**Left,** in order, starting with the next command:${left}\n\n**Not on the branch:**${other}`;
+    assert.match(finished(met, form()), /^merged: PR 1 /);
+    assert.match(finished(met, form(), { 'bad.txt': 'x' }), /^start: #101 Store [\s\S]*on the branch of PR #1\. `kit gate` has failed on that PR since/);
+    for (const [about, note, criteria = met] of [
+      ['only prose', 'Half done: the import path is not written.'],
+      ['one criterion not met', form({ criteria: '- Met: it saves.\n- Not met: it loads.' })],
+      ['one criterion left out', form({ criteria: '- Met: it saves.' })],
+      ['the old form', form({ criteria: `${met}\n- It loads: not met.` })],
+      ['no bullet', form({ criteria: `${met}\nNot met: it loads.` })],
+      ['a failed run', form({ run: '`npm test` passed at `abc1234`, but `load.test.js` fails now.' })],
+      ['a broken rule', form({ rules: '\n- Saves are written twice.' })],
+      ['work left', form({ left: '\n1. Write the import.' })],
+      ['something the branch does not show', form({ other: ' I suspect the cache.' })],
+      ['a PR that is not finished', form(), '- Met: it saves.\n- Not checked: it loads.'],
+    ]) assert.match(finished(criteria, note), /^start: #101 Store/, about);
   });
 
   it('runs a task past the 100 sub-issues GitHub allows, and names a part of the plan in no session', (t) => {

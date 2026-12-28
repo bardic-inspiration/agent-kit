@@ -1,19 +1,35 @@
 // PreToolUse (Claude/Codex): a review session changes nothing, so its `git commit` and `git push` are
 // refused. It holds a reviewer to its job when a prompt says otherwise. It is no sandbox: a command
-// that hides the call, in a script or behind `bash -c`, gets through.
+// that hides the call, in a script or a string that a shell runs, gets through.
 import { existsSync } from 'node:fs';
 import { roleOf } from './context.mjs';
 import { runHook, transcriptPath } from './input.mjs';
 
-/** The command without what it only quotes: a report that mentions `git push` is no push. */
+/** The command without what it only quotes, because a report that mentions `git push` is no push. What `$(...)` runs inside double quotes stays. */
 const withoutQuotes = (command) =>
   command
-    .replace(/<<-?\s*(["']?)(\w+)\1([^\n]*)\n[\s\S]*?\n\s*\2(?=\n|$)/g, '$3')
-    .replace(/"(?:[^"\\]|\\[\s\S])*"|'[^']*'/g, '""');
+    .replace(/<<-?\s*(["']?)([^\s"'<>|;&()]+)\1([^\n]*)\n[\s\S]*?\n\s*\2(?=\n|\)|$)/g, '$3')
+    .replace(/\\\n/g, ' ')
+    .replace(/"((?:[^"\\]|\\[\s\S])*)"|'[^']*'/g, (_, double = '') => `"" ${(double.match(/\$\([^()]*\)/g) ?? []).join(' ')}`);
 
-const WRITES = /(?:^|[\n;&|(`]|\b(?:then|do|else)\s)\s*(?:\w+=\S*\s+)*git(?:\s+-[Cc]\s+\S+|\s+--?[\w-]+(?:=\S+)?)*\s+(commit|push)(?![\w-])/;
+/** Words that come before a command and run it, or start a block of them. */
+const LEADS = new Set(['if', 'then', 'elif', 'else', 'while', 'until', 'do', '!', '{', 'time', 'command', 'exec', 'nohup', 'env', 'sudo', 'timeout', 'xargs']);
+/** Git's own options that take their value as the next word. */
+const VALUED = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path']);
 
-const writeIn = (command) => WRITES.exec(withoutQuotes(command))?.[1];
+/** `commit` or `push`, if one of the simple commands in a line is that. */
+function writeIn(command) {
+  for (const part of withoutQuotes(command).split(/[\n;&|()`]+/)) {
+    const words = part.trim().split(/\s+/);
+    let at = 0;
+    while (at < words.length && (LEADS.has(words[at]) || /^\w+=/.test(words[at]) || (at > 0 && /^(?:-.*|\d+(?:\.\d+)?[smhd]?)$/.test(words[at])))) at += 1;
+    if (!/(?:^|[\\/])git(?:\.exe)?$/.test(words[at] ?? '')) continue;
+    at += 1;
+    while (words[at]?.startsWith('-')) at += VALUED.has(words[at]) ? 2 : 1;
+    if (['commit', 'push'].includes(words[at])) return words[at];
+  }
+  return undefined;
+}
 
 runHook(({ event }) => {
   const write = writeIn(event.tool_input?.command ?? '');

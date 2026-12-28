@@ -40,7 +40,8 @@ export function roleIn(prompt) {
   const word = /^kit-role:[ \t]*([\w-]+)\s*$/m.exec(prompt ?? '')?.[1];
   if (!word) return null;
   if (/^review/i.test(word)) return { role: 'review' };
-  return ['worker', 'orchestrator'].includes(word) ? { role: word } : { role: 'worker', unknown: word };
+  const role = word.toLowerCase();
+  return ['worker', 'orchestrator'].includes(role) ? { role } : { role: 'worker', unknown: word };
 }
 
 const startOf = (path) => entries(readPart(path, 512 * 1024, 'start'));

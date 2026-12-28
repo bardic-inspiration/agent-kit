@@ -11,6 +11,9 @@ const isOpen = (issue) => issue.state === 'open';
 /** The PRs that are for an issue: they close it or, for a review's fixes, say they are part of it. */
 export const pullsFor = (pulls, number) => pulls.filter((pull) => namedIssues(pull.body ?? '').includes(Number(number)));
 
+/** The PR for an issue that merged last. GitHub lists the newest first, but by when each was opened. */
+export const lastMerged = (merged, number) => pullsFor(merged, number).toSorted((a, b) => a.merged_at.localeCompare(b.merged_at)).at(-1);
+
 /** An issue, or undefined when there is none with that number. */
 function findIssue(github, number) {
   try {
@@ -22,22 +25,36 @@ function findIssue(github, number) {
 }
 
 /**
- * A plan's flow, if its issue holds one, with what GitHub says blocks what, and where each session
- * stands. Its tasks are the plan's sub-issues and, because GitHub allows 100 of those, any other issue
- * that the flow lists and that says it is part of the plan. `strangers` are part of it by one of those
- * signs, and in no session.
+ * The tasks of a plan with a flow: its sub-issues and, because GitHub allows 100 of those, any other
+ * issue that the flow lists and that says it is part of the plan. `strangers` are part of it by one of
+ * those signs, and in no session.
  */
+function flowTasks(github, parent, children, sessions) {
+  const isPart = (issue) => !issue.pull_request && partOf(issue.body ?? '').includes(Number(parent));
+  const isChild = (number) => children.some((task) => task.number === Number(number));
+  const openParts = github.list('/issues?state=open').filter((issue) => isPart(issue) && !isChild(issue.number));
+  const beyond = Object.keys(sessions).filter((key) => !isChild(key)).map((key) => openParts.find((issue) => String(issue.number) === key) ?? findIssue(github, key));
+  return {
+    tasks: [...children, ...beyond.filter((issue) => issue && isPart(issue))],
+    strangers: [...children, ...openParts.filter(isTrusted)].filter((task) => isOpen(task) && !(task.number in sessions)),
+  };
+}
+
+/** Every task of a plan, with a flow or without. */
+export function planTasks(github, parent) {
+  const children = subIssues(github, parent);
+  const text = flowText(github.get(`/issues/${parent}`).body);
+  return text === undefined ? children : flowTasks(github, parent, children, parseFlow(text, `#${parent}`, { filed: true }).sessions).tasks;
+}
+
+/** A plan's flow, if its issue holds one, with what GitHub says blocks what, and where each session stands. */
 export function planFlow(github, parent, children = subIssues(github, parent), plan = github.get(`/issues/${parent}`)) {
   const text = flowText(plan.body);
   if (text === undefined) return null;
   const where = `#${parent}`;
   const block = parseFlow(text, where, { filed: true });
   const keys = Object.keys(block.sessions);
-  const isPart = (issue) => !issue.pull_request && partOf(issue.body ?? '').includes(Number(parent));
-  const isChild = (number) => children.some((task) => task.number === Number(number));
-  const openParts = github.list('/issues?state=open').filter((issue) => isPart(issue) && !isChild(issue.number));
-  const beyond = keys.filter((key) => !isChild(key)).map((key) => openParts.find((issue) => String(issue.number) === key) ?? findIssue(github, key));
-  const tasks = [...children, ...beyond.filter((issue) => issue && isPart(issue))];
+  const { tasks, strangers } = flowTasks(github, parent, children, block.sessions);
   const missing = keys.filter((key) => !tasks.some((task) => String(task.number) === key));
   if (missing.length > 0) throw new KitError(`The flow in ${where} names ${missing.map((key) => `#${key}`).join(', ')}, which ${missing.length > 1 ? "aren't sub-issues of it and don't" : "isn't a sub-issue of it and doesn't"} say "Part of ${where}".`);
 
@@ -57,7 +74,7 @@ export function planFlow(github, parent, children = subIssues(github, parent), p
     tasks,
     sessions: resolved,
     states: statesOf(resolved, new Set(tasks.filter((task) => !isOpen(task)).map((task) => String(task.number)))),
-    strangers: [...children, ...openParts.filter(isTrusted)].filter((task) => isOpen(task) && !(task.number in block.sessions)),
+    strangers,
   };
 }
 
@@ -123,7 +140,7 @@ export function reviewStands(session, comments, merged, sessions = []) {
   const before = ancestors(Object.fromEntries(sessions.map(({ key, needs }) => [key, needs])))[session.key] ?? new Set();
   const fixes = [
     ...pullsFor(merged, session.key).map((pull) => ({ at: pull.merged_at, pull })),
-    ...sessions.filter(({ key, closedAt }) => before.has(key) && closedAt > verdicts[0].at).map(({ key, closedAt }) => ({ at: closedAt, key, pull: pullsFor(merged, key).at(-1) })),
+    ...sessions.filter(({ key, closedAt }) => before.has(key) && closedAt > verdicts[0].at).map(({ key, closedAt }) => ({ at: closedAt, key, pull: lastMerged(merged, key) })),
   ];
   const since = fixes.filter(({ at }) => at > verdict.at);
   const rounds = verdicts.filter(({ said, at }, index) => said === 'fix' && fixes.some((fix) => fix.at > at && !(fix.at >= verdicts[index + 1]?.at))).length;

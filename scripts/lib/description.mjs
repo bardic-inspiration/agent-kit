@@ -40,17 +40,39 @@ export function namedIssues(body) {
   return closed.length > 0 ? closed : partOf(body);
 }
 
-/** The checkboxes under a heading of an issue, such as a task's acceptance criteria. `heading` is a pattern. */
-export const checklist = (body, heading) =>
-  sections(body ?? '')
-    .filter((section) => heading.test(section.heading))
-    .flatMap(({ text }) => [...withoutComments(text).matchAll(/^[-*] \[[ xX]\] +(.+)$/gm)].map((match) => match[1].trim()));
-export const ACCEPTANCE = /^acceptance criteria\b/i;
-export const DONE_WHEN = /^done\b|\bdone means\b|^definition of done\b/i;
+/** The text under the first heading of an issue that matches, at whatever level it is, down to the next one of that level. */
+function under(body, heading) {
+  const lines = [];
+  let level = 0;
+  let fence = null;
+  for (const line of withoutComments((body ?? '').replaceAll('\r\n', '\n')).split('\n')) {
+    const mark = /^(```|~~~)/.exec(line)?.[1];
+    if (mark) fence = fence === null ? mark : fence === mark ? null : fence;
+    const [, marks, text] = (fence === null && !mark && /^(#{1,6})\s+(.+?)[\s:#]*$/.exec(line)) || [];
+    if (marks && level > 0 && marks.length <= level) break;
+    if (marks && level === 0 && heading.test(text)) level = marks.length;
+    else if (level > 0 && fence === null && !mark) lines.push(line);
+  }
+  return lines;
+}
 
-/** The criteria a text judges: list items that start "Met:", "Not met:" or "Not checked:". */
+/** The items listed under a heading of an issue, such as a task's acceptance criteria. Items under an item are its details. */
+export function checklist(body, heading) {
+  const items = under(body, heading).flatMap((line) => {
+    const [, indent, box, text] = /^(\s*)(?:[-*+]|\d+[.)])\s+(\[[ xX]\]\s+)?(\S.*)$/.exec(line) ?? [];
+    return text ? [{ depth: indent.length, box: Boolean(box), text: text.trim() }] : [];
+  });
+  // Where some have a checkbox, the rest are remarks.
+  const listed = items.some(({ box }) => box) ? items.filter(({ box }) => box) : items;
+  const top = Math.min(...listed.map(({ depth }) => depth));
+  return listed.filter(({ depth }) => depth === top).map(({ text }) => text);
+}
+export const ACCEPTANCE = /^acceptance criteria\b/i;
+export const DONE_WHEN = /^done(?: when)?$|\bdone["”]? means$|^definition of done$/i;
+
+/** The criteria a text judges: list items that start "Met:", "Not met:" or "Not checked:". Items under an item are its details. */
 export const judged = (text) =>
-  [...withoutComments(text ?? '').matchAll(/^\s*[-*] +(?:\[[ xX]\] +)?(\**(met|not met|not checked)\**\s*:.*)$/gim)].map((match) => ({ line: match[1].trim(), verdict: match[2].toLowerCase() }));
+  [...withoutComments(text ?? '').matchAll(/^(?:[-*+]|\d+[.)]) +(?:\[[ xX]\] +)?(\**(met|not met|not checked)\**\s*:.*)$/gim)].map((match) => ({ line: match[1].trim(), verdict: match[2].toLowerCase() }));
 export const judgedIn = (body) => judged(sectionText(body ?? '', 'Criteria'));
 
 /** Everything wrong with a PR's title and description for its kind. An empty list passes. */

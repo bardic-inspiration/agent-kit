@@ -62,7 +62,7 @@ The first two sections are for the owner, who reads them on a phone and doesn't 
 
 The rest is for the sessions that come after: a complete **Summary**, and **Testing**. CI fails a PR that lacks any of them.
 
-In a build, **Criteria** says of each thing the task asked for whether it is met, not met or not checked. The gate wants every one answered and passes one that isn't met, because what matters is that it shows. `kit final-pr` gathers those for the owner.
+In a build, **Criteria** says of each thing the task asked for whether it is met, not met or not checked. The gate counts the answers and passes one that isn't met, because what matters is that it shows. Whether an answer is true is for a review to say. `kit final-pr` gathers those for the owner.
 
 ## Sessions
 
@@ -80,7 +80,7 @@ In a build, **Criteria** says of each thing the task asked for whether it is met
 | How a PR into `main` merges, no force push, required checks | GitHub ruleset | Everyone |
 | Title, description, allowed paths, no spikes | The kit's workflow in CI | Everyone |
 | Step PRs squash, only after the full gate, and name their task | `kit gate --merge` | Sentinel |
-| Every criterion of a task is answered | `kit gate` | Sentinel |
+| A step PR has as many answers as its task has criteria | `kit gate` | Sentinel |
 | A review session commits and pushes nothing | Plugin hook | Claude Code and Codex, where hooks are allowed |
 | Context budget, quick checks, session setup | Plugin hooks | Hosts that deliver [compatible events](#session-hooks) and allow the hooks |
 | Everything else | Prose in a skill or `AGENTS.md` | Agents that read it |
@@ -93,7 +93,7 @@ Only the stamp runs without a project policy. Inspect the repository and its pol
 
 - **Startup.** Check the branch against the intended remote base. Inspect the environment's setup log or dependencies before running missing policy setup steps. Claude remote sessions keep their automatic setup; Antigravity Remote Agents runs `<repo>/.agents/environment.json` natively. Codex and local Antigravity may already be provisioned, so setup runs automatically only if the launcher supplies `AGENT_KIT_SETUP=needed` to the hook. Use `ready` to skip setup on those hosts. Antigravity formats `SessionStart` output as `injectSteps`. A successful setup is remembered for the latest session ID and commands in this worktree. A failure is reported and can be retried.
 - **Context.** Start a bounded session with `kit-role: worker`, `kit-role: review` or `kit-role: orchestrator` on its own line in the first user message. Any word that starts with "review" is a review. Another word the hook doesn't know counts as a worker, and the session is told so once. A session with no such line that runs `kit advance` is an orchestrator, with the policy's `orchestratorBudget`. After Bash calls (`PostToolUse`), or before model turns in Antigravity (`PreInvocation`), the hook samples Claude message usage or Codex rollout events. For Codex it uses the last call and caps the budget at 75% of a reported context window, reserving a quarter for finishing and handover. In Antigravity, transcript parsing is not wired yet (tracked in `#9`), so it falls back to a one-time `lastUserInput` reminder when the transcript is missing or unread. This estimate cannot predict compaction. Missing transcripts, an unreadable first prompt or different event formats can leave the hook silent. Check available space at every milestone and before long logs. If unknown, work one small section at a time, keep a checkpoint and hand over before starting a section that might overflow. A Claude session gets no notice until its first usage is recorded. Workers and reviewers both hand over in a comment on their issue, because `kit advance` reads nothing else; a reviewer does so without committing or pushing.
-- **Reviews.** Before a Bash call in a review session or its subagents, `git commit` and `git push` are refused (`PreToolUse` on Claude Code and Codex, not registered for Antigravity). This holds a reviewer to its job. It isn't a sandbox: a call hidden in a script gets through. Without the hook, keep reviews read-only by instruction.
+- **Reviews.** Before a Bash call in a review session or its subagents, `git commit` and `git push` are refused (`PreToolUse` on Claude Code and Codex, not registered for Antigravity). This holds a reviewer to its job. It isn't a sandbox: a call inside a script, or in a string that a shell runs, gets through. Without the hook, keep reviews read-only by instruction.
 - **Stop.** Run the policy's quick checks manually before stopping if delivery is uncertain. Fix failures and rerun, or report the blocker. The hook skips a retry marked `stop_hook_active` (or `continuationActive`, and ignores non-`NO_TOOL_CALL` terminations in Antigravity). Without that flag it requests a correction once per unchanged failing snapshot (`decision: "block"` on Claude/Codex, `decision: "continue"` on Antigravity). A successful check is reused until work changes. Always run full verification before pushing.
 
 ## One task in Codex

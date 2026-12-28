@@ -22,6 +22,8 @@ function stepProblems(github, pull) {
   const sessions = text === undefined ? undefined : parseFlow(text, `#${plan}`, { filed: true }).sessions;
   const children = subIssues(github, plan);
   const closes = closedIssues(pull.body);
+  const closedReviews = closes.filter((number) => sessions?.[number]?.type === 'review');
+  if (closedReviews.length > 0) return [`${closedReviews.map((number) => `#${number}`).join(', ')} is a review, and closing it would leave these fixes unreviewed. Say \`Part of #${closedReviews[0]}\` in place of \`Closes\`.`];
   // Past GitHub's limit on sub-issues a task is one the flow lists and that says it is part of the plan.
   const listed = (number) => {
     const issue = sessions && number in sessions ? github.get(`/issues/${number}`) : null;

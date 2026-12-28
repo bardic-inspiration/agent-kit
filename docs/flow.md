@@ -49,7 +49,7 @@ Every session is a sub-issue of the plan, and is done when that issue is closed.
 
 `needs` can't go in a circle. Going back after a review is the review's `revise`: its findings go to a fresh session that fixes them in one PR, which says `Part of #` the review's issue. Then a fresh reviewer checks that fix alone. That ends when a review finds nothing to fix or the revisions are used up, and what is left goes to the owner. A review always has the last word, so `1` means review, fix, and a review of the fix.
 
-Findings that don't fit one PR become tasks of the plan that the review waits for. `kit file-plan <folder> --plan <plan> --before <review>` files them, adds them to the flow and sets the links. Once they are closed the review runs again, on what they changed, and they count as one revision.
+Findings that don't fit one PR become tasks of the plan that the review waits for. `kit file-plan <folder> --plan <plan> --before <review>` files them, adds them to the flow and sets the links. Here a draft may say `Depends on: #T1`, which becomes a "blocked by" link: fixes that touch the same code run one after another that way, and the rest side by side. Once they are closed the review runs again, on what they changed, and they count as one revision.
 
 A flow ends in one review that everything leads to. The final PR follows it.
 

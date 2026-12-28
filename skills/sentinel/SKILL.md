@@ -38,7 +38,7 @@ The orchestrator of a plan. `kit advance` does the bookkeeping: it merges, close
    |---|---|
    | `merged`, `closed`, `working`, `waiting`, `blocked` | Nothing. |
    | `start` | Start a session with the model, effort and prompt printed. Add to the prompt what you know that it needs. If its last session is only idle, message that one instead. If it continues a handover, start it as [`handover`](../handover/SKILL.md#starting-the-next-session) says. For a fix of more than about ten findings, see [below](#more-findings-than-one-pr-holds). |
-   | `failed` | The gate's output is on the PR. Tell its session to fix it, or start one if it is gone. |
+   | `failed` | The gate's output is on the PR, and may ask for a change to the description alone. Tell its session to fix it, or start one if it is gone. |
    | `stuck` | Three commits failed the gate. Read why. Start one fresh session with your own diagnosis if you have one; otherwise leave it for the owner. |
    | `error` | GitHub or the command failed, not the PR. Try again at the next check. |
    | `owner` | Only the owner can do this. Put it in your report. |
@@ -60,7 +60,7 @@ The orchestrator of a plan. `kit advance` does the bookkeeping: it merges, close
 
 ## More findings than one PR holds
 
-A review with more than about ten findings isn't fixed in one PR. In place of the `start` line for its fix, draft the findings as tasks, grouped by the code they touch, each with its findings as acceptance criteria. File them before the review: `kit file-plan <folder> --plan <plan> --before <review issue>`, where the review of a plan with no flow is the plan itself. `kit advance` builds them, and then starts a review of what they changed.
+A review with more than about ten findings isn't fixed in one PR. In place of the `start` line for its fix, draft the findings as tasks in a new folder, grouped by the code they touch, each with its findings as acceptance criteria. Where two still touch the same files, give the later one a line `Depends on: #T1`. File them before the review: `kit file-plan <folder> --plan <plan> --before <review issue>`, where the review of a plan with no flow is the plan itself. `kit advance` builds them, and then starts a review of what they changed.
 
 ## Usage limits
 

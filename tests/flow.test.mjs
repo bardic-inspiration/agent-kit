@@ -131,8 +131,27 @@ describe('kit file-plan with a flow', () => {
     assert.match(body, /^Start with #101\.\n\n## Flow\n/);
     assert.deepEqual(JSON.parse(flowText(body)).sessions[106], {});
     assert.match(printed(() => next({ args: ['100'], github })).text, /^ready: #105 Fix the import .*\nwaiting: #104 Review both, for #105, #106\nwaiting: #106 Fix the list, for #105\n/);
+    const { calls } = github.state;
+    const writes = () => calls.filter(({ method }) => method !== 'GET').length;
+    const before = writes();
     assert.match(more('102').error.message, /#102 isn't a review in the flow of #100/);
+    close(105);
+    assert.match(more('104').error.message, /T1 was filed as #105, which is closed\. Put new drafts in a new folder/);
+    assert.equal(writes(), before + 1, 'nothing but the close above');
     assert.match(printed(() => filePlan({ args: [folder], options: { before: '104' }, github })).error.message, /goes with --plan/);
+  });
+  it('checks that new tasks fit a plan with no flow before it files one of them', (t) => {
+    const folder = tempFolder(t);
+    write(folder, { 'T1.md': '# One\n\nPart of #PLAN.', 'T2.md': '# Two\n\nPart of #PLAN.' });
+    const children = Array.from({ length: 99 }, (_, index) => ({ number: 500 + index, title: 'Old' }));
+    const github = fakeGitHub({ issues: [{ number: 43 }, ...children], subIssues: { 43: children.map(({ number }) => number) } });
+    const says = (options) => printed(() => filePlan({ args: [folder], options: { plan: '43', ...options }, github })).error?.message;
+    for (const options of [{}, { 'dry-run': true }]) assert.match(says(options), /#43 has 99, and no flow that could list 2 more/);
+    github.state.subIssues[43].pop();
+    assert.match(says({ before: '777' }), /its one review is its own\. Pass --before 43/);
+    assert.equal(github.state.calls.some(({ method }) => method !== 'GET'), false);
+    assert.equal(says({ before: '43' }), undefined);
+    assert.equal(github.state.subIssues[43].length, SUB_ISSUE_LIMIT);
   });
   it('files a plan past the sub-issues GitHub allows, with the rest in its flow', (t) => {
     const count = SUB_ISSUE_LIMIT + 2;

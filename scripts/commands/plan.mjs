@@ -86,7 +86,10 @@ function fileCalls(github, plan, entries) {
   const old = github.list(`/issues?state=all&labels=${OWNER_LABEL}`).find((issue) => issue.body?.startsWith(mark(1)));
   const body = `${mark(1)}\n${parts[0]}`;
   const issue = old ? github.patch(`/issues/${old.number}`, { body }) : github.post('/issues', { title: `For the owner: every call of plan #${plan.number}`, body, labels: [OWNER_LABEL] });
-  parts.slice(1).forEach((part, index) => keepComment(github, issue.number, mark(index + 2), part));
+  const comments = github.list(`/issues/${issue.number}/comments`);
+  // A list that has shrunk since would otherwise leave its old end behind.
+  while (keptComment(comments, mark(parts.length + 1))) parts.push('Nothing is left in this part.');
+  parts.slice(1).forEach((part, index) => keepComment(github, issue.number, mark(index + 2), part, comments));
   return issue.number;
 }
 

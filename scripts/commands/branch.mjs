@@ -2,7 +2,7 @@ import { loadPolicy } from '../lib/policy.mjs';
 import { KitError } from '../lib/errors.mjs';
 import { connect } from '../lib/github.mjs';
 import { linkedCommits } from '../lib/permalinks.mjs';
-import { subIssues } from '../lib/plan-issue.mjs';
+import { planTasks } from '../lib/run.mjs';
 import { gitIn } from '../lib/shell.mjs';
 
 export const slugify = (text, words = 5) =>
@@ -18,7 +18,7 @@ export const slugify = (text, words = 5) =>
 
 /** A build that starts before its spec has merged gives its workers no spec to read. */
 function requireSpec(github, plan, base) {
-  const bodies = [github.get(`/issues/${plan}`), ...subIssues(github, plan)].map((issue) => issue.body);
+  const bodies = [github.get(`/issues/${plan}`), ...planTasks(github, plan)].map((issue) => issue.body);
   for (const commit of linkedCommits(bodies, github.slug)) {
     const { status } = github.get(`/compare/${commit}...${encodeURIComponent(base)}`);
     if (!['ahead', 'identical'].includes(status)) {
