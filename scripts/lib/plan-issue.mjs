@@ -1,6 +1,9 @@
 // A plan as GitHub holds it: a parent issue whose sub-issues are its tasks, in build order.
 import { closedIssues } from './description.mjs';
 
+/** The most sub-issues GitHub gives one issue. A plan past it needs a flow, which can list the rest. */
+export const SUB_ISSUE_LIMIT = 100;
+
 /** The issues a task's body says it depends on: every number on its "Depends on" line. */
 export const dependencies = (body) => {
   const line = /^.*\bdepends on\b:?(.*)$/im.exec(body ?? '')?.[1] ?? '';
@@ -24,4 +27,12 @@ export function closeLinkedIssues(github, pull) {
     closed.push(number);
   }
   return closed;
+}
+
+/** A comment the kit keeps up to date: found again by the mark it starts with, and written over. */
+export const keptComment = (comments, mark) => comments.find((comment) => comment.body?.startsWith(mark));
+export function keepComment(github, number, mark, text, comments = github.list(`/issues/${number}/comments`)) {
+  const body = `${mark}\n${text}`;
+  const old = keptComment(comments, mark);
+  return old ? github.patch(`/issues/comments/${old.id}`, { body }) : github.post(`/issues/${number}/comments`, { body });
 }

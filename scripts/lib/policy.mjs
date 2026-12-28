@@ -4,6 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { KitError } from './errors.mjs';
+import { DEFAULT_LEVEL, LEVELS } from './flow.mjs';
 import { matchesAny } from './globs.mjs';
 
 export const POLICY_PATH = '.agents/kit.json';
@@ -82,13 +83,18 @@ const DEFAULTS = {
     max: 72,
   },
   requiredChecks: [],
+  checksInCI: [],
+  generated: { paths: [], rebuild: [] },
   strictChecks: true,
+  reviewLevel: DEFAULT_LEVEL,
   budget: 500_000,
+  orchestratorBudget: 300_000,
   cleanup: { branches: ['spike/**', '**/*-screenshots'], days: 14 },
 };
 
 const KIND_KEYS = ['about', 'head', 'title', 'base', 'merge', 'agentMerge', 'titlePattern', 'sections', 'paths', 'checks'];
-const LISTS = ['setup', 'checks', 'docsChecks', 'quickChecks', 'requiredChecks'];
+const LISTS = ['setup', 'checks', 'docsChecks', 'quickChecks', 'requiredChecks', 'checksInCI'];
+const GENERATED_KEYS = Object.keys(DEFAULTS.generated);
 const asList = (value) => (typeof value === 'string' ? [value] : value);
 
 /** Every problem in a policy file as written, in words that say how to fix it. */
@@ -102,7 +108,15 @@ export function policyProblems(raw) {
   for (const key of LISTS) {
     if (key in raw && !isStrings(raw[key])) problems.push(`"${key}" must be a string or a list of strings.`);
   }
-  if ('budget' in raw && !(Number.isInteger(raw.budget) && raw.budget > 0)) problems.push('"budget" must be a whole number of tokens.');
+  for (const key of ['budget', 'orchestratorBudget']) {
+    if (key in raw && !(Number.isInteger(raw[key]) && raw[key] > 0)) problems.push(`"${key}" must be a whole number of tokens.`);
+  }
+  if ('reviewLevel' in raw && !Object.hasOwn(LEVELS, raw.reviewLevel)) problems.push(`"reviewLevel" must be one of ${Object.keys(LEVELS).join(', ')}.`);
+  if ('generated' in raw) {
+    const { generated } = raw;
+    if (typeof generated !== 'object' || generated === null || !isStrings(generated.paths) || !isStrings(generated.rebuild ?? [])) problems.push('"generated" must be an object with "paths" and, if a command writes them, "rebuild".');
+    else for (const key of Object.keys(generated)) if (!GENERATED_KEYS.includes(key)) problems.push(`Unknown key "${key}" in "generated". Known keys: ${GENERATED_KEYS.join(', ')}.`);
+  }
   for (const [name, kind] of Object.entries(raw.kinds ?? {})) {
     for (const key of Object.keys(kind)) {
       if (!KIND_KEYS.includes(key)) problems.push(`Unknown key "${key}" in kind "${name}". Known keys: ${KIND_KEYS.join(', ')}.`);
@@ -130,8 +144,9 @@ export function resolvePolicy(raw = {}) {
   if (problems.length > 0) throw new KitError(`${POLICY_PATH} is not valid:\n${problems.map((p) => `  ${p}`).join('\n')}`);
 
   const policy = { ...DEFAULTS, ...raw };
-  for (const key of ['docs', 'title', 'cleanup']) policy[key] = { ...DEFAULTS[key], ...raw[key] };
+  for (const key of ['docs', 'title', 'cleanup', 'generated']) policy[key] = { ...DEFAULTS[key], ...raw[key] };
   for (const key of LISTS) policy[key] = asList(policy[key]);
+  for (const key of GENERATED_KEYS) policy.generated[key] = asList(policy.generated[key]);
 
   // A repo's own kinds go before the ones that match on the base alone, which would claim every PR.
   const own = Object.entries(raw.kinds ?? {});

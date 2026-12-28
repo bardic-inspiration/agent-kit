@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { closedIssues, descriptionProblems, sectionText } from '../scripts/lib/description.mjs';
+import { ACCEPTANCE, checklist, closedIssues, descriptionProblems, DONE_WHEN, sectionText } from '../scripts/lib/description.mjs';
 import { classify, resolvePolicy } from '../scripts/lib/policy.mjs';
 import { description } from './helpers.mjs';
 
@@ -50,4 +50,23 @@ it('reads "None" as an empty section', () => {
   assert.equal(sectionText(description({ 'For the owner': 'None.' }), 'For the owner'), '');
   assert.equal(sectionText(description({ 'For the owner': '- none' }), 'for the owner'), '');
   assert.equal(sectionText(description({ 'For the owner': '- None of the icons changed.' }), 'For the owner'), '- None of the icons changed.');
+});
+
+it("reads an issue's criteria however they are listed", () => {
+  const two = ['It saves.', 'It loads `x`.'];
+  for (const [about, list] of [
+    ['checkboxes', '- [ ] It saves.\n- [x] It loads `x`.'],
+    ['bullets', '* It saves.\n* It loads `x`.'],
+    ['numbers', '1. It saves.\n2. It loads `x`.'],
+    ['indented', '  - [ ] It saves.\n  - [ ] It loads `x`.'],
+    ['with details and remarks', 'In order:\n\n- [ ] It saves.\n  - [ ] Even twice.\n- [ ] It loads `x`.\n\n- A remark.'],
+    ['in parts', '#### Saving\n- [ ] It saves.\n#### Loading\n- [ ] It loads `x`.'],
+    ['beside code', '- [ ] It saves.\n```md\n- [ ] Not this.\n## Nor this\n```\n- [ ] It loads `x`.'],
+  ]) {
+    for (const level of ['##', '###']) assert.deepEqual(checklist(`Goal.\n\n${level} Acceptance criteria:\n${list}\n\n${level} Out of scope\n- [ ] Not this.`, ACCEPTANCE), two, about);
+  }
+  assert.deepEqual(checklist('Nothing listed.', ACCEPTANCE), []);
+  for (const aside of ['Notes:', '**Out of scope:**', '### Out of scope', '* * *']) assert.deepEqual(checklist(`## Acceptance criteria\n- It saves.\n- It loads \`x\`.\n\n${aside}\n${aside.startsWith('* *') ? '' : '- Not this.'}`, ACCEPTANCE), two, aside);
+  const done = (heading) => checklist(`## Done so far\n- One.\n\n## ${heading}\n- [ ] Saves load.`, DONE_WHEN);
+  for (const heading of ['Done when', 'Done', 'What "done" means', 'Definition of done', 'Done when all of these hold', 'Definition of done (all of it)']) assert.deepEqual(done(heading), ['Saves load.'], heading);
 });

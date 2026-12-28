@@ -27,6 +27,8 @@ Skip this when the goal adds something and replaces nothing. Otherwise give each
 
 Collect the choices the goal leaves open. Ask the owner about those on the repo's stop list, and about anything that touches an invariant or a public contract, one question per message. Decide the rest yourself and mark each in the spec with `Why:` and that the call was yours, so that it can be found and reversed.
 
+A promise that something will keep working as it is, such as an old version or format, is one of these choices, even when the spec already makes it. Ask the owner who depends on it before any task is held to it.
+
 Done when every choice is decided or is an open question in the spec that no task depends on.
 
 ## 4. Write the design
@@ -43,23 +45,27 @@ Tasks point at the spec and never restate it. Commit and push the branch before 
 ## 5. Divide
 
 - **One task is one PR** that leaves the branch working, with its part of the design moved from the spec into `docs/`.
-- **Size each for one session.** Stay below the project budget and the available space before compaction, including research, verification and handover. Use 200k tokens only as an upper planning estimate when that fits. With unknown limits, split at the smallest independently testable change. A change that touches every ruleset, every page or every doc is several tasks, split by what it touches.
+- **Size each for one session.** Stay below the project budget and the available space before compaction, including research, verification and handover. Use 200k tokens only as an upper planning estimate when that fits. With unknown limits, split at the smallest independently testable change. A change that touches every ruleset, every page or every doc is several tasks, split by what it touches. Where a task is a list, count it, and split above what one session has built before.
 - **A task depends on another only when it uses what that one builds.** Foundations first, then their consumers, then cleanup. Among equals, lowest risk first.
 - **Run in order, or as a flow.** Tasks run one at a time by default. Write a [flow](../../docs/flow.md) when tasks can run side by side, a review is worth having before the end, or a task needs a different agent.
 
+**Set the review level** by what a mistake would cost: `light` for small changes that are easy to see and to undo, such as visual fixes; `thorough` for what other work is built on, or what is complex or costly to get wrong, such as the core of an engine or a saved format; `standard` for the rest. [Review levels](../../docs/process.md#review-levels) says what each does. Use the owner's choice if they made one. Otherwise propose one with its reason, and leave the line out when it is the repo's own. Where one part of the plan matters more than the rest, write a flow and give that part a review with a `level` of its own.
+
 For a flow, sketch `flow.json` before any task's body, with a title per session, and draw it with `kit flow <folder>`:
 
-- **Split where nothing is shared.** Sessions that can run at the same time change different files. Where two would edit the same one, move that edit into the foundation before them or the session that joins them.
+- **Split where nothing is shared.** Sessions that can run at the same time change different files. Where two would edit the same one, move that edit into the foundation before them or the session that joins them. A file that every lane regenerates is shared too: leave it to one session after the lanes, or name it under [`generated`](../../docs/policy.md#generated-files) in the policy.
 - **Test each `needs`.** Name what the session uses from the one before it. If you can't, remove it, and the two can run together.
-- **Review where a mistake would spread:** after a foundation that several lanes build on, and at the end, always.
+- **Review where a mistake would spread:** after a foundation that several lanes build on, where lanes join and before anything builds on the join, after each phase of a plan with more than about 8 tasks, and at the end, always. `kit flow` prints which builds each review is the first to read: aim for no more than 8, or about 25,000 lines where you can count them. A review too big for one session is several side by side, each with an area of its own.
 - **Change an agent for a reason** the task gives, such as a design still to be worked out. The type's own agent is right for the rest.
 - **Take questions out of builds.** One that has to be answered first is a `research` session, or an `owner` session if only they can answer it.
 
-Show the owner the graph before you write the bodies: it is the cheapest place to change the plan.
+Show the owner the graph and the review level before you write the bodies: it is the cheapest place to change the plan.
 
 Done when every design section names exactly one task, no task depends on a later one, and `kit flow` accepts the flow if there is one.
 
 ## 6. Draft and file
+
+First check that each criterion can be met: that what it names exists or is built by an earlier task, that no rule of the design contradicts it, and that a session has the tools to show it. One that needs something only a person can do belongs in an `owner` session.
 
 Write one file per issue in a scratch folder, its first line `# <title>`:
 
@@ -82,7 +88,7 @@ Part of #PLAN. Depends on: #T1, #T2.
 The change, in two or three sentences, and a link to the spec section it builds.
 
 ## Acceptance criteria
-- [ ] Statements a test can check. These are the tests to write first.
+- [ ] Statements a test can check, one box each. These are the tests to write first, and the PR answers every one.
 
 ## Out of scope
 What this task leaves alone.
@@ -90,7 +96,7 @@ What this task leaves alone.
 
 With a flow, leave out "Depends on": its `needs` become GitHub's "blocked by" links. A review's body names what to review and links the spec sections to hold it to; a research session's, the question and what its answer decides; an owner session's, what you need from them.
 
-The plan's body has the goal, what "done" means as a checklist, what is out of scope, and the decisions you made that the owner may want to reverse.
+The plan's body has the goal, a line `Review level: <level>` if it isn't the repo's own, what "done" means as a checklist under `## Done when`, what is out of scope, and the decisions you made that the owner may want to reverse.
 
 Run `kit file-plan <folder> --dry-run`, then without `--dry-run`. It checks the references and order, files the issues, links them in order and confirms the result. If it stops partway, run it again: it files nothing twice.
 
@@ -98,4 +104,4 @@ Then name the plan in each spec section it builds, and open the spec PR. The bui
 
 ## Report
 
-Link the plan and the spec PR. Lead with the decisions you made that the owner may want to reverse, then any open question that kept a task out.
+Link the plan and the spec PR. Lead with the decisions you made that the owner may want to reverse, the review level among them, then any open question that kept a task out.

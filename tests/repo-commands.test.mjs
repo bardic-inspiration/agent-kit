@@ -21,7 +21,7 @@ describe('kit verify', () => {
     const { cwd, git, commit } = repo(t, policy);
     git('switch', '-q', '-c', 'feat/x');
     commit('work', { 'a.js': '1' });
-    assert.match(printed(() => verify({ cwd, options: {} })).text, /- `node ok.js` passes\.\n- `node also.js` passes\./);
+    assert.match(printed(() => verify({ cwd, options: {} })).text, /- `node ok.js` passes\.\n- `node also.js` passes\.\n- Tested at \w{7,}\.$/);
     git('switch', '-q', '-c', 'docs/x', 'main');
     commit('words', { 'README.md': '# New\n' });
     const docs = printed(() => verify({ cwd, options: {} })).text;
@@ -59,6 +59,9 @@ it('kit claims lists each limit in the diff with the commit that first said it',
   const { text } = printed(() => claims({ cwd, args: [] }));
   assert.match(text, /src\/b\.js:1\n {2}says: \/\/ Rolls cannot be changed here\.\n {2}"cannot be changed" first appeared in: \w+ \S+ start/);
   assert.doesNotMatch(text, /const x/);
+  commit('more', { 'data/c.txt': 'It is always so.\n', '.agents/kit.json': { generated: { paths: 'data/**' } } });
+  assert.doesNotMatch(printed(() => claims({ cwd, args: [] })).text, /data\/c\.txt/, 'generated');
+  assert.match(printed(() => claims({ cwd, args: ['origin/main', 'docs'] })).text, /states no limits/);
 });
 
 describe('GitHub rules', () => {

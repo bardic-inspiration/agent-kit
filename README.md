@@ -12,7 +12,7 @@ The process bardic-inspiration projects share, for people and their coding agent
 | `grill-me` | You have a plan and want it challenged. |
 | `write-spec` | The goal is clear. It writes the design and files a plan of one-PR tasks, in order or as a graph of parallel lanes. |
 | `next-subissue` | You want the next task of a plan built. |
-| `sentinel` | You want a whole plan built while you are away. Cloud sessions of Claude Code only. |
+| `sentinel` | You want a whole plan built while you are away, reviewed [as hard as it deserves](docs/process.md#review-levels). Cloud sessions of Claude Code only. |
 | `review-build` | A PR or a finished build needs a review that changes nothing. |
 | `handover` | A session is running out of room, or you want to continue what another one left. |
 | `evaluate` | You want work scored against criteria, and scored again later. |
@@ -101,14 +101,15 @@ The skills run these for you, and CI runs some of them too. `node scripts/kit.mj
 | `kit classify [<pr>]` | Says what kind of PR this is |
 | `kit policy` | Prints this repo's kinds of PR and how each merges |
 | `kit branch <type> <issue or words>` | Names a branch, and makes it |
-| `kit file-plan <folder>` | Files drafted issues as a plan with ordered sub-issues, their links checked and pinned |
-| `kit flow <folder or plan>` | Checks a plan's flow and draws it as one HTML page |
+| `kit file-plan <folder>` | Files drafted issues as a plan with ordered sub-issues, their links checked and pinned, or as more tasks of a filed plan |
+| `kit flow <folder or plan>` | Checks a plan's flow, draws it as one HTML page, and says what each review is the first to read |
 | `kit next <plan>` | Finds what a plan can start next and what blocks the rest |
 | `kit advance <plan>` | Merges what passes, closes what is done, and says which sessions to start |
-| `kit gate <pr> [--merge]` | Checks a PR as merged; merges it and closes its issues |
-| `kit final-pr <plan>` | Drafts a build's final PR from its merged PRs |
+| `kit notes <plan> [--write <file>]` | Prints an orchestrator's standing notes on a plan, or replaces them |
+| `kit gate <pr> [--merge]` | Checks a PR as merged; merges it and closes its issues, or pushes a rebuild of the [generated files](docs/policy.md#generated-files) it conflicts in |
+| `kit final-pr <plan>` | Drafts a build's final PR from its merged PRs, and files a long list of calls for the owner as an issue |
 | `kit close-issues <pr>` | Closes the issues a merged PR names |
-| `kit claims [<base>]` | Lists the limits a diff states and where each came from |
+| `kit claims [<base>] [<path>...]` | Lists the limits a diff states and where each came from |
 | `kit rulesets [show, script, check or apply]` | Compares GitHub's branch rules with the policy, sets them, or prints the `gh` script that does |
 | `kit clean-branches [--delete]` | Lists finished throwaway branches, or deletes them |
 | `kit init` | Adds the starting files to a repo |

@@ -55,7 +55,7 @@ async function exercise(t, mode) {
   assert.match(execFileSync(process.execPath, [join(folder, 'scripts/kit.mjs'), 'policy'], options), /target-policy/);
   const stamp = (root) => execFileSync(process.execPath, [join(root, 'skills/check/scripts/stamp.mjs')], options);
   assert.equal(stamp(join(folder, '../..')), stamp(KIT));
-  assert.deepEqual(hooks.map((h) => h.eventName).sort(), ['postToolUse', 'sessionStart', 'sessionStart', 'stop']);
+  assert.deepEqual(hooks.map((h) => h.eventName).sort(), ['postToolUse', 'preToolUse', 'sessionStart', 'sessionStart', 'stop']);
   for (const hook of hooks) {
     assert.equal(hook.trustStatus, 'untrusted');
     const path = /"(.+)"/.exec(hook.command)[1];

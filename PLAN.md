@@ -16,6 +16,7 @@ By Reif, on December 23, 2026:
 8. **Worker and review sessions are chunked, not compacted.** "Trouble with compaction in worker or review sessions is drift." Compacting orchestrators is more acceptable.
 
 9. **The orchestrator stays an agent, and calls scripts.** It is there to improvise and to see inside sessions, "just enough padding to catch a snag that could interrupt a build overnight". Decided on December 24, when moving its loop to GitHub Actions was proposed.
+10. **Review goes by what is at stake,** and the owner can set it. "Not everything needs exhaustive review. The more important or complex work does." Decided on December 28, after every build was to get the same depth.
 
 On December 24, Reif left most open questions to the kit's author, who decided:
 
@@ -36,11 +37,12 @@ On December 24, Reif left most open questions to the kit's author, who decided:
 1. **Add the renamed plugin on claude.ai,** in place of `kit`, and run `/agent-kit:check` in a new session.
 2. **Turn on this repo's rules:** `node scripts/kit.mjs rulesets apply`. Then try to squash a PR, from the button and through the API. A [community thread](https://github.com/orgs/community/discussions/184410) says the button can still offer a method that a ruleset forbids.
 3. **Move core onto the kit,** as the first of the repos below.
-4. **Run one plan with sentinel on core, then run the experiment:** a similar plan built by one long session, with the same reviewer. Compare cost, time and defects found. Reif asked for [flows](docs/flow.md) on December 24, ahead of this; add nothing else to the orchestration until then.
-5. **Turn off the account copies** of `ask-me`, `asking`, `grill-me` and `grilling`.
-6. **Set `BASH_DEFAULT_TIMEOUT_MS` to `600000`** in the cloud environment, so that long checks aren't polled.
-7. **Install on one device per platform** and confirm that each loads the skills.
-8. **Archive the two template repos** once a new project has started from `adopt`.
+4. **Run the next plan with sentinel, and evaluate it.** The [changes from the first two builds](reports/README.md#from-the-first-two-builds) haven't been tried in one. That page and its issues say what the next build would show if each worked.
+5. **Run the experiment:** a plan like one that sentinel built, by one long session, with the same reviewer. Compare cost, time and defects found.
+6. **Turn off the account copies** of `ask-me`, `asking`, `grill-me` and `grilling`.
+7. **Set `BASH_DEFAULT_TIMEOUT_MS` to `600000`** in the cloud environment, so that long checks aren't polled.
+8. **Install on one device per platform** and confirm that each loads the skills.
+9. **Archive the two template repos** once a new project has started from `adopt`.
 
 ## Move the repos
 
@@ -48,7 +50,7 @@ One PR each, with `/agent-kit:adopt`. core and ttrpg-library land every PR by sq
 
 | Repo | Besides the usual |
 |---|---|
-| core | Replace "yours until it's merged or closed" in AGENTS.md with watching until green. Have CI print `sim:diff` when recorded matches change. Its browser finder and release steps stay. |
+| core | Set `generated` to its recorded matches and the command that writes them, which 51 of 205 conflicted merges in its v3.0.0 build were about. Replace "yours until it's merged or closed" in AGENTS.md with watching until green. Have CI print `sim:diff` when recorded matches change. Its browser finder and release steps stay. |
 | ttrpg-library | The policy in [`docs/policy.md`](docs/policy.md#kinds) is drafted from it, and replaces `scripts/lane` and its guard. Run `validate.yml` on every PR. Settle whether code or `docs/` wins. `generate`, `revise` and `ui-review` stay. Later, on their own: screenshots in CI, a validator rule for ids, a mention linker. |
 | wow-lorebook | Fold what still binds in DECISIONS.md into its docs and delete the file. It commits straight to main, so set `quickChecks` and leave its branch rules alone. |
 | plant-library | `integrate`, `plant-import` and `pdf-plant-list` stay. |
@@ -58,7 +60,7 @@ One PR each, with `/agent-kit:adopt`. core and ttrpg-library land every PR by sq
 
 ## Open
 
-- **What the builds showed:** changes proposed by evaluations are issues labeled [`kit-eval`](https://github.com/bardic-inspiration/agent-kit/issues?q=label%3Akit-eval). None is decided. Start with those that two builds agree on: 20 to 24.
+- **What the builds showed:** changes proposed by evaluations are issues labeled [`kit-eval`](https://github.com/bardic-inspiration/agent-kit/issues?q=label%3Akit-eval).
 - **Antigravity built, live host verification left:** native plugin manifest (`.antigravity-plugin/plugin.json`), root `hooks.json`, native subagents (`agents/`), `.agents/skills.json`, standalone `kit pack`, and `references/antigravity.md` guides are in place. Live `agy plugin validate` and a Remote Agents run still need verification on a host with Antigravity installed; Antigravity transcript parsing (`PreInvocation` token count) is tracked in `#9`, and portable flows/adoption/Sentinel (`environment.json` template sync, non-Claude orchestration) in `#7`.
 - **The fourth platform.** Commits show Claude Code, Codex and Antigravity. Any agent that reads `~/.agents/skills/` is covered; another needs its own install steps.
-- **Untested:** a whole sentinel run, one that follows a flow with parallel lanes, writing "blocked by" links on GitHub, whether the sessions it starts load the kit, Codex in the cloud, and a repo calling the kit's workflows from outside.
+- **Untested:** an orchestrator handing over to another, the gate rebuilding generated files in a real repo, Codex in the cloud, and a repo calling the kit's workflows from outside.
