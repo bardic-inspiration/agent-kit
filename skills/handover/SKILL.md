@@ -17,10 +17,12 @@ A fresh session has the branch, the issue and what was written down, and nothing
 ```markdown
 **Branch:** `<branch>` at `<commit>`, into `<base>`. PR #<number>, or no PR yet.
 
+**Last full test run:** `<command>` passed at `<commit>`, or what failed. "None" if there was none.
+
 **Criteria,** every one, in the issue's order:
-- <criterion>: met. <The test or output that shows it.>
-- <criterion>: not met. <Why, and what someone would see.>
-- <criterion>: not checked. <The command that would check it.>
+- Met: <criterion>. <The test or output that shows it.>
+- Not met: <criterion>. <Why, and what someone would see.>
+- Not checked: <criterion>. <The command that would check it.>
 
 **Rules** of the design that the work breaks, or that you haven't checked it against:
 
@@ -38,8 +40,8 @@ Status: handed over
 1. **Continue on the branch the handover names,** and confirm that its last commit is the one named. Start a new branch from the base only if it names none.
 2. **Read the task and its design on the base.** Building a section deletes it from the branch, so there it is already gone: `git show origin/<base>:<spec file>`.
 3. **Read the whole diff** from the base, `git diff origin/<base>...HEAD`, against each criterion and each rule the design sets for every task. The handover is a set of claims, so look hardest at what it doesn't mention. Do this before you open the PR.
-4. **Settle what is unchecked, then do what is left.** Repeat a measurement only when something it measures has changed since.
-5. **Write the PR from what you saw.** Say that a criterion is met by naming what shows it, not by repeating its words. One that isn't met goes under "For the owner", with its own reason.
+4. **Settle what is unchecked, then do what is left.** Repeat a measurement, or the full test run, only when something it covers has changed since the commit it names.
+5. **Write the PR from what you saw.** Say that a criterion is met by naming what shows it, not by repeating its words. One that isn't met also goes under "For the owner", with its own reason.
 
 ## Starting the next session
 

@@ -1,5 +1,5 @@
 {
-  "description": "Say which copy of the kit loaded. In repos with a .agents/kit.json: set up cloud sessions, keep workers within their context budget, and run quick checks before a turn ends.",
+  "description": "Say which copy of the kit loaded. In repos with a .agents/kit.json: set up cloud sessions, keep sessions within their context budget, keep reviews from committing, and run quick checks before a turn ends.",
   "hooks": {
     "SessionStart": [
       {
@@ -14,6 +14,18 @@
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/session-start.mjs\"",
             "timeout": 600
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/read-only.mjs\"",
+            "timeout": 10
           }
         ]
       }

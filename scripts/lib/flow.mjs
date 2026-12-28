@@ -12,6 +12,8 @@ export const TYPES = {
 
 export const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
 export const MAX_REVISE = 3;
+/** The most builds one review should be the first to read. */
+export const MAX_FIRST_READS = 8;
 const FLOW_KEYS = ['$schema', 'name', 'sessions'];
 const SESSION_KEYS = ['title', 'type', 'needs', 'lane', 'model', 'effort', 'skill', 'revise'];
 
@@ -20,7 +22,7 @@ const asList = (value) => (typeof value === 'string' ? [value] : (value ?? []));
 const unknown = (object, known) => Object.keys(object).filter((key) => !known.includes(key));
 
 /** Everything each session waits for, directly or through another. Safe on a cycle. */
-function ancestors(needs) {
+export function ancestors(needs) {
   const found = {};
   for (const key of Object.keys(needs)) {
     const seen = new Set();
@@ -119,6 +121,22 @@ export function resolveFlow(raw, titles = {}) {
 export const flowStates = (sessions, done) =>
   Object.fromEntries(sessions.map(({ key, needs }) => [key, done.has(key) ? 'done' : needs.every((need) => done.has(need)) ? 'ready' : 'waiting']));
 
+/** The builds each review is the first to read: those that reach it through no other review. */
+export function firstReads(sessions) {
+  const before = ancestors(Object.fromEntries(sessions.map(({ key, needs }) => [key, needs])));
+  const reviews = sessions.filter(({ type }) => type === 'review');
+  return reviews.map(({ key }) => {
+    const earlier = reviews.filter((other) => before[key].has(other.key));
+    return { key, builds: sessions.filter((session) => session.type === 'build' && before[key].has(session.key) && !earlier.some((other) => before[other.key].has(session.key))).map((session) => session.key) };
+  });
+}
+
+/** What to say about each review that comes too late to be the first to read so much. */
+export const lateReviews = (sessions) =>
+  firstReads(sessions)
+    .filter(({ builds }) => builds.length > MAX_FIRST_READS)
+    .map(({ key, builds }) => `${key} is the first review of ${builds.length} builds. Put a review after each phase, and where lanes join, so that none is the first to read more than ${MAX_FIRST_READS}.`);
+
 /** The agent that runs a session, in a few words. */
 export const agentOf = ({ type, model, effort, skill }) => (type === 'owner' ? 'you' : [model, effort, skill].filter(Boolean).join(', '));
 
@@ -127,6 +145,8 @@ const BLOCK = /^```json flow[ \t]*\r?\n([\s\S]*?)\r?\n```[ \t]*$/m;
 /** The flow as a plan issue holds it, in its body. */
 export const flowBlock = (raw) => `\`\`\`json flow\n${JSON.stringify(raw, null, 2)}\n\`\`\``;
 export const flowText = (body) => BLOCK.exec(body ?? '')?.[1];
+/** The same body with another flow in it. */
+export const withFlow = (body, raw) => body.replace(BLOCK, () => flowBlock(raw));
 
 /** A drafted flow as it is filed: sessions named by issue number. The issues hold the titles and, as "blocked by" links, the needs. */
 export const withIssueNumbers = ({ $schema, ...raw }, numbers) => ({

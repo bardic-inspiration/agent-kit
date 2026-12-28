@@ -6,7 +6,8 @@ import { describe, it } from 'node:test';
 import { filePlan } from '../scripts/commands/file-plan.mjs';
 import { flow, flowPage } from '../scripts/commands/flow.mjs';
 import { next } from '../scripts/commands/plan.mjs';
-import { flowBlock, flowProblems, flowStates, flowText, resolveFlow } from '../scripts/lib/flow.mjs';
+import { firstReads, flowBlock, flowProblems, flowStates, flowText, lateReviews, resolveFlow } from '../scripts/lib/flow.mjs';
+import { SUB_ISSUE_LIMIT } from '../scripts/lib/plan-issue.mjs';
 import { fakeGitHub, printed, pull, tempFolder, write } from './helpers.mjs';
 
 /** One foundation, two lanes, and a review where they meet. */
@@ -54,6 +55,14 @@ describe('a flow', () => {
     assert.deepEqual(states('T1'), ['done', 'ready', 'ready', 'waiting']);
     assert.deepEqual(states('T1', 'T3'), ['done', 'ready', 'done', 'waiting']);
     assert.deepEqual(states('T1', 'T2', 'T3'), ['done', 'done', 'done', 'ready']);
+  });
+
+  it('says which builds each review is the first to read, and which review comes late', () => {
+    const phases = { sessions: { A: {}, B: { needs: 'A' }, R1: { type: 'review', needs: 'B' }, C: { needs: 'R1' }, D: { needs: 'A' }, R2: { type: 'review', needs: ['C', 'D'] } } };
+    assert.deepEqual(firstReads(resolveFlow(phases)), [{ key: 'R1', builds: ['A', 'B'] }, { key: 'R2', builds: ['C', 'D'] }]);
+    const wide = (count) => resolveFlow({ sessions: { ...Object.fromEntries(Array.from({ length: count }, (_, index) => [`T${index}`, {}])), R: { type: 'review', needs: Array.from({ length: count }, (_, index) => `T${index}`) } } });
+    assert.deepEqual(lateReviews(wide(8)), []);
+    assert.match(lateReviews(wide(9)).join(), /^R is the first review of 9 builds/);
   });
 
   const end = { type: 'review', needs: 'T1' };
@@ -109,6 +118,46 @@ describe('kit file-plan with a flow', () => {
     assert.match(message, /ui\/ is a lane folder/);
     assert.deepEqual(github.state.calls, []);
   });
+  it('puts the fixes of a review before it, as tasks of the filed plan', (t) => {
+    const { github, close } = filed(t);
+    close(101, 102, 103);
+    const folder = tempFolder(t);
+    write(folder, { 'T1.md': '# Fix the import\n\nPart of #PLAN. Depends on: none.', 'T2.md': '# Fix the list\n\nPart of #PLAN. Depends on: #T1.' });
+    const more = (before) => printed(() => filePlan({ args: [folder], options: { plan: '100', before }, github }));
+    for (let run = 0; run < 2; run += 1) assert.equal(more('#104').error, undefined);
+    assert.deepEqual(github.state.subIssues[100], [101, 102, 103, 104, 105, 106]);
+    assert.deepEqual([github.state.blockedBy[104], github.state.blockedBy[106]], [[101, 102, 103, 105, 106], [105]]);
+    const { body } = github.state.issues.get(100);
+    assert.match(body, /^Start with #101\.\n\n## Flow\n/);
+    assert.deepEqual(JSON.parse(flowText(body)).sessions[106], {});
+    assert.match(printed(() => next({ args: ['100'], github })).text, /^ready: #105 Fix the import .*\nwaiting: #104 Review both, for #105, #106\nwaiting: #106 Fix the list, for #105\n/);
+    assert.match(more('102').error.message, /#102 isn't a review in the flow of #100/);
+    assert.match(printed(() => filePlan({ args: [folder], options: { before: '104' }, github })).error.message, /goes with --plan/);
+  });
+  it('files a plan past the sub-issues GitHub allows, with the rest in its flow', (t) => {
+    const count = SUB_ISSUE_LIMIT + 2;
+    const keys = Array.from({ length: count }, (_, index) => `T${index + 1}`);
+    const tasks = Object.fromEntries(keys.map((key) => [`${key}.md`, `# Task ${key}\n\nPart of #PLAN.`]));
+    const flowOf = { sessions: { ...Object.fromEntries(keys.slice(0, -1).map((key) => [key, {}])), [keys.at(-1)]: { type: 'review', needs: keys.slice(0, -1) } } };
+    const folder = tempFolder(t);
+    write(folder, { 'plan.md': '# Big\n\nx', ...tasks });
+    const file = (github) => printed(() => filePlan({ args: [folder], options: {}, github }));
+    assert.match(file(fakeGitHub()).error.message, /at most, and there are 102 tasks\. Write a flow/);
+    write(folder, { 'flow.json': flowOf, 'T101.md': '# Task T101\n\nNo word of the plan.' });
+    assert.match(file(fakeGitHub()).error.message, /T101 is past the 100 .* must say "Part of #PLAN"/);
+    write(folder, { 'T101.md': tasks['T101.md'] });
+    const github = fakeGitHub();
+    const { text, error } = file(github);
+    assert.equal(error, undefined);
+    assert.match(text, /^Note: T102 is the first review of 101 builds/);
+    assert.equal(github.state.subIssues[100].length, SUB_ISSUE_LIMIT);
+    assert.match(printed(() => next({ args: ['100'], github })).text, /ready: #201 Task T101 .*\nwaiting: #202 Task T102[\s\S]*progress: 0 of 102 closed$/);
+  });
+  it('notes a long plan with one review at its end', (t) => {
+    const folder = tempFolder(t);
+    write(folder, { 'plan.md': '# Long\n\nx', ...Object.fromEntries(Array.from({ length: 9 }, (_, index) => [`T${index + 1}.md`, '# Task\n\nPart of #PLAN.'])) });
+    assert.match(printed(() => filePlan({ args: [folder], options: { 'dry-run': true }, github: fakeGitHub() })).text, /^Note: 9 tasks and one review, after all of them\. Write a flow/);
+  });
   it('leaves the flow of an existing plan to its issue', (t) => {
     const folder = tempFolder(t);
     write(folder, drafts());
@@ -142,7 +191,9 @@ describe('kit next on a plan with a flow', () => {
     github.state.subIssues[100].push(200);
     assert.match(ask(github).text, /not in the flow: #200 Late idea/);
     github.state.subIssues[100].splice(1, 1);
-    assert.match(ask(github).error.message, /names #102, which isn't a sub-issue/);
+    assert.equal(ask(github).error, undefined, 'its body says it is part of the plan');
+    github.state.issues.get(102).body = 'Part of #99.';
+    assert.match(ask(github).error.message, /names #102, which isn't a sub-issue of it and doesn't say "Part of #100"/);
   });
   it('follows "blocked by" as it is changed on GitHub, and waits for issues outside the plan', (t) => {
     const { github, close } = filed(t);
@@ -180,6 +231,7 @@ describe('kit flow', () => {
     const { text, error } = printed(() => flow({ cwd: folder, args: ['.'], options: {} }));
     assert.equal(error, undefined);
     assert.match(text, /^Step 1\n {2}T1 Store \(build; .*\nStep 2\n {2}T2 .*\n {2}T3 .*\nStep 3\n {2}T4 .*after T1, T2, T3/);
+    assert.match(text, /\nBuilds that each review is the first to read\n {2}T4: 3 \(T1, T2, T3\)\n/);
     write(folder, drafts());
     assert.match(printed(() => flow({ cwd: folder, args: ['.'], options: {} })).text, /T1 Add the store/);
     const page = readFileSync(join(folder, 'flow.html'), 'utf8');

@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { KitError } from '../lib/errors.mjs';
-import { agentOf, resolveFlow } from '../lib/flow.mjs';
+import { agentOf, firstReads, lateReviews, resolveFlow } from '../lib/flow.mjs';
 import { connect } from '../lib/github.mjs';
 import { readFlow, readPlan } from '../lib/plan-files.mjs';
 import { planFlow, pullsFor } from '../lib/run.mjs';
@@ -59,6 +59,9 @@ export function flow({ cwd, args, options, github }) {
       console.log(`  ${session.key} ${session.title} (${session.type}; ${agentOf(session)})${needs}${state ?? ''}`);
     }
   }
+  console.log('\nBuilds that each review is the first to read');
+  for (const { key, builds } of firstReads(sessions)) console.log(`  ${key}: ${builds.length > 0 ? `${builds.length} (${builds.join(', ')})` : 'none'}`);
+  for (const note of lateReviews(sessions)) console.log(`Note: ${note}`);
   const path = options.out ? resolve(cwd, options.out) : out;
   writeFileSync(path, flowPage(data));
   console.log(`\nDrawn in ${path}`);

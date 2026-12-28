@@ -28,9 +28,10 @@ One sub-issue, one PR, one session. The plan gives the order, the sub-issue give
    - **TL;DR:** what changes, for someone who won't read the diff.
    - **For the owner:** each call you made that they might reverse, or `None.`
    - **Summary:** what and why, the link to the spec section, and `Closes #<sub-issue>`, without which the gate can't tell what the PR builds.
+   - **Criteria,** after the Summary: every acceptance criterion of the sub-issue on a line that starts `- Met:`, `- Not met:` or `- Not checked:`, with what shows it. The gate refuses a PR that skips one, and accepts one that is honestly not met. That one also goes under "For the owner".
    - **Testing:** `kit verify`'s lines, which tests are new, and what you checked by hand.
 
-   `kit check-pr <pr>` says what the description lacks.
+   `kit check-pr <pr>` says what the description lacks. It compares it with the sub-issue, which CI's check can't.
 7. **See it to green, then stop watching.** Fix a red check at its cause, on the same branch, and merge the base in if it conflicts. Tests and checks keep their strength, and pushed history stays as it is. When every check is green the session is done: stop watching and end. Merging is the owner's or the orchestrator's, and a conflict that comes later gets a fresh session.
 
 ## Handing over

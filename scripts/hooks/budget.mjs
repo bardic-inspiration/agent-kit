@@ -1,28 +1,44 @@
-// PostToolUse (Claude/Codex) or PreInvocation (Antigravity): only sessions whose initial prompt marks them as workers or reviewers.
+// PostToolUse (Claude/Codex) or PreInvocation (Antigravity): only sessions whose first prompt gives them a role, and those that run `kit advance`.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gitIn } from '../lib/shell.mjs';
-import { context } from './context.mjs';
+import { context, roleIn } from './context.mjs';
 import { isSubagent, runHook, sessionId, tell, transcriptPath } from './input.mjs';
 
 const REPEAT_EVERY = 25_000;
+/** An owner starts an orchestrator in their own words, so it is known by the command that only it runs. */
+const ORCHESTRATES = /\bkit(?:\.mjs)?["']?\s+advance\s+["']?#?\d/;
+
+const NEXT = {
+  review: 'Change nothing. Then comment on the issue you were given with your findings, their evidence, the revisions reviewed and what remains unchecked, ending with the line "Status: handed over". Put it in your reply only if you have no issue or can\'t post there. Then stop: a fresh session continues from that comment. The kit\'s `handover` skill has the steps.',
+  worker: 'If your PR waits only for its checks or its merge, you are finished: say so in your reply and stop, without a handover. Otherwise finish the step in hand, commit and push it, then comment on the issue you were given with each acceptance criterion as met, not met or not checked, the last full test run and its commit, each design rule the work breaks, what is left and anything the branch does not show, ending with the line "Status: handed over". Put it in your reply only if you have no issue or can\'t post there. Then stop: a fresh session continues from that comment. The kit\'s `handover` skill has the steps.',
+  orchestrator: 'Act on what `kit advance` printed, bring the notes on the plan up to date with `kit notes`, then start a fresh orchestrator from them and stop your own checks. "Handing the run over" in the kit\'s `sentinel` skill has the steps.',
+};
 
 runHook(({ event, root, policy, host }) => {
   if (isSubagent(event)) return;
   const id = sessionId(event);
   if (!/^[\w-]+$/.test(id ?? '')) return;
   const path = transcriptPath(event);
-  let usage = path && existsSync(path) ? context(path, policy.budget) : null;
+  const assumed = ORCHESTRATES.test(event.tool_input?.command ?? '') ? 'orchestrator' : undefined;
+  let usage = path && existsSync(path) ? context(path, policy, assumed) : null;
   if (!usage && host === 'antigravity' && typeof event.lastUserInput === 'string') {
-    const role = /^kit-role: (worker|review)\s*$/m.exec(event.lastUserInput)?.[1];
-    if (role) usage = { role, tokens: null, limit: policy.budget };
+    const role = roleIn(event.lastUserInput);
+    if (role) usage = { ...role, tokens: null };
   }
   if (!usage) return;
-  const { role, tokens, limit } = usage;
-  if (tokens !== null && tokens < limit) return;
+  const { role, unknown, tokens, limit } = usage;
 
   const hookEventName = host === 'antigravity' ? 'PreInvocation' : 'PostToolUse';
-  const memo = join(gitIn(root)('rev-parse', '--path-format=absolute', '--git-dir'), `kit-budget-${id}`);
+  const gitDir = gitIn(root)('rev-parse', '--path-format=absolute', '--git-dir');
+  const roleMemo = join(gitDir, `kit-role-${id}`);
+  if (unknown && !existsSync(roleMemo)) {
+    writeFileSync(roleMemo, unknown);
+    return tell(hookEventName, `The kit doesn't know the role "${unknown}" in "kit-role: ${unknown}", so it treats this session as a worker. It knows worker, review and orchestrator. If you review, change nothing. Say so in your last message, so that whoever wrote the prompt can correct the next one.`, host);
+  }
+  if (tokens !== null && tokens < limit) return;
+
+  const memo = join(gitDir, `kit-budget-${id}`);
   const previous = existsSync(memo) ? readFileSync(memo, 'utf8') : null;
   if (tokens === null) {
     if (previous !== null) return;
@@ -31,8 +47,5 @@ runHook(({ event, root, policy, host }) => {
   }
   if (previous !== null && tokens < Number(previous) + REPEAT_EVERY) return;
   writeFileSync(memo, String(tokens));
-  const next = role === 'review'
-    ? 'Change nothing. Then comment on the issue you were given with your findings, their evidence, the revisions reviewed and what remains unchecked'
-    : 'If your PR waits only for its checks or its merge, you are finished: say so in your reply and stop, without a handover. Otherwise finish the step in hand, commit and push it, then comment on the issue you were given with each acceptance criterion as met, not met or not checked, each design rule the work breaks, what is left and anything the branch does not show';
-  tell(hookEventName, `This session holds ${Math.round(tokens / 1000)}k tokens of context, past its budget of ${Math.round(limit / 1000)}k. Hand over now. ${next}, ending with the line "Status: handed over". Put it in your reply only if you have no issue or can't post there. Then stop: a fresh session continues from that comment. The kit's \`handover\` skill has the steps.`, host);
+  tell(hookEventName, `This session holds ${Math.round(tokens / 1000)}k tokens of context, past its budget of ${Math.round(limit / 1000)}k. Hand over now. ${NEXT[role]}`, host);
 });

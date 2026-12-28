@@ -17,8 +17,10 @@ The orchestrator of a plan. `kit advance` does the bookkeeping: it merges, close
 
 - **Your authority is the integration branch.** `kit` refuses to merge what a person merges, and the final PR is one of those.
 - **Act without asking.** The stop conditions below are the only reasons to stop.
-- **State lives on GitHub.** `kit advance` reads it afresh each time, so a run that was interrupted or compacted continues from there.
-- **Never wait inside a turn.** Schedule the next check and end the turn.
+- **Start fresh.** Your whole context is read again at every check. If this session wrote the plan or did other work, start the run in a new one, as under [Handing the run over](#handing-the-run-over), and end here.
+- **State lives on GitHub.** `kit advance` reads it afresh each time. What it can't see goes in your notes, one comment on the plan that `kit notes` keeps, so that a fresh orchestrator can go on from there. A scratch file or the text of a scheduled check is no place for it.
+- **A reviewer only reports.** What you add to a review's prompt is scope, never leave to change a file, however small the fault: the last review is worth its independence. Keep the `kit-role:` line of every prompt as printed, because the hooks go by it.
+- **Never wait inside a turn.** End it, and let the next check wake you.
 
 ## Steps
 
@@ -35,16 +37,44 @@ The orchestrator of a plan. `kit advance` does the bookkeeping: it merges, close
    | Line | Do |
    |---|---|
    | `merged`, `closed`, `working`, `waiting`, `blocked` | Nothing. |
-   | `start` | Start a session with the model, effort and prompt printed. Add to the prompt what you know that it needs. If its last session is only idle, message that one instead. If it continues a handover, start it as [`handover`](../handover/SKILL.md#starting-the-next-session) says. |
+   | `start` | Start a session with the model, effort and prompt printed. Add to the prompt what you know that it needs. If its last session is only idle, message that one instead. If it continues a handover, start it as [`handover`](../handover/SKILL.md#starting-the-next-session) says. For a fix of more than about ten findings, see [below](#more-findings-than-one-pr-holds). |
    | `failed` | The gate's output is on the PR. Tell its session to fix it, or start one if it is gone. |
    | `stuck` | Three commits failed the gate. Read why. Start one fresh session with your own diagnosis if you have one; otherwise leave it for the owner. |
    | `error` | GitHub or the command failed, not the PR. Try again at the next check. |
    | `owner` | Only the owner can do this. Put it in your report. |
-   | `not in the flow`, `left alone` | Put it in your report. A PR the owner opened is theirs to merge. |
+   | `not in the flow` | Part of the plan, and in no session. If the build needs it, [give it a session](../../docs/flow.md#changing-a-filed-flow). Otherwise put it in your report. |
+   | `left alone` | Put it in your report. A PR the owner opened is theirs to merge. |
+   | `note` | A review comes late in the plan. If it has a flow, [add one](../../docs/flow.md#changing-a-filed-flow) after the phase it names, and otherwise put it in your report. |
    | `finished` | Go to step 5. |
-4. **Schedule the next check** and end the turn. At the check, go to step 2.
-5. **Open the final PR.** `kit final-pr <plan>` drafts it from what the merged PRs recorded. Replace every comment left in the draft, check out the integration branch and run `kit verify` for its Testing section, and open the PR into the default branch, titled for the plan. Lead "For the owner" with the calls most worth reversing, and name each snag you got the build past. Add a Cost section listing each session's cost in tokens, not money, where your platform reports it. `kit check-pr <pr>` must pass.
-6. **Report** in one message: the final PR, and what needs the owner. Schedule nothing further.
+4. **Keep the notes, then end the turn.** When something in them has changed, write them again with `kit notes <plan> --write <file>`: the branch and worker skill, each running session's id, its sub-issue and what you last told it, what you tell every session, each snag and the way past it, and what you meant to do next. Make sure one repeating check is set for the whole run. At the check, go to step 2.
+5. **Open the final PR.**
+
+   - **Draft it** with `kit final-pr <plan>`, from what the merged PRs and the reviews recorded, and replace every comment left in the draft.
+   - **Test the commit you hand in.** Check out the integration branch at its head and run `kit verify` for the Testing section. If the branch moves afterwards, do both again.
+   - **Judge the plan's "Done when"** under Criteria, each line by something you ran or read on that commit. What a session said about it is a claim.
+   - **Lead "For the owner"** with what isn't met, then the calls most worth reversing, at most twenty. When there are more, the draft links an issue that holds them all. Name each snag you got the build past, a stop at a usage limit included.
+   - **Add a Cost section** with every session's cost in tokens, not money, where your platform reports it: builders, reviewers, any you started by hand, and each orchestrator, yourself included.
+
+   Open it into the default branch, titled for the plan. `kit check-pr <pr>` must pass.
+6. **Report** in one message: the final PR, and what needs the owner. Stop the repeating check.
+
+## More findings than one PR holds
+
+A review with more than about ten findings isn't fixed in one PR. In place of the `start` line for its fix, draft the findings as tasks, grouped by the code they touch, each with its findings as acceptance criteria. File them before the review: `kit file-plan <folder> --plan <plan> --before <review issue>`, where the review of a plan with no flow is the plan itself. `kit advance` builds them, and then starts a review of what they changed.
+
+## Usage limits
+
+A usage limit stops every session at once, yours too. When one is near, have each running session commit and push, and set a check for just after the reset. After it, send every session that was halted its last message again. Go on without the owner.
+
+## Handing the run over
+
+Hand over at 300k tokens of context, when the budget hook says so or when you see it yourself, and between two checks:
+
+1. Act on every line of the last `kit advance`, and write the notes so that someone who saw none of this could go on.
+2. Start one session whose prompt begins with the line `kit-role: orchestrator`. Tell it to run this skill for the plan, on the branch and with the worker skill you were given, to read `kit notes <plan>` first, and to continue at step 2.
+3. Once it is at work, stop your own checks and end. Start, message and merge nothing more: two orchestrators would do everything twice.
+
+Whoever takes over treats the notes as claims, looks at every session they name, and sets a repeating check of its own.
 
 ## Stop conditions
 

@@ -10,14 +10,18 @@ const BRANCH = 'integration/100-saves';
 const base = { ref: BRANCH };
 
 /** Plan #100: 101, then 102 beside 103, then review 104 with two revisions. */
-function plan(t, { flow = true, sessions = {}, blockedBy = { 102: [101], 103: [101], 104: [102, 103] }, closed = [], ...more } = {}) {
+function plan(t, { flow = true, sessions = {}, blockedBy = { 102: [101], 103: [101], 104: [102, 103] }, closed = [], planBody = '', bodies = {}, extra = [], ...more } = {}) {
   const { cwd, git, commit } = repo(t, { '.agents/kit.json': { checks: 'node check.js' }, 'check.js': "require('fs').existsSync('bad.txt') && (console.error('bad.txt is here'), process.exit(1))" });
   git('push', '-q', 'origin', `main:refs/heads/${BRANCH}`);
   const pulls = [];
   const block = { sessions: { 101: {}, 102: { lane: 'data' }, 103: { model: 'opus' }, 104: { type: 'review', revise: 2 }, ...sessions } };
   const titles = { 101: 'Store', 102: 'Import', 103: 'List', 104: 'Review both' };
   const github = fakeGitHub({
-    issues: [{ number: 100, title: 'Saves', body: flow ? flowBlock(block) : '' }, ...Object.entries(titles).map(([number, title]) => ({ number: Number(number), title, state: closed.includes(Number(number)) ? 'closed' : 'open' }))],
+    issues: [
+      { number: 100, title: 'Saves', body: planBody + (flow ? `\n\n${flowBlock(block)}` : '') },
+      ...Object.entries(titles).map(([number, title]) => ({ number: Number(number), title, body: bodies[number] ?? '', state: closed.includes(Number(number)) ? 'closed' : 'open' })),
+      ...extra,
+    ],
     subIssues: { 100: [101, 102, 103, 104] },
     blockedBy: flow ? blockedBy : {},
     branches: [BRANCH],
@@ -25,14 +29,14 @@ function plan(t, { flow = true, sessions = {}, blockedBy = { 102: [101], 103: [1
     ...more,
   });
   /** Pushes a branch and opens the PR for it. */
-  const open = (number, Summary, files = { [`${number}.txt`]: 'x\n' }, fields = {}) => {
+  const open = (number, Summary, files = { [`${number}.txt`]: 'x\n' }, { sections, ...fields } = {}) => {
     git('switch', '-q', '-C', `feat/${number}`, 'main');
     const sha = commit(`work ${number}`, files);
     git('push', '-q', '-f', 'origin', `feat/${number}`);
     git('switch', '-q', 'main');
     const old = pulls.find((candidate) => candidate.number === number);
     if (old) return Object.assign(old.head, { sha });
-    pulls.push(pull({ number, body: description({ Summary }), files: Object.keys(files), base, ...fields, head: { ref: `feat/${number}`, sha, ...fields.head } }));
+    pulls.push(pull({ number, body: description({ Summary, ...sections }), files: Object.keys(files), base, ...fields, head: { ref: `feat/${number}`, sha, ...fields.head } }));
   };
   const comment = (number, body, at, fields) => (github.state.comments[number] ??= []).push(said(body, { created_at: at, html_url: `https://github.com/owner/repo/issues/${number}#${at}`, ...fields }));
   const turn = (options = {}) => {
@@ -78,7 +82,7 @@ describe('kit advance', () => {
     assert.match(printed(() => finalPull({ args: ['100'], options: {}, github })).text, /\| fixes from #104 \| #4 /);
   });
 
-  it('runs a plan without a flow in order, and reviews it once on the plan issue', (t) => {
+  it('runs a plan without a flow in order, then reviews it on the plan issue, and reviews the fix', (t) => {
     const { open, comment, turn, state, github } = plan(t, { flow: false, closed: [101, 102, 103] });
     assert.match(turn({ skill: 'generate' }), /^start: #104 .*\n[\s\S]*Run the `generate` skill for sub-issue #104[\s\S]*blocked: #100 Review the build, by #104/);
     open(1, 'Closes #104');
@@ -86,7 +90,9 @@ describe('kit advance', () => {
     comment(100, 'Verdict: fix', '2026-12-01T00:00:00Z');
     assert.match(turn(), /start: #100 Review the build \(fix; /);
     open(2, 'Part of #100.');
-    assert.match(turn(), /merged: PR 2 [\s\S]*progress: 5 of 5 done\nfinished: open the final PR/);
+    assert.match(turn(), /merged: PR 2 [\s\S]*start: #100 Review the build \(review; [\s\S]*PR #2 fixes it: review what that changed and nothing else, [\s\S]*so what you find goes to the owner\./);
+    comment(100, 'Verdict: pass', '2028-01-01T00:00:00Z');
+    assert.match(turn(), /progress: 5 of 5 done\nfinished: open the final PR/);
     assert.equal(state(100), 'open');
     assert.equal(github.state.issues.get(104).state, 'closed');
   });
@@ -154,6 +160,76 @@ describe('kit advance', () => {
     comment(104, 'Verdict: fix', '2028-01-01T00:00:00Z');
     assert.match(turn(), /^closed: #104 Review both, with findings left for the owner in https:/);
     assert.match(printed(() => finalPull({ args: ['100'], options: {}, github })).text, /- Findings left open: https:\S+#2028/);
+  });
+
+  it('ends on a review: what one finds in the last fix goes to the owner', (t) => {
+    const { comment, turn, open } = plan(t, { sessions: { 104: { type: 'review', revise: 1 } }, closed: [101, 102, 103], commitDate: '2026-12-03T00:00:00Z' });
+    comment(104, 'Verdict: fix', '2026-12-01T00:00:00Z');
+    comment(104, 'Half fixed.\nStatus: handed over', '2026-12-02T00:00:00Z');
+    open(4, 'Part of #104.');
+    const text = turn();
+    assert.match(text, /^merged: PR 4 [\s\S]*start: #104 Review both \(review;[\s\S]*Nothing is fixed after this review/);
+    assert.doesNotMatch(text, /handed over in/, "the fixer's handover is not the reviewer's");
+    comment(104, 'It broke a link.\nVerdict: fix', '2028-01-01T00:00:00Z');
+    assert.match(turn(), /^closed: #104 Review both, with findings left for the owner in https:\S+#2028/);
+  });
+
+  it('reviews fixes that became tasks of their own, which the review waited for', (t) => {
+    const { comment, turn, pulls, github } = plan(t, { closed: [101, 102, 103] });
+    comment(104, 'A hundred findings.\nVerdict: fix', '2026-12-01T00:00:00Z');
+    github.state.issues.set(105, { number: 105, title: 'Fix the import', state: 'open', body: 'Part of #100.' });
+    github.state.subIssues[100].push(105);
+    github.state.blockedBy[104].push(105);
+    const plan100 = github.state.issues.get(100);
+    plan100.body = plan100.body.replace('"103": {', '"105": {},\n    "103": {');
+    assert.match(turn(), /^start: #105 Fix the import \(build;[\s\S]*blocked: #104 Review both, by #105/);
+    pulls.push(pull({ number: 8, state: 'closed', merged_at: '2026-12-02T00:00:00Z', body: 'Closes #105', base }));
+    Object.assign(github.state.issues.get(105), { state: 'closed', closed_at: '2026-12-02T00:00:10Z' });
+    assert.match(turn(), /^start: #104 Review both \(review;[\s\S]*PR #8 fixes it/);
+    comment(104, 'Two are left.\nVerdict: fix', '2026-12-03T00:00:00Z');
+    assert.match(turn(), /^start: #104 Review both \(fix;/, 'one of two revisions is used');
+  });
+
+  it('merges a finished PR in spite of a handover, and continues it when the gate fails', (t) => {
+    const bodies = { 101: '## Acceptance criteria\n- [ ] It saves.\n- [ ] It loads.' };
+    const finished = (Criteria, note, files) => {
+      const built = plan(t, { bodies });
+      built.open(1, 'Closes #101', files, { sections: { Criteria } });
+      built.comment(101, `${note}\n\nStatus: handed over`, '2026-01-02T00:00:00Z');
+      return built.turn();
+    };
+    const met = '- Met: it saves. `save.test.js`\n- Met: it loads. `load.test.js`';
+    assert.match(finished(met, 'Waits for the merge.'), /^merged: PR 1 /);
+    assert.match(finished(met, '- Not met: it loads.'), /^start: #101 Store/, 'the handover knows better');
+    assert.match(finished('- Met: it saves.\n- Not checked: it loads.', 'Half done.'), /^start: #101 Store/);
+    assert.match(finished(met, 'Waits for the merge.', { 'bad.txt': 'x' }), /^start: #101 Store [\s\S]*on the branch of PR #1\. `kit gate` has failed on that PR since/);
+  });
+
+  it('runs a task past the 100 sub-issues GitHub allows, and names a part of the plan in no session', (t) => {
+    const { open, turn, state } = plan(t, {
+      sessions: { 200: {} },
+      blockedBy: { 102: [101], 103: [101], 104: [102, 103, 200] },
+      extra: [
+        { number: 200, title: 'Task 101', body: 'Part of #100.' },
+        { number: 201, title: 'Found on the way', body: 'Part of #100.', author_association: 'OWNER' },
+        { number: 202, title: 'From a stranger', body: 'Part of #100.', author_association: 'NONE' },
+        { number: 203, title: 'A pull request', body: 'Part of #100.', author_association: 'OWNER', pull_request: {} },
+      ],
+    });
+    open(2, 'Closes #200');
+    const text = turn();
+    assert.match(text, /^merged: PR 2 .*Closed: #200\.\n[\s\S]*not in the flow: #201 Found on the way\nprogress: 1 of 5 done$/);
+    assert.equal(state(200), 'closed');
+    assert.doesNotMatch(text, /stranger|A pull request/);
+  });
+
+  it('says at the start when a review comes late, and at the end what the plan calls done', (t) => {
+    const many = Object.fromEntries(Array.from({ length: 9 }, (_, index) => [300 + index, {}]));
+    const extra = Object.keys(many).map((number) => ({ number: Number(number), title: 'More', body: 'Part of #100.' }));
+    const late = plan(t, { sessions: many, extra, blockedBy: { 104: [101, 102, 103, ...Object.keys(many).map(Number)] } });
+    assert.match(late.turn(), /\nnote: #104 is the first review of 12 builds\./);
+    const done = plan(t, { planBody: '## Done when\n- [ ] Saves load.\n- [ ] Old saves import.', closed: [101, 102, 103, 104] });
+    assert.match(done.turn(), /finished: open the final PR with `kit final-pr 100`, and judge each of the plan's 2 "Done when" lines in it$/);
   });
 
   it('ignores strangers: a verdict without access, a PR from a fork, and one that names no task', (t) => {

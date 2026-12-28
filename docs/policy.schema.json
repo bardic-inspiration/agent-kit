@@ -43,8 +43,19 @@
       "properties": { "pattern": { "type": "string" }, "help": { "type": "string" }, "max": { "type": "integer" } }
     },
     "requiredChecks": { "$ref": "#/$defs/strings", "description": "Names of the checks GitHub must see pass before a merge" },
+    "checksInCI": { "$ref": "#/$defs/strings", "description": "Names of the GitHub checks that together run all of `checks`, so that `kit gate` needn't repeat them" },
+    "generated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["paths"],
+      "properties": {
+        "paths": { "$ref": "#/$defs/strings", "description": "Globs for files that a command writes" },
+        "rebuild": { "$ref": "#/$defs/strings", "description": "Commands that write them again in full" }
+      }
+    },
     "strictChecks": { "type": "boolean", "description": "Whether a branch must be up to date with the default branch to merge", "default": true },
     "budget": { "type": "integer", "description": "Tokens of context after which a worker or review session hands over", "default": 500000 },
+    "orchestratorBudget": { "type": "integer", "description": "Tokens of context after which an orchestrator hands over", "default": 300000 },
     "cleanup": {
       "type": "object",
       "additionalProperties": false,

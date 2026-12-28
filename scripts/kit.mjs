@@ -11,7 +11,7 @@ import { flow } from './commands/flow.mjs';
 import { gate } from './commands/gate.mjs';
 import { init } from './commands/init.mjs';
 import { pack } from './commands/pack.mjs';
-import { closeIssues, finalPull, next } from './commands/plan.mjs';
+import { closeIssues, finalPull, next, notes } from './commands/plan.mjs';
 import { checkPull, classifyCommand, policy } from './commands/policy.mjs';
 import { rulesets } from './commands/rulesets.mjs';
 import { verify } from './commands/verify.mjs';
@@ -25,14 +25,15 @@ const COMMANDS = {
   'check-pr': [checkPull, '<pr> | --ci', "Check a PR's title, description and paths against the policy", { ci: flag }],
   classify: [classifyCommand, '[<pr> | --ci] [--base <branch>]', 'Say what kind of PR this is and what that means for CI', { ci: flag, base: value, title: value }],
   branch: [branch, '<type> <issue | words> [--base <branch>] [--create]', 'Name a branch, and make it', { base: value, create: flag }],
-  'file-plan': [filePlan, '<folder> [--plan <issue>] [--dry-run]', 'File drafted issues as a plan with ordered sub-issues', { plan: value, 'dry-run': flag }],
+  'file-plan': [filePlan, '<folder> [--plan <issue> [--before <review>]] [--dry-run]', 'File drafted issues as a plan with ordered sub-issues, or as more tasks of one', { plan: value, before: value, 'dry-run': flag }],
   flow: [flow, '<folder | plan issue> [--out <file>]', "Check a plan's flow and draw it as a page", { out: value }],
   next: [next, '<plan issue>', "Find what a plan can start next and what blocks the rest", {}],
   advance: [advance, '<plan issue> [--working <sub-issues>] [--branch <branch>] [--skill <worker skill>]', 'Merge what passes, close what is done, and say which sessions to start', { working: value, branch: value, skill: value }],
   gate: [gate, '<pr> [--merge]', 'Check a PR as merged; with --merge, merge it and close its issues', { merge: flag }],
-  'final-pr': [finalPull, '<plan issue> [--branch <branch>]', "Draft a build's final PR from its merged PRs", { branch: value }],
+  'final-pr': [finalPull, '<plan issue> [--branch <branch>]', "Draft a build's final PR from its merged PRs, and file its calls for the owner as an issue when there are over 20", { branch: value }],
+  notes: [notes, '<plan issue> [--write <file | ->]', "Print an orchestrator's standing notes on a plan, or replace them", { write: value }],
   'close-issues': [closeIssues, '<pr>', 'Close the issues a merged PR names', {}],
-  claims: [claims, '[<base>]', 'List the limits a diff states and where each came from', {}],
+  claims: [claims, '[<base>] [<path>...]', 'List the limits a diff states and where each came from', {}],
   policy: [policy, '', "Print this repo's kinds of PR and how each merges", {}],
   rulesets: [rulesets, '[show | script | check | apply]', "Compare GitHub's branch rules with the policy, or set them", {}],
   'clean-branches': [cleanBranches, '[--delete]', 'List finished throwaway branches, or delete them', { delete: flag }],

@@ -36,6 +36,8 @@ Take these from the request, and ask for one that is missing and not implied, on
    - **False alarms:** each warning or rejection, run over all of the project's valid data. One that fires there is miscalibrated.
    - Whatever else the criteria imply: steps to reach a result, time, size, determinism.
 
+   **Scoring scripts stay as they are between rounds,** and whoever builds the target doesn't change them: a score can't show progress if the ruler moved. Record the commit they were at, and in a later round compare them with it. If one has to change, run it on the prior round's target too, and report the old number and the new one for both.
+
    Report a number that flatters the target beside the one that qualifies it. Save the results as JSON with the round. Done when every row you will score has a capture, a measurement or a line of code behind it.
 5. **Score** each component per criterion, citing its evidence:
 
@@ -59,6 +61,6 @@ Take these from the request, and ask for one that is missing and not implied, on
 | Work under a plan | A comment on the plan issue; the JSON stays out of the repo unless a test reads it |
 | Anything else | Where the owner says |
 
-A round file holds: the method (target and commit, criteria, fixtures, scripts), the measurements beside the prior round's, the scores, the goals, and the three to five changes that would move the most scores.
+A round file holds: the method (target and commit, criteria, fixtures, scripts and their commit), the measurements beside the prior round's, the scores, the goals, and the three to five changes that would move the most scores.
 
 Reply with the overall scores, what moved, and which goals still fail. Stop any server or browser you started.

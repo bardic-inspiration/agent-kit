@@ -88,6 +88,9 @@ describe('a mistake in the policy file', () => {
     ['a misspelled key in a kind', { kinds: { step: { method: 'merge' } } }, /Unknown key "method" in kind "step"/],
     ['an unknown merge method', { kinds: { step: { merge: 'fast-forward' } } }, /merge "fast-forward"/],
     ['a kind that would match every PR', { kinds: { content: { paths: ['content/**'] } } }, /needs "head" or "title"/],
+    ['generated files with no paths', { generated: { rebuild: 'npm run record' } }, /"generated" must be an object with "paths"/],
+    ['a misspelled key for generated files', { generated: { paths: 'data/**', command: 'x' } }, /Unknown key "command" in "generated"/],
+    ['a budget in words', { orchestratorBudget: '300k' }, /"orchestratorBudget" must be a whole number/],
     ['a broken pattern', { kinds: { content: { title: '(' } } }, /Kind "content": Invalid regular expression/],
   ]) {
     it(`names ${name}`, () => {
@@ -104,10 +107,13 @@ it('the JSON Schema and the code accept the same keys', () => {
   assert.deepEqual(Object.keys(schema.$defs.kind.properties).sort(), keysNamed({ kinds: { step: { nope: 1 } } }));
 });
 
-it('the default context budget is the same in the code, the docs, the schema and the sentinel skill', () => {
+it('the default context budgets are the same in the code, the docs, the schema and the sentinel skill', () => {
   const read = (path) => readFileSync(join(KIT, path), 'utf8');
-  const { budget } = resolvePolicy();
+  const { budget, orchestratorBudget } = resolvePolicy();
   assert.equal(JSON.parse(read('docs/policy.schema.json')).properties.budget.default, budget);
   assert.ok(read('docs/policy.md').includes(`| \`budget\` | \`${budget}\` |`));
   assert.ok(read('skills/sentinel/references/claude-code.md').includes(`(${budget / 1000}k tokens by default)`));
+  assert.equal(JSON.parse(read('docs/policy.schema.json')).properties.orchestratorBudget.default, orchestratorBudget);
+  assert.ok(read('docs/policy.md').includes(`| \`orchestratorBudget\` | \`${orchestratorBudget}\` |`));
+  assert.ok(read('skills/sentinel/SKILL.md').includes(`${orchestratorBudget / 1000}k tokens`));
 });

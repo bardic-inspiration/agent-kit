@@ -11,9 +11,9 @@ const POLICY = '.agents/kit.json';
 
 it('every hook does nothing in a repo without a policy file, and outside a repo', (t) => {
   const { cwd } = repo(t);
-  for (const hook of ['session-start', 'budget', 'quick-checks']) {
+  for (const hook of ['session-start', 'budget', 'quick-checks', 'read-only']) {
     for (const folder of [cwd, tempFolder(t)]) {
-      const { stdout, stderr, status } = runHook(hook, { cwd: folder, session_id: 'x', transcript_path: '/none' }, { CLAUDE_CODE_REMOTE: 'true' });
+      const { stdout, stderr, status } = runHook(hook, { cwd: folder, session_id: 'x', transcript_path: '/none', tool_input: { command: 'git push' } }, { CLAUDE_CODE_REMOTE: 'true' });
       assert.deepEqual([stdout, stderr, status], ['', '', 0], hook);
     }
   }
@@ -56,7 +56,7 @@ describe('session start', () => {
 
 describe('the context budget', () => {
   function session(t, { prompt = 'kit-role: worker\n\nBuild it.', tokens, ...event }) {
-    const { cwd } = repo(t, { [POLICY]: { budget: 1000 } });
+    const { cwd } = repo(t, { [POLICY]: { budget: 1000, orchestratorBudget: 500 } });
     const transcript = join(tempFolder(t), 'transcript.jsonl');
     const id = randomUUID();
     t.after(() => rmSync(join(tmpdir(), `kit-budget-${id}`), { force: true }));
@@ -79,6 +79,25 @@ describe('the context budget', () => {
     assert.notEqual(at(27_001), '');
   });
   it('covers reviewers', (t) => assert.notEqual(session(t, { prompt: 'kit-role: review\nGo', tokens: 2000 }), ''));
+  it('knows a reviewer by any word for one', (t) => {
+    for (const role of ['reviewer', 'review-build', 'Reviewer']) assert.match(session(t, { prompt: `kit-role: ${role}\nGo`, tokens: 2000 }), /Hand over now\. Change nothing/, role);
+  });
+  it('counts an unknown role as a worker, and says so once', (t) => {
+    const at = session(t, { prompt: 'kit-role: fixer\nGo' });
+    assert.match(at(10), /doesn't know the role \\"fixer\\".*as a worker/);
+    assert.equal(at(10), '');
+    assert.match(at(2000), /Hand over now\. If your PR waits/);
+  });
+  it('knows an orchestrator by its command or its role, and gives it a budget of its own', (t) => {
+    const advance = (command, tokens = 600, prompt = 'Run sentinel on #182') => session(t, { prompt, tokens, tool_input: { command } });
+    for (const command of ['node /kit/skills/sentinel/scripts/kit.mjs advance 182', 'cd app && node "/a b/kit.mjs" advance "#182" --working 183', 'kit advance 182']) {
+      assert.match(advance(command), /budget of 1k\. Hand over now\. Act on what `kit advance` printed.*`kit notes`/, command);
+    }
+    assert.equal(advance('kit advance 182', 499), '');
+    assert.equal(advance('kit next 182'), '');
+    assert.equal(advance('kit advance 182', 600, 'kit-role: worker\nTest it'), '', 'a worker is one, whatever it runs');
+    assert.match(advance('ls', 600, 'kit-role: orchestrator\nGo on'), /`kit notes`/);
+  });
   it('sends every handover to the issue, where the next session looks for it', (t) => {
     for (const role of ['worker', 'review']) {
       const notice = JSON.parse(session(t, { prompt: `kit-role: ${role}\nGo`, tokens: 2000 })).hookSpecificOutput.additionalContext;
@@ -104,6 +123,40 @@ describe('the context budget', () => {
   });
   it('leaves other sessions alone', (t) => assert.equal(session(t, { prompt: 'Fix the header', tokens: 2000 }), ''));
   it('leaves subagents alone', (t) => assert.equal(session(t, { tokens: 2000, agent_id: 'a1' }), ''));
+});
+
+describe('a review session', () => {
+  function decide(t, prompt = 'kit-role: review\n\nReview it.') {
+    const { cwd } = repo(t, { [POLICY]: {} });
+    const transcript = join(tempFolder(t), 'transcript.jsonl');
+    write(join(transcript, '..'), { 'transcript.jsonl': JSON.stringify({ type: 'user', message: { content: prompt } }) });
+    return (command, event = {}) => {
+      const { stdout, stderr } = runHook('read-only', { cwd, session_id: 'x', transcript_path: transcript, tool_name: 'Bash', tool_input: { command }, ...event });
+      assert.equal(stderr, '');
+      return stdout && JSON.parse(stdout).hookSpecificOutput;
+    };
+  }
+
+  it('is refused a commit or a push, whatever its prompt allows', (t) => {
+    const asked = decide(t, 'kit-role: reviewer\n\nMend a small fault on a branch of yours.');
+    const { hookEventName, permissionDecision, permissionDecisionReason } = asked('git push');
+    assert.deepEqual([hookEventName, permissionDecision], ['PreToolUse', 'deny']);
+    assert.match(permissionDecisionReason, /`git push` is refused/);
+    for (const command of ['git add -A && git commit -m "fix: it"', 'cd /tmp/x; git push -u origin HEAD', 'git -C "/a b" commit -qm x', 'git -c user.name=x --no-pager commit', 'GIT_EDITOR=true git commit --amend', 'if true; then git push; fi', 'git status\ngit push']) {
+      assert.ok(asked(command), command);
+    }
+    assert.ok(asked('git push', { agent_id: 'a1' }), 'nor may its subagents');
+  });
+  it('may read, and may write about commits and pushes', (t) => {
+    const asked = decide(t);
+    for (const command of ['git log --grep push', 'git stash push', 'git show commit', 'git commit-tree --help', 'grep -rn "git push" docs', "gh api x -f body='run\ngit push\nagain'", 'gh api x --input - <<EOF\nThe hook runs\ngit commit\nEOF', "cat > r.md <<'EOF'\ngit push\nEOF\nls"]) {
+      assert.equal(asked(command), '', command);
+    }
+    assert.ok(asked("cat > r.md <<'EOF'\nfine\nEOF\ngit push"), 'after the quoted text');
+  });
+  it('is the only kind held to it', (t) => {
+    for (const prompt of ['kit-role: worker\n\nBuild it.', 'Review this and push the fix.']) assert.equal(decide(t, prompt)('git push'), '');
+  });
 });
 
 describe('quick checks', () => {

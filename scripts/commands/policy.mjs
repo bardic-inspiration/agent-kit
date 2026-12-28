@@ -4,6 +4,7 @@ import { descriptionProblems } from '../lib/description.mjs';
 import { KitError } from '../lib/errors.mjs';
 import { connect } from '../lib/github.mjs';
 import { changedFiles, eventPull, localPull, readPull } from '../lib/pull-request.mjs';
+import { recordProblems } from '../lib/record.mjs';
 import { gitIn } from '../lib/shell.mjs';
 
 /** Every problem that would stop a PR from merging as its kind, apart from its checks. */
@@ -33,7 +34,7 @@ function target({ cwd, options, args }, current) {
   }
   if (args[0]) {
     const github = connect(cwd);
-    return { pull: readPull(github, args[0]), paths: changedFiles(github, args[0]) };
+    return { github, pull: readPull(github, args[0]), paths: changedFiles(github, args[0]) };
   }
   const pull = localPull(gitIn(cwd), current, options);
   return { pull, paths: pull.paths };
@@ -61,8 +62,9 @@ export function checkPull(context) {
   const current = loadPolicy(context.cwd);
   const found = target(context, current);
   if (!found) return console.log('Not a pull request: nothing to check.');
-  const problems = pullProblems(current, found.pull, found.paths);
   const { kind } = classify(current, { ...found.pull, paths: found.paths });
+  // CI's check has no access to issues, so only a named PR is compared with its task.
+  const problems = [...pullProblems(current, found.pull, found.paths), ...(found.github ? recordProblems(found.github, found.pull, kind) : [])];
   if (problems.length === 0) return console.log(`PR ${found.pull.number} is a ${kind.name} PR, and its title, description and paths are in order.`);
   if (options.ci) for (const problem of problems) console.log(`::error title=Pull request::${problem.replaceAll('%', '%25').replaceAll('\n', '%0A')}`);
   throw new KitError(`PR ${found.pull.number} (${kind.name}):\n${problems.map((problem) => `  - ${problem}`).join('\n')}`);

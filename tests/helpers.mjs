@@ -67,7 +67,7 @@ const mergedAt = () => new Date(Date.parse('2027-01-01') + (merges += 1) * 1000)
 export const said = (body, fields) => ({ body, author_association: 'OWNER', created_at: '2026-01-02T00:00:00Z', html_url: 'https://github.com/owner/repo/issues/1#c1', ...fields });
 
 /** GitHub, in memory: the part of its API the kit calls. */
-export function fakeGitHub({ issues = [], pulls = [], subIssues = {}, checkRuns = [], branches = [], comments = {}, blockedBy = {}, compare = {}, commitDate = '2026-01-01T00:00:00Z' } = {}) {
+export function fakeGitHub({ issues = [], pulls = [], subIssues = {}, checkRuns = [], branches = [], comments = {}, blockedBy = {}, compare = {}, workflowRuns = [], commitDate = '2026-01-01T00:00:00Z' } = {}) {
   let nextNumber = 100;
   const state = { issues: new Map(issues.map((issue) => [issue.number, { id: issue.number * 1000, state: 'open', body: '', ...issue }])), subIssues, comments, blockedBy, calls: [] };
   const find = (number) => {
@@ -75,8 +75,11 @@ export function fakeGitHub({ issues = [], pulls = [], subIssues = {}, checkRuns 
     if (!issue) throw new Error(`No issue ${number}`);
     return issue;
   };
+  const labelsOf = (issue) => (issue.labels ?? []).map((label) => label.name ?? label);
   const routes = [
     ['GET', /^\/issues\/(\d+)$/, ([number]) => find(number)],
+    ['GET', /^\/issues\?state=(\w+)(?:&labels=([\w-]+))?/, ([wanted, label]) => [...state.issues.values()].filter((issue) => (wanted === 'all' || issue.state === wanted) && (!label || labelsOf(issue).includes(label)))],
+    ['PATCH', /^\/issues\/comments\/(.+)$/, ([id], body) => Object.assign(Object.values(state.comments).flat().find((comment) => comment.id === id), body)],
     ['POST', /^\/issues$/, (_, body) => {
       const issue = { number: nextNumber, id: nextNumber * 1000, state: 'open', ...body };
       nextNumber += 1;
@@ -86,7 +89,9 @@ export function fakeGitHub({ issues = [], pulls = [], subIssues = {}, checkRuns 
     ['GET', /^\/issues\/(\d+)\/comments/, ([number]) => state.comments[number] ?? []],
     ['POST', /^\/issues\/(\d+)\/comments$/, ([number], body) => {
       const list = (state.comments[number] ??= []);
-      list.push(said(body.body, { html_url: `https://github.com/owner/repo/issues/${number}#c${list.length + 1}` }));
+      const comment = said(body.body, { id: `${number}-${list.length + 1}`, html_url: `https://github.com/owner/repo/issues/${number}#c${list.length + 1}` });
+      list.push(comment);
+      return comment;
     }],
     ['GET', /^\/issues\/(\d+)\/dependencies\/blocked_by/, ([number]) => (state.blockedBy[number] ?? []).map(find)],
     ['POST', /^\/issues\/(\d+)\/dependencies\/blocked_by$/, ([number], body) => {
@@ -108,6 +113,7 @@ export function fakeGitHub({ issues = [], pulls = [], subIssues = {}, checkRuns 
     }],
     ['GET', /^\/pulls\?state=(\w+)(?:&base=([^&]+))?/, ([wanted, base]) => pulls.filter((pull) => pull.state === wanted && (!base || pull.base.ref === decodeURIComponent(base)))],
     ['GET', /^\/commits\/\w+\/check-runs/, () => ({ check_runs: checkRuns })],
+    ['GET', /^\/actions\/runs\?head_sha=\w+/, () => ({ workflow_runs: workflowRuns })],
     ['GET', /^\/commits\/\w+\/status$/, () => ({ statuses: [] })],
     ['GET', /^\/git\/matching-refs\/heads\/(.+)$/, ([prefix]) => branches.filter((name) => name.startsWith(prefix)).map((name) => ({ ref: `refs/heads/${name}` }))],
   ];

@@ -1,3 +1,4 @@
+import { matchesAny } from '../lib/globs.mjs';
 import { loadPolicy } from '../lib/policy.mjs';
 import { gitIn } from '../lib/shell.mjs';
 
@@ -9,19 +10,20 @@ function phraseIn(line) {
   return match && (/^\S+(?:\s+[^\s.,;:()]+){1,2}/.exec(line.slice(match.index))?.[0] ?? match[0]);
 }
 
-/** Lists the limits a diff states, each with the commit that first said it, for a reviewer to check. */
+/** Lists the limits a diff states, each with the commit that first said it, for a reviewer to check. Leaves out generated files. */
 export function claims({ cwd, args }) {
   const git = gitIn(cwd);
-  const base = args[0] ?? `origin/${loadPolicy(cwd).defaultBranch}`;
+  const policy = loadPolicy(cwd);
+  const [base = `origin/${policy.defaultBranch}`, ...paths] = args;
   const found = [];
   let file = '';
   let line = 0;
-  for (const text of git('diff', '--unified=0', '--no-color', `${base}...HEAD`).split('\n')) {
+  for (const text of git('diff', '--unified=0', '--no-color', `${base}...HEAD`, '--', ...paths).split('\n')) {
     if (text.startsWith('+++ ')) file = text.slice(6);
     else if (text.startsWith('@@')) line = Number(/\+(\d+)/.exec(text)[1]);
     else if (text.startsWith('+')) {
       const phrase = phraseIn(text.slice(1));
-      if (phrase) found.push({ at: `${file}:${line}`, phrase, text: text.slice(1).trim() });
+      if (phrase && !matchesAny(file, policy.generated.paths)) found.push({ at: `${file}:${line}`, phrase, text: text.slice(1).trim() });
       line += 1;
     }
   }

@@ -31,5 +31,5 @@ export function verify({ cwd, options }) {
   if (failed) throw new KitError(`\`${failed.command}\` failed (${name}). The end of its output:\n\n${failed.output}`);
   const at = `${git('rev-parse', '--short', 'HEAD')}${pull.dirty ? ' with uncommitted changes' : ''}`;
   console.log(`Passed at ${at}. For the PR's Testing section:\n`);
-  console.log(results.map((result) => `- \`${result.command}\` passes.`).join('\n'));
+  console.log([...results.map((result) => `- \`${result.command}\` passes.`), `- Tested at ${at}.`].join('\n'));
 }

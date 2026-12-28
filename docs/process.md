@@ -44,12 +44,14 @@ Each step leads to the next through Git or GitHub, and a script checks the link 
 | Task | The tasks it waits for | "Blocked by" in a plan with a [flow](flow.md), else its "Depends on" line | `kit file-plan` |
 | Build | The spec | The integration branch holds every commit its issues link to | `kit branch integration` |
 | Step PR | Its task | `Closes #`, or `Part of #` for a review's fixes | `kit gate` |
+| Step PR | Each acceptance criterion of its task | A line under Criteria: met, not met or not checked | `kit gate` |
+| Final PR | Each "Done when" line of its plan | The same | `kit check-pr <pr>` |
 | Step commit | Its PR | The squash commit has the PR's number and description | `kit gate --merge` |
 | `main` | Every step commit | The final PR is a merge commit | GitHub ruleset |
 
 Tasks are called T1, T2 and so on only in the drafts. Their numbers come from GitHub when they are filed, and every branch and PR comes after that.
 
-**Branches.** A plan has one integration branch. Each build session branches from it as it stands, and its PR is squashed back in. Lanes are not branches: sessions that run side by side start from the same commit, and `kit gate` checks each PR merged with what has landed since, in a worktree of its own. When that conflicts, the session merges the integration branch into its own; nothing is rebased.
+**Branches.** A plan has one integration branch. Each build session branches from it as it stands, and its PR is squashed back in. Lanes are not branches: sessions that run side by side start from the same commit, and `kit gate` checks each PR merged with what has landed since, in a worktree of its own. When that conflicts, the session merges the integration branch into its own; nothing is rebased. A conflict in [generated files](policy.md#generated-files) alone is settled by the gate.
 
 ## What a PR says
 
@@ -60,11 +62,14 @@ The first two sections are for the owner, who reads them on a phone and doesn't 
 
 The rest is for the sessions that come after: a complete **Summary**, and **Testing**. CI fails a PR that lacks any of them.
 
+In a build, **Criteria** says of each thing the task asked for whether it is met, not met or not checked. The gate wants every one answered and passes one that isn't met, because what matters is that it shows. `kit final-pr` gathers those for the owner.
+
 ## Sessions
 
 - **One task, one session.** A worker that outgrows its context budget pushes, answers each criterion on the issue, and stops; a fresh one reads the whole diff and continues ([`handover`](../skills/handover/SKILL.md)). Workers and reviewers aren't compacted, because a compacted session drifts from its spec.
 - **A session ends when its PR is green.** Waiting for the merge costs more than starting fresh if a conflict comes later.
-- **Whoever builds doesn't review, and whoever reviews doesn't fix.**
+- **Whoever builds doesn't review, and whoever reviews doesn't fix.** Every fix is reviewed in turn, so the last thing to touch a build is a review.
+- **An orchestrator hands over too,** sooner than a worker, because it reads its whole context at every check. What it knows is in one comment on the plan, which `kit notes` keeps.
 - **Scripts do the bookkeeping, agents the judging.** `kit advance` merges, closes, counts and says what to start. Sentinel looks inside the sessions and gets the build past what no script foresaw.
 - **Agents merge into integration branches only,** unless a repo's policy says otherwise.
 
@@ -75,6 +80,8 @@ The rest is for the sessions that come after: a complete **Summary**, and **Test
 | How a PR into `main` merges, no force push, required checks | GitHub ruleset | Everyone |
 | Title, description, allowed paths, no spikes | The kit's workflow in CI | Everyone |
 | Step PRs squash, only after the full gate, and name their task | `kit gate --merge` | Sentinel |
+| Every criterion of a task is answered | `kit gate` | Sentinel |
+| A review session commits and pushes nothing | Plugin hook | Claude Code and Codex, where hooks are allowed |
 | Context budget, quick checks, session setup | Plugin hooks | Hosts that deliver [compatible events](#session-hooks) and allow the hooks |
 | Everything else | Prose in a skill or `AGENTS.md` | Agents that read it |
 
@@ -85,7 +92,8 @@ A rule that must hold for everyone belongs in the first two rows, because a cont
 Only the stamp runs without a project policy. Inspect the repository and its policy commands before allowing hooks. The Codex CLI test checks registration and untrusted status. Tests feed simulated events to the scripts. Execution by Codex and Antigravity — including tool matching, context injection and stop retries — remains unverified against live sessions. Antigravity Remote Agents does not run plugin hooks. Use these fallbacks whenever a hook is unavailable or silent.
 
 - **Startup.** Check the branch against the intended remote base. Inspect the environment's setup log or dependencies before running missing policy setup steps. Claude remote sessions keep their automatic setup; Antigravity Remote Agents runs `<repo>/.agents/environment.json` natively. Codex and local Antigravity may already be provisioned, so setup runs automatically only if the launcher supplies `AGENT_KIT_SETUP=needed` to the hook. Use `ready` to skip setup on those hosts. Antigravity formats `SessionStart` output as `injectSteps`. A successful setup is remembered for the latest session ID and commands in this worktree. A failure is reported and can be retried.
-- **Context.** Start a bounded session with `kit-role: worker` or `kit-role: review` on its own line in the first user message. After Bash calls (`PostToolUse`), or before model turns in Antigravity (`PreInvocation`), the hook samples Claude message usage or Codex rollout events. For Codex it uses the last call and caps the budget at 75% of a reported context window, reserving a quarter for finishing and handover. In Antigravity, transcript parsing is not wired yet (tracked in `#9`), so it falls back to a one-time `lastUserInput` reminder when the transcript is missing or unread. This estimate cannot predict compaction. Missing transcripts, an unreadable first prompt or different event formats can leave the hook silent. Check available space at every milestone and before long logs. If unknown, work one small section at a time, keep a checkpoint and hand over before starting a section that might overflow. A Claude session gets no notice until its first usage is recorded. Workers and reviewers both hand over in a comment on their issue, because `kit advance` reads nothing else; a reviewer does so without committing or pushing.
+- **Context.** Start a bounded session with `kit-role: worker`, `kit-role: review` or `kit-role: orchestrator` on its own line in the first user message. Any word that starts with "review" is a review. Another word the hook doesn't know counts as a worker, and the session is told so once. A session with no such line that runs `kit advance` is an orchestrator, with the policy's `orchestratorBudget`. After Bash calls (`PostToolUse`), or before model turns in Antigravity (`PreInvocation`), the hook samples Claude message usage or Codex rollout events. For Codex it uses the last call and caps the budget at 75% of a reported context window, reserving a quarter for finishing and handover. In Antigravity, transcript parsing is not wired yet (tracked in `#9`), so it falls back to a one-time `lastUserInput` reminder when the transcript is missing or unread. This estimate cannot predict compaction. Missing transcripts, an unreadable first prompt or different event formats can leave the hook silent. Check available space at every milestone and before long logs. If unknown, work one small section at a time, keep a checkpoint and hand over before starting a section that might overflow. A Claude session gets no notice until its first usage is recorded. Workers and reviewers both hand over in a comment on their issue, because `kit advance` reads nothing else; a reviewer does so without committing or pushing.
+- **Reviews.** Before a Bash call in a review session or its subagents, `git commit` and `git push` are refused (`PreToolUse` on Claude Code and Codex, not registered for Antigravity). This holds a reviewer to its job. It isn't a sandbox: a call hidden in a script gets through. Without the hook, keep reviews read-only by instruction.
 - **Stop.** Run the policy's quick checks manually before stopping if delivery is uncertain. Fix failures and rerun, or report the blocker. The hook skips a retry marked `stop_hook_active` (or `continuationActive`, and ignores non-`NO_TOOL_CALL` terminations in Antigravity). Without that flag it requests a correction once per unchanged failing snapshot (`decision: "block"` on Claude/Codex, `decision: "continue"` on Antigravity). A successful check is reused until work changes. Always run full verification before pushing.
 
 ## One task in Codex

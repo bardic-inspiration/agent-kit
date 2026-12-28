@@ -175,7 +175,7 @@ function select(key) {
     ['Run by', agentOf(session)],
     ['Waits for', session.needs.map(name).join(', ') || 'nothing'],
     ['Then', sessions.filter((other) => other.needs.includes(key)).map((other) => name(other.key)).join(', ') || 'the final PR'],
-    session.type === 'review' && ['Findings', session.revise ? `Fixed in up to ${plural(session.revise, 'revision')}. What is left goes to the owner.` : 'Go to the owner as they are.'],
+    session.type === 'review' && ['Findings', session.revise ? `Fixed in up to ${plural(session.revise, 'revision')}, and each fix is reviewed. What is left goes to the owner.` : 'Go to the owner as they are.'],
     session.lane && ['Lane', session.lane],
     links.length > 0 && ['On GitHub', el('span', {}, ...links.flatMap(([text, href], i) => [i ? ', ' : '', el('a', { textContent: text, href, target: '_blank', rel: 'noopener' })]))],
   ].filter(Boolean);

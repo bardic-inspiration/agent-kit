@@ -31,11 +31,27 @@ export function sectionText(body, heading) {
 /** The issues a description closes, by the keywords GitHub reads. */
 export const closedIssues = (body) => [...new Set([...withoutComments(withoutCode(body)).matchAll(CLOSING)].map((match) => Number(match[1])))];
 
+/** The issues a body says it is part of, as a task does of its plan. */
+export const partOf = (body) => [...new Set([...withoutComments(withoutCode(body)).matchAll(/\bpart of:?\s+#(\d+)/gi)].map((match) => Number(match[1])))];
+
 /** The issues a PR is for: those it closes, or else those it says it is part of, as a review's fixes do. */
 export function namedIssues(body) {
   const closed = closedIssues(body);
-  return closed.length > 0 ? closed : [...new Set([...withoutComments(withoutCode(body)).matchAll(/\bpart of:?\s+#(\d+)/gi)].map((match) => Number(match[1])))];
+  return closed.length > 0 ? closed : partOf(body);
 }
+
+/** The checkboxes under a heading of an issue, such as a task's acceptance criteria. `heading` is a pattern. */
+export const checklist = (body, heading) =>
+  sections(body ?? '')
+    .filter((section) => heading.test(section.heading))
+    .flatMap(({ text }) => [...withoutComments(text).matchAll(/^[-*] \[[ xX]\] +(.+)$/gm)].map((match) => match[1].trim()));
+export const ACCEPTANCE = /^acceptance criteria\b/i;
+export const DONE_WHEN = /^done\b|\bdone means\b|^definition of done\b/i;
+
+/** The criteria a text judges: list items that start "Met:", "Not met:" or "Not checked:". */
+export const judged = (text) =>
+  [...withoutComments(text ?? '').matchAll(/^\s*[-*] +(?:\[[ xX]\] +)?(\**(met|not met|not checked)\**\s*:.*)$/gim)].map((match) => ({ line: match[1].trim(), verdict: match[2].toLowerCase() }));
+export const judgedIn = (body) => judged(sectionText(body ?? '', 'Criteria'));
 
 /** Everything wrong with a PR's title and description for its kind. An empty list passes. */
 export function descriptionProblems({ title, body, kind, docsOnly, policy }) {

@@ -4,7 +4,8 @@
 import { issueNumber, integrationBranch } from './plan.mjs';
 import { gatePull } from './gate.mjs';
 import { EXIT, KitError } from '../lib/errors.mjs';
-import { TYPES } from '../lib/flow.mjs';
+import { checklist, DONE_WHEN, judged, judgedIn } from '../lib/description.mjs';
+import { lateReviews, TYPES } from '../lib/flow.mjs';
 import { connect } from '../lib/github.mjs';
 import { closeIssue } from '../lib/plan-issue.mjs';
 import { pullsFor, readRun, reviewStands, statusIn, trustedComments, waitsFor } from '../lib/run.mjs';
@@ -14,7 +15,7 @@ const USAGE = 'kit advance <plan issue> [--working <sub-issues>] [--branch <bran
 const named = (skill) => (skill === 'handover' || Object.values(TYPES).some((type) => type.skill === skill) ? `agent-kit's \`${skill}\` skill` : `the \`${skill}\` skill`);
 
 /** What a new session is told, so that the orchestrator only has to pass it on. */
-function promptFor(job, { number, parent, branch, skill, verdict, fix, handover, pull }) {
+function promptFor(job, { number, parent, branch, skill, verdict, fixes, last, handover, pull, failed }) {
   const task = number === parent ? `plan #${parent}` : `sub-issue #${number} of plan #${parent}`;
   const ending = 'An orchestrator merges the PR, so end your turn once its checks are green, or once you have handed over or are blocked.';
   const builds = job === 'build' || job === 'fix';
@@ -23,14 +24,20 @@ function promptFor(job, { number, parent, branch, skill, verdict, fix, handover,
     : `The base branch is \`${branch}\`: branch from it and open the PR into it. You may push to a new branch for this.`;
   const text = {
     build: `Run ${named(skill)} for ${task}. ${base} The PR says \`Closes #${number}\`. ${ending}`,
-    fix: `Fix the findings in ${verdict?.url}, in one PR. ${base} Check each finding against the code first, and say in the PR which you did not fix and why. The PR says \`Part of #${number}\` and closes no issue. ${ending}`,
-    review: `Run ${named(skill)} on \`${branch}\` against ${task}.${fix ? ` An earlier review is in ${verdict.url}, and PR #${fix.number} fixes it: review what that PR changed, and whether it settles the findings.` : ''} Report only: change no file, and post the findings as one comment on #${number}. End the comment with a line of its own: \`Verdict: fix\` when a finding should be fixed before the build merges, otherwise \`Verdict: pass\`.`,
+    fix: `Fix the findings in ${verdict?.url}, in one PR. ${base} Check each finding against the code first, and say in the PR which you did not fix and why. Where a finding names a check that would find others of its kind, build that check first and fix what it finds. The PR says \`Part of #${number}\` and closes no issue. ${ending}`,
+    review: `Run ${named(skill)} on \`${branch}\` against ${task}.${fixes ? ` An earlier review is in ${verdict.url}, and ${fixes.join(', ')} fixes it: review what that changed and nothing else, and whether it settles the findings.${last ? ' Nothing is fixed after this review, so what you find goes to the owner.' : ''}` : ''} Report only: change no file, and post the findings as one comment on #${number}. End the comment with a line of its own: \`Verdict: fix\` when a finding should be fixed before the build merges, otherwise \`Verdict: pass\`.`,
     research: `${skill ? `Run ${named(skill)} for` : 'Answer the question in'} ${task}, working from \`${branch}\`. Change no file, and post the answer as one comment on #${number}. End the comment with a line of its own: \`Status: answered\`.`,
   }[job];
   const where = pull ? `, on the branch of PR #${pull.number}` : builds ? ', on the branch it names, or on a new one from the base if it names none' : '';
-  const earlier = handover ? ` An earlier session handed over in ${handover.url}: continue from there${where}. Take over as ${named('handover')} says.` : '';
+  const earlier = handover ? ` An earlier session handed over in ${handover.url}: continue from there${where}.${failed ? ` \`kit gate\` has failed on that PR since, and its output is in a comment there.` : ''} Take over as ${named('handover')} says.` : '';
   const unfinished = ` If you run out of room before you finish, comment on #${number} with what is done and what is left, ending with a line of its own: \`Status: handed over\`. A handover that is only in your reply is lost.${builds ? ' A PR that waits only for its checks or its merge is finished: leave that line out.' : ''}`;
   return `kit-role: ${job === 'review' ? 'review' : 'worker'}\n\n${text}${unfinished}${earlier}`;
+}
+
+/** Whether a PR and the handover posted on its issue both say that every criterion is met, so that only the merge is left. */
+function saysFinished(pull, handover) {
+  const inPull = judgedIn(pull.body);
+  return !pull.draft && inPull.length > 0 && [...inPull, ...judged(handover.body)].every(({ verdict }) => verdict === 'met');
 }
 
 /** Tries to merge a PR. A failure goes on the PR, once per commit, so that its author and the next run both see it. */
@@ -83,8 +90,9 @@ function pass(context) {
 
     if (pull) {
       const handedOver = status?.said === 'handed over' && Date.parse(github.get(`/commits/${pull.head.sha}`).commit.committer.date) <= Date.parse(status.at);
-      if (handedOver) {
-        start(session.type === 'review' ? 'fix' : session.type, session.type === 'review' ? TYPES.build : session, { pull, verdict: reviewStands(session, comments, []).verdict });
+      const takeOver = (more) => start(session.type === 'review' ? 'fix' : session.type, session.type === 'review' ? TYPES.build : session, { pull, verdict: reviewStands(session, comments, []).verdict, ...more });
+      if (handedOver && !saysFinished(pull, status)) {
+        takeOver();
         continue;
       }
       if (!tried.has(pull.number)) tried.set(pull.number, tryMerge(context, pull));
@@ -96,12 +104,13 @@ function pass(context) {
       const which = `PR #${pull.number} for ${about}`;
       if (waiting) lines.push(`waiting: ${which}: ${waiting}`);
       else if (error) lines.push(`error: ${which}: ${error}`);
+      else if (handedOver && round < ROUNDS) takeOver({ failed: true });
       else lines.push(`${round >= ROUNDS ? 'stuck' : 'failed'}: ${which}, round ${round} of ${ROUNDS}\n${failed.replace(/^/gm, '  | ')}`);
       continue;
     }
 
     if (session.type === 'review') {
-      const stands = reviewStands(session, comments, pullsFor(mergedPulls, number));
+      const stands = reviewStands(session, comments, mergedPulls, run.sessions);
       if (stands.next === 'done') {
         if (stands.left) lines.push(`left for the owner: findings in ${stands.left.url}`);
         states[session.key] = 'done';
@@ -110,7 +119,7 @@ function pass(context) {
         console.log(`closed: ${about}${stands.left ? `, with findings left for the owner in ${stands.left.url}` : ''}`);
         return true;
       }
-      start(stands.next, stands.next === 'fix' ? TYPES.build : session, { ...stands, since: stands.fix?.merged_at ?? stands.verdict?.at });
+      start(stands.next, stands.next === 'fix' ? TYPES.build : session, stands);
     } else if (session.type === 'research' && status?.said === 'answered') {
       closeIssue(github, number);
       console.log(`closed: ${about}, answered in ${status.url}`);
@@ -132,10 +141,13 @@ function pass(context) {
   for (const pull of openPulls.filter(({ body }) => !run.sessions.some(({ key }) => pullsFor([{ body }], key).length > 0))) lines.push(`left alone: PR #${pull.number} ${pull.title}, which names no sub-issue of the plan`);
   const done = run.sessions.filter(({ key }) => states[key] === 'done').length;
   lines.push(`progress: ${done} of ${run.sessions.length} done`);
+  // Said until the first task is done, while the plan is still cheap to change.
+  if (done === 0) lines.push(...lateReviews(run.sessions).map((line) => `note: #${line}`));
   if (done === run.sessions.length) {
     const owner = github.slug.split('/')[0];
     const final = github.list(`/pulls?state=open&head=${encodeURIComponent(`${owner}:${branch}`)}`).find((pull) => pull.head.ref === branch);
-    lines.push(final ? `finished: the final PR is #${final.number}` : `finished: open the final PR with \`kit final-pr ${parent}\``);
+    const goals = checklist(run.plan.body, DONE_WHEN).length;
+    lines.push(final ? `finished: the final PR is #${final.number}` : `finished: open the final PR with \`kit final-pr ${parent}\`${goals > 0 ? `, and judge each of the plan's ${goals} "Done when" lines in it` : ''}`);
   }
   console.log(lines.join('\n'));
   return false;

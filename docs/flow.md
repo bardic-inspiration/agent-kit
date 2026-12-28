@@ -28,7 +28,7 @@ T2 and T3 both need T1, so they start together once it is done: that is a split.
 | `needs` | nothing | The sessions that must be done first: one, or a list. |
 | `model`, `effort` | by type | The agent. A model family, never a version. |
 | `skill` | by type | The skill it runs. |
-| `revise` | `1` | For a review: how many times its findings are fixed, from 0 to 3. |
+| `revise` | `1` | For a review: how many times its findings are fixed, from 0 to 3. Every fix is reviewed. |
 | `lane` | none | A name to group sessions under in the graph. The order comes from `needs` alone. |
 | `title` | none | For a sketch. The draft's title replaces it. |
 
@@ -47,9 +47,15 @@ Every session is a sub-issue of the plan, and is done when that issue is closed.
 
 ## Revisions
 
-`needs` can't go in a circle. Going back after a review is the review's `revise`: its findings go to a fresh session that fixes them in one PR, which says `Part of #` the review's issue. Then a fresh reviewer checks the fix. That ends when a review finds nothing to fix or the revisions are used up, and what is left goes to the owner. After the last revision there is no further review, so `1` means review, then fix.
+`needs` can't go in a circle. Going back after a review is the review's `revise`: its findings go to a fresh session that fixes them in one PR, which says `Part of #` the review's issue. Then a fresh reviewer checks that fix alone. That ends when a review finds nothing to fix or the revisions are used up, and what is left goes to the owner. A review always has the last word, so `1` means review, fix, and a review of the fix.
+
+Findings that don't fit one PR become tasks of the plan that the review waits for. `kit file-plan <folder> --plan <plan> --before <review>` files them, adds them to the flow and sets the links. Once they are closed the review runs again, on what they changed, and they count as one revision.
 
 A flow ends in one review that everything leads to. The final PR follows it.
+
+## Where reviews go
+
+A review costs least before other work is built on what it would find. `kit flow` lists, for each review, the builds it is the first to read, and notes one that is the first to read more than 8. `kit file-plan` says so before it files, and `kit advance` until the first task is done.
 
 ## Seeing it
 
@@ -58,6 +64,8 @@ A flow ends in one review that everything leads to. The final PR follows it.
 ## Changing a filed flow
 
 Change what a session waits for with "blocked by" on its issue, and its type or agent in the block in the plan issue. An issue outside the plan can block a session too. A new session needs a sub-issue of the plan and an entry in the block; until it has both, `kit next` lists it as "not in the flow" and nothing builds it.
+
+GitHub allows an issue 100 sub-issues. Past that, an issue is a task of the plan when the block lists it and its body says `Part of #` the plan. `kit file-plan` handles this too.
 
 ## Where the format comes from
 
