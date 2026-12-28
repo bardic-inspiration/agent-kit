@@ -17,6 +17,15 @@ For steps that depend on your platform, read [`references/claude-code.md`](refer
 
 - **Target:** a PR, or a branch and its base. For a branch, review the whole diff from the base, including what earlier reviews passed. For the fix of an earlier review, review that fix's diff alone: whether it settles each finding, and what it broke.
 - **Task:** the plan or issue it builds, and the spec sections they cite. A built section is gone from the spec, so read it at the base: `git show <base>:SPEC.md`.
+- **Level:** `light`, `standard` or `thorough`. Use the one you were given, or else the plan's `Review level:` line, or else the `reviewLevel` in `.agents/kit.json`, or else `standard`.
+
+## How deep
+
+- **`light`:** check 1 without the runs, and check 3 for what the diff deletes. Report what breaks a criterion or what a user would notice, and leave out the rest. Nobody reviews the fix, so say exactly what fixed looks like.
+- **`standard`:** every check.
+- **`thorough`:** every check, by proof and not by reading. For each criterion and invariant, find the run that would fail if it didn't hold. In a scratch copy, break the code behind it and see its test fail; a test that still passes is a finding. Try the inputs and orders of events nobody planned for.
+
+Name the level in the report. What it leaves out by design doesn't go under "Not checked".
 
 ## Method
 
@@ -36,7 +45,7 @@ Reading a large diff file by file fills your context before there is a verdict. 
 5. **Lost rules.** Match each rule deleted from the spec to its new place in `docs/`, or to the reason it was dropped.
 6. **Unseen calls.** Collect each choice the PRs made that the owner didn't. Any that the docs now state as settled is a finding.
 
-Done when every statement, claim, dropped behavior, changed behavior, deleted rule and unseen call has a verdict backed by a command run or a line read. A finding you couldn't confirm by one of those is a question, and is listed as one.
+Done at `light` when every criterion has a verdict. Otherwise done when every statement, claim, dropped behavior, changed behavior, deleted rule and unseen call has a verdict backed by a command run or a line read. A finding you couldn't confirm by one of those is a question, and is listed as one.
 
 ## Report
 
@@ -44,4 +53,4 @@ Done when every statement, claim, dropped behavior, changed behavior, deleted ru
 - **`## For the owner`:** the calls they should see.
 - **`## Not checked`:** what you left out, didn't reach or couldn't settle. The final PR copies this section, so leave it out only when there is nothing.
 
-Post it where you were asked to; otherwise reply with it. "No findings" is a complete report when every check is done.
+Post it where you were asked to; otherwise reply with it. "No findings" is a complete report when every check of the level is done.

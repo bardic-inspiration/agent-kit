@@ -21,7 +21,7 @@ export const issueNumber = (args, usage) => {
 function nextInFlow({ sessions, states, strangers }, github) {
   const pulls = github.list('/pulls?state=open');
   for (const session of sessions.filter(({ key }) => states[key] === 'ready')) {
-    const about = [session.type, session.lane && `lane ${session.lane}`, agentOf(session), session.revise !== undefined && `revise ${session.revise}`].filter(Boolean).join('; ');
+    const about = [session.type, session.lane && `lane ${session.lane}`, agentOf(session), session.level && `${session.level} level, revise ${session.revise}`].filter(Boolean).join('; ');
     const open = pullsFor(pulls, Number(session.key)).map((pull) => `#${pull.number} into ${pull.base.ref}`).join(', ');
     console.log(`ready: #${session.key} ${session.title} (${about})${open ? `, open PR: ${open}` : ''}`);
   }
@@ -36,7 +36,7 @@ export function next({ cwd, args, github = connect(cwd) }) {
   const parent = issueNumber(args, 'kit next <plan issue>');
   const tasks = subIssues(github, parent);
   if (tasks.length === 0) throw new KitError(`#${parent} has no sub-issues.`);
-  const flow = planFlow(github, parent, tasks);
+  const flow = planFlow(github, parent, { level: loadPolicy(cwd).reviewLevel, children: tasks });
   if (flow) return nextInFlow(flow, github);
   const done = tasks.filter((task) => task.state === 'closed').length;
   const task = tasks.find((candidate) => candidate.state === 'open');
@@ -118,14 +118,18 @@ export function finalPull({ cwd, args, options, github = connect(cwd) }) {
     .sort((a, b) => a.merged_at.localeCompare(b.merged_at));
   if (pulls.length === 0) throw new KitError(`No PR has merged into ${branch}.`);
 
-  const { plan, tasks, sessions } = readRun(github, parent);
+  const { plan, tasks, sessions } = readRun(github, parent, { level: loadPolicy(cwd).reviewLevel });
   const collect = (textOf) => pulls.map((pull) => [pull, textOf(pull.body ?? '')]).filter(([, text]) => text !== '');
   const quoted = ([pull, text]) => `**#${pull.number} ${pull.title}**\n\n${text}`;
   const open = tasks.filter((task) => task.state === 'open');
 
   // Findings that ran out of revisions, and what a reviewer couldn't check, would otherwise be known only to the review's own issue.
-  const reviews = sessions.filter((session) => session.type === 'review').map((session) => ({ session, comments: trustedComments(github, session.key) }));
-  const left = reviews.map(({ session, comments }) => reviewStands(session, comments, pulls, sessions).left).filter(Boolean);
+  const reviews = sessions.filter((session) => session.type === 'review').map((session) => {
+    const comments = trustedComments(github, session.key);
+    return { session, comments, stands: reviewStands(session, comments, pulls, sessions) };
+  });
+  const left = reviews.map(({ stands }) => stands.left).filter(Boolean);
+  const depth = reviews.map(({ session, stands }) => `- #${session.key}${Number(session.key) === parent ? '' : ` ${session.title}`}: \`${session.level}\` level, reviewed ${stands.made === 1 ? 'once' : `${stands.made} times`}.${stands.unreviewed ? ` Nobody reviewed the fixes in ${stands.unreviewed.join(', ')}.` : ''}`);
   const unchecked = reviews.flatMap(({ comments }) => verdictsIn(comments)).map(({ url, body }) => [url, sectionText(body, 'Not checked').replace(/^\W*Verdict:.*$/gim, '').trim()]).filter(([, text]) => text !== '');
   const step = (pull) => namedIssues(pull.body ?? '').map((number) => `${reviews.some(({ session }) => Number(session.key) === number) ? 'fixes from ' : ''}#${number}`);
 
@@ -159,6 +163,7 @@ export function finalPull({ cwd, args, options, github = connect(cwd) }) {
     ...(decisions ? ['## Decisions', decisions] : []),
     '## Testing',
     `<!-- What \`kit verify\` printed on ${at}: if the branch moves, run it again. Then the reviews' findings and what became of each. -->`,
+    `Reviews:\n\n${depth.join('\n')}`,
     ...(unchecked.length > 0 ? ['Not checked by the reviews:', ...unchecked.map(([url, text]) => `${url}\n\n${text}`)] : []),
   ].filter(Boolean).join('\n\n');
   console.log(body);

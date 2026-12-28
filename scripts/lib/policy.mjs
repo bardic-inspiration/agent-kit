@@ -4,6 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { KitError } from './errors.mjs';
+import { DEFAULT_LEVEL, LEVELS } from './flow.mjs';
 import { matchesAny } from './globs.mjs';
 
 export const POLICY_PATH = '.agents/kit.json';
@@ -85,6 +86,7 @@ const DEFAULTS = {
   checksInCI: [],
   generated: { paths: [], rebuild: [] },
   strictChecks: true,
+  reviewLevel: DEFAULT_LEVEL,
   budget: 500_000,
   orchestratorBudget: 300_000,
   cleanup: { branches: ['spike/**', '**/*-screenshots'], days: 14 },
@@ -109,6 +111,7 @@ export function policyProblems(raw) {
   for (const key of ['budget', 'orchestratorBudget']) {
     if (key in raw && !(Number.isInteger(raw[key]) && raw[key] > 0)) problems.push(`"${key}" must be a whole number of tokens.`);
   }
+  if ('reviewLevel' in raw && !Object.hasOwn(LEVELS, raw.reviewLevel)) problems.push(`"reviewLevel" must be one of ${Object.keys(LEVELS).join(', ')}.`);
   if ('generated' in raw) {
     const { generated } = raw;
     if (typeof generated !== 'object' || generated === null || !isStrings(generated.paths) || !isStrings(generated.rebuild ?? [])) problems.push('"generated" must be an object with "paths" and, if a command writes them, "rebuild".');

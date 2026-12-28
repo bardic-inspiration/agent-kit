@@ -2,8 +2,8 @@
 // and merged PRs, and the last lines of comments that sessions leave for the next one.
 import { namedIssues, partOf } from './description.mjs';
 import { KitError } from './errors.mjs';
-import { ancestors, flowStates, flowText, resolveFlow, TYPES } from './flow.mjs';
-import { parseFlow } from './plan-files.mjs';
+import { ancestors, atLevel, flowStates, flowText, resolveFlow, TYPES } from './flow.mjs';
+import { parseFlow, reviewLevel } from './plan-files.mjs';
 import { blockers, dependencies, subIssues } from './plan-issue.mjs';
 
 const isOpen = (issue) => issue.state === 'open';
@@ -47,8 +47,8 @@ export function planTasks(github, parent) {
   return text === undefined ? children : flowTasks(github, parent, children, parseFlow(text, `#${parent}`, { filed: true }).sessions).tasks;
 }
 
-/** A plan's flow, if its issue holds one, with what GitHub says blocks what, and where each session stands. */
-export function planFlow(github, parent, children = subIssues(github, parent), plan = github.get(`/issues/${parent}`)) {
+/** A plan's flow, if its issue holds one, with what GitHub says blocks what, and where each session stands. `level` is the repo's, for a plan that sets none. */
+export function planFlow(github, parent, { level: usual, children = subIssues(github, parent), plan = github.get(`/issues/${parent}`) } = {}) {
   const text = flowText(plan.body);
   if (text === undefined) return null;
   const where = `#${parent}`;
@@ -67,10 +67,12 @@ export function planFlow(github, parent, children = subIssues(github, parent), p
     sessions[key] = { ...block.sessions[key], ...(within.length > 0 && { needs: within.map((issue) => String(issue.number)) }) };
   }
   const raw = parseFlow(JSON.stringify({ ...block, sessions }), `${where}, with its issues' "blocked by" links,`);
-  const resolved = resolveFlow(raw, Object.fromEntries(tasks.map((task) => [task.number, task.title]))).map((session) => ({ ...session, outside: outside[session.key], closedAt: tasks.find((task) => String(task.number) === session.key).closed_at }));
+  const level = reviewLevel(plan.body, where, usual);
+  const resolved = resolveFlow(raw, Object.fromEntries(tasks.map((task) => [task.number, task.title])), level).map((session) => ({ ...session, outside: outside[session.key], closedAt: tasks.find((task) => String(task.number) === session.key).closed_at }));
   return {
     plan,
     raw,
+    level,
     tasks,
     sessions: resolved,
     states: statesOf(resolved, new Set(tasks.filter((task) => !isOpen(task)).map((task) => String(task.number)))),
@@ -88,11 +90,11 @@ function statesOf(sessions, done) {
 export const waitsFor = ({ needs, outside }, states) => [...needs.filter((need) => states[need] !== 'done').map((need) => `#${need}`), ...outside].join(', ');
 
 /** Any plan as sessions. One with no flow is its tasks in order, then one review, reported on the plan itself. */
-export function readRun(github, parent, { skill } = {}) {
+export function readRun(github, parent, { skill, level } = {}) {
   const tasks = subIssues(github, parent);
   if (tasks.length === 0) throw new KitError(`#${parent} has no sub-issues.`);
   const plan = github.get(`/issues/${parent}`);
-  const flow = planFlow(github, parent, tasks, plan);
+  const flow = planFlow(github, parent, { level, children: tasks, plan });
   if (flow) return flow;
   const { about, ...agent } = TYPES.build;
   const { about: _, ...reviewer } = TYPES.review;
@@ -107,7 +109,7 @@ export function readRun(github, parent, { skill } = {}) {
     needs: index > 0 ? [String(tasks[index - 1].number)] : [],
     outside: isOpen(task) ? dependencies(task.body).filter((number) => !isTask(number) && isOpen(github.get(`/issues/${number}`))).map((number) => `#${number}`) : [],
   }));
-  sessions.push({ ...reviewer, key: String(parent), type: 'review', title: 'Review the build', needs: [sessions.at(-1).key], outside: [], revise: 1 });
+  sessions.push({ ...reviewer, ...atLevel(reviewLevel(plan.body, `#${parent}`, level)), key: String(parent), type: 'review', title: 'Review the build', needs: [sessions.at(-1).key], outside: [] });
   return { plan, tasks, sessions, states: statesOf(sessions, new Set(tasks.filter((task) => !isOpen(task)).map((task) => String(task.number)))), strangers: [] };
 }
 
@@ -129,22 +131,37 @@ export const statusIn = (comments) => said(comments, 'Status', ['answered', 'han
 /**
  * What a review needs next: a reviewer, a fix, or nothing. The record is its comments, the merged PRs
  * that say they are part of it and, when the findings became tasks of their own, the sessions it waits
- * for that were closed after it first reported. Every fix is followed by a review of that fix, because
- * whoever mends one thing can break another. `last` marks a review whose findings nobody will fix,
- * `left` is the comment that holds such findings, and `since` is when what comes next became due.
+ * for that were closed after it first reported.
+ *
+ * Every fix is followed by a review of that fix, because whoever mends one thing can break another,
+ * unless the level leaves that out: then `unreviewed` names it. Once a reading is settled the next one
+ * starts, as many as the level asks for. `last` marks a review whose findings nobody will fix, `left`
+ * is the comment that holds such findings, and `since` is when what comes next became due.
  */
 export function reviewStands(session, comments, merged, sessions = []) {
+  const { readings, revise, recheck } = session;
   const verdicts = verdictsIn(comments);
   const verdict = verdicts.at(-1);
-  if (!verdict) return { next: 'review' };
+  if (!verdict) return { next: 'review', made: 0 };
+  const made = verdicts.length;
   const before = ancestors(Object.fromEntries(sessions.map(({ key, needs }) => [key, needs])))[session.key] ?? new Set();
   const fixes = [
     ...pullsFor(merged, session.key).map((pull) => ({ at: pull.merged_at, pull })),
     ...sessions.filter(({ key, closedAt }) => before.has(key) && closedAt > verdicts[0].at).map(({ key, closedAt }) => ({ at: closedAt, key, pull: lastMerged(merged, key) })),
   ];
+  const wasFixed = (index) => fixes.some(({ at }) => at > verdicts[index].at && !(at >= verdicts[index + 1]?.at));
+  // A verdict that follows another with no fix between them is on everything again, not on a fix.
+  const whole = [...verdicts.keys()].filter((index) => index === 0 || !wasFixed(index - 1)).slice(0, readings);
+  const isLastReading = whole.length === readings;
+  const rounds = verdicts.filter(({ said }, index) => index >= whole.at(-1) && said === 'fix' && wasFixed(index)).length;
+
   const since = fixes.filter(({ at }) => at > verdict.at);
-  const rounds = verdicts.filter(({ said, at }, index) => said === 'fix' && fixes.some((fix) => fix.at > at && !(fix.at >= verdicts[index + 1]?.at))).length;
-  if (since.length > 0) return { next: 'review', verdict, since: since.map(({ at }) => at).toSorted().at(-1), fixes: [...new Set(since.map(({ pull, key }) => (pull ? `PR #${pull.number}` : `#${key}`)))], last: rounds >= session.revise };
-  if (verdict.said === 'pass') return { next: 'done' };
-  return rounds < session.revise ? { next: 'fix', verdict, since: verdict.at } : { next: 'done', left: verdict };
+  if (since.length > 0) {
+    const names = [...new Set(since.map(({ pull, key }) => (pull ? `PR #${pull.number}` : `#${key}`)))];
+    if (!recheck) return { next: 'done', made, unreviewed: names };
+    return { next: 'review', made, verdict, since: since.map(({ at }) => at).toSorted().at(-1), fixes: names, last: rounds >= revise && isLastReading };
+  }
+  if (verdict.said === 'fix' && rounds < revise) return { next: 'fix', made, verdict, since: verdict.at };
+  const left = verdict.said === 'fix' ? { left: verdict } : {};
+  return isLastReading ? { next: 'done', made, ...left } : { next: 'review', made, since: verdict.at, reading: whole.length + 1, ...left };
 }

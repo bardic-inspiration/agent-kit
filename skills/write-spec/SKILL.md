@@ -49,6 +49,8 @@ Tasks point at the spec and never restate it. Commit and push the branch before 
 - **A task depends on another only when it uses what that one builds.** Foundations first, then their consumers, then cleanup. Among equals, lowest risk first.
 - **Run in order, or as a flow.** Tasks run one at a time by default. Write a [flow](../../docs/flow.md) when tasks can run side by side, a review is worth having before the end, or a task needs a different agent.
 
+**Set the review level** by what a mistake would cost: `light` for small changes that are easy to see and to undo, such as visual fixes; `thorough` for what other work is built on, or what is complex or costly to get wrong, such as the core of an engine or a saved format; `standard` for the rest. [Review levels](../../docs/process.md#review-levels) says what each does. Use the owner's choice if they made one. Otherwise propose one with its reason, and leave the line out when it is the repo's own. Where one part of the plan matters more than the rest, write a flow and give that part a review with a `level` of its own.
+
 For a flow, sketch `flow.json` before any task's body, with a title per session, and draw it with `kit flow <folder>`:
 
 - **Split where nothing is shared.** Sessions that can run at the same time change different files. Where two would edit the same one, move that edit into the foundation before them or the session that joins them. A file that every lane regenerates is shared too: leave it to one session after the lanes, or name it under [`generated`](../../docs/policy.md#generated-files) in the policy.
@@ -57,7 +59,7 @@ For a flow, sketch `flow.json` before any task's body, with a title per session,
 - **Change an agent for a reason** the task gives, such as a design still to be worked out. The type's own agent is right for the rest.
 - **Take questions out of builds.** One that has to be answered first is a `research` session, or an `owner` session if only they can answer it.
 
-Show the owner the graph before you write the bodies: it is the cheapest place to change the plan.
+Show the owner the graph and the review level before you write the bodies: it is the cheapest place to change the plan.
 
 Done when every design section names exactly one task, no task depends on a later one, and `kit flow` accepts the flow if there is one.
 
@@ -94,7 +96,7 @@ What this task leaves alone.
 
 With a flow, leave out "Depends on": its `needs` become GitHub's "blocked by" links. A review's body names what to review and links the spec sections to hold it to; a research session's, the question and what its answer decides; an owner session's, what you need from them.
 
-The plan's body has the goal, what "done" means as a checklist under `## Done when`, what is out of scope, and the decisions you made that the owner may want to reverse.
+The plan's body has the goal, a line `Review level: <level>` if it isn't the repo's own, what "done" means as a checklist under `## Done when`, what is out of scope, and the decisions you made that the owner may want to reverse.
 
 Run `kit file-plan <folder> --dry-run`, then without `--dry-run`. It checks the references and order, files the issues, links them in order and confirms the result. If it stops partway, run it again: it files nothing twice.
 
@@ -102,4 +104,4 @@ Then name the plan in each spec section it builds, and open the spec PR. The bui
 
 ## Report
 
-Link the plan and the spec PR. Lead with the decisions you made that the owner may want to reverse, then any open question that kept a task out.
+Link the plan and the spec PR. Lead with the decisions you made that the owner may want to reverse, the review level among them, then any open question that kept a task out.

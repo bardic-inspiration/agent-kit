@@ -64,7 +64,7 @@ None has been tried in a build yet. Each issue holds the evidence and, except fo
 
 | Issue | What the kit does | Where |
 |---|---|---|
-| [20](https://github.com/bardic-inspiration/agent-kit/issues/20) | Every fix is followed by a review of that fix. Findings too many for one PR become tasks that the review waits for. | `kit advance`, `kit file-plan --before`, [flows](../docs/flow.md#revisions) |
+| [20](https://github.com/bardic-inspiration/agent-kit/issues/20) | Every fix is followed by a review of that fix, except at the `light` [review level](../docs/process.md#review-levels). Findings too many for one PR become tasks that the review waits for. | `kit advance`, `kit file-plan --before`, [flows](../docs/flow.md#revisions) |
 | [21](https://github.com/bardic-inspiration/agent-kit/issues/21) | Reviews go after each phase and where lanes join. The commands say which review is the first to read more than 8 builds. | `write-spec`, `kit flow`, `kit file-plan`, `kit advance` |
 | [22](https://github.com/bardic-inspiration/agent-kit/issues/22) | A check is judged by its newest run, within its own workflow. | `kit gate` |
 | [23](https://github.com/bardic-inspiration/agent-kit/issues/23) | An orchestrator starts fresh, keeps one comment of notes on the plan, and hands over at 300k tokens. | `sentinel`, `kit notes`, budget hook |

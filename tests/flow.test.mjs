@@ -7,6 +7,7 @@ import { filePlan } from '../scripts/commands/file-plan.mjs';
 import { flow, flowPage } from '../scripts/commands/flow.mjs';
 import { next } from '../scripts/commands/plan.mjs';
 import { firstReads, flowBlock, flowProblems, flowStates, flowText, lateReviews, resolveFlow } from '../scripts/lib/flow.mjs';
+import { reviewLevel } from '../scripts/lib/plan-files.mjs';
 import { SUB_ISSUE_LIMIT } from '../scripts/lib/plan-issue.mjs';
 import { fakeGitHub, printed, pull, tempFolder, write } from './helpers.mjs';
 
@@ -57,12 +58,30 @@ describe('a flow', () => {
     assert.deepEqual(states('T1', 'T2', 'T3'), ['done', 'done', 'done', 'ready']);
   });
 
+  it("reviews at the plan's level, unless a review has its own", () => {
+    const at = (level, session) => resolveFlow({ sessions: { T1: {}, T2: { type: 'review', needs: 'T1', ...session } } }, {}, level)[1];
+    const depth = ({ level, model, effort, readings, revise, recheck }) => [level, model, effort, readings, revise, recheck];
+    assert.deepEqual(depth(at()), ['standard', 'opus', 'medium', 1, 1, true]);
+    assert.deepEqual(depth(at('light')), ['light', 'opus', 'low', 1, 1, false]);
+    assert.deepEqual(depth(at('light', { level: 'thorough' })), ['thorough', 'opus', 'high', 2, 2, true]);
+    assert.deepEqual(depth(at('thorough', { effort: 'max', model: 'sonnet', revise: 3 })), ['thorough', 'sonnet', 'max', 2, 3, true]);
+    assert.deepEqual([at('light', { revise: 3 }).revise, at('light', { revise: 0 }).revise], [1, 0], 'nobody would review a second round');
+    assert.equal(resolveFlow({ sessions: { T1: {}, T2: { type: 'review', needs: 'T1' } } }, {}, 'light')[0].level, undefined);
+  });
+  it("reads the plan's level from a line of its own", () => {
+    for (const line of ['Review level: light', '**Review level:** Light, as these are visual.', '- **Review level**: `light`', '`Review level: light`', '> review level: LIGHT']) assert.equal(reviewLevel(`The goal.\r\n\r\n${line}\r\n\r\n## Done when`, '#1', 'thorough'), 'light', line);
+    for (const none of ['', 'Set a review level: light or not.', '```\nReview level: light\n```', '<!--\nReview level: light\n-->', 'Review level:\n\nLight work.']) assert.equal(reviewLevel(none, '#1', 'thorough'), 'thorough', none);
+    assert.equal(reviewLevel(undefined, '#1'), 'standard');
+    assert.throws(() => reviewLevel('Review level: exhaustive', '#1'), /#1 has review level "exhaustive"; use one of light, standard, thorough/);
+  });
+
   it('says which builds each review is the first to read, and which review comes late', () => {
     const phases = { sessions: { A: {}, B: { needs: 'A' }, R1: { type: 'review', needs: 'B' }, C: { needs: 'R1' }, D: { needs: 'A' }, R2: { type: 'review', needs: ['C', 'D'] } } };
     assert.deepEqual(firstReads(resolveFlow(phases)), [{ key: 'R1', builds: ['A', 'B'] }, { key: 'R2', builds: ['C', 'D'] }]);
     const wide = (count) => resolveFlow({ sessions: { ...Object.fromEntries(Array.from({ length: count }, (_, index) => [`T${index}`, {}])), R: { type: 'review', needs: Array.from({ length: count }, (_, index) => `T${index}`) } } });
     assert.deepEqual(lateReviews(wide(8)), []);
     assert.match(lateReviews(wide(9)).join(), /^R is the first review of 9 builds/);
+    assert.deepEqual(lateReviews(wide(9).map((session) => ({ ...session, ...(session.key === 'R' && { level: 'light' }) }))), [], 'one look at the end is what a light review is');
   });
 
   const end = { type: 'review', needs: 'T1' };
@@ -80,6 +99,8 @@ describe('a flow', () => {
     ['no review at the end', { sessions: { T1: {} } }, /ends in one review.*T1 \(build\)/],
     ['a review of nothing', { sessions: { T1: { type: 'review' } } }, /nothing to review/],
     ['a model version', { sessions: { T1: { model: 'opus-9' }, T2: end } }, /model family/],
+    ['a level outside a review', { sessions: { T1: { level: 'light' }, T2: end } }, /T1: only a review takes "level"/],
+    ['a level it does not know', { sessions: { T1: {}, T2: { ...end, level: 'deep' } } }, /level "deep"; use one of light, standard, thorough/],
     ['a revision outside a review', { sessions: { T1: { revise: 1 }, T2: end } }, /only a review/],
     ['revisions without a limit', { sessions: { T1: {}, T2: { ...end, revise: 9 } } }, /from 0 to 3/],
     ['an agent for the owner', { sessions: { T1: { type: 'owner', model: 'opus' }, T2: end } }, /takes no model/],
@@ -182,6 +203,12 @@ describe('kit file-plan with a flow', () => {
     const folder = tempFolder(t);
     write(folder, { 'plan.md': '# Long\n\nx', ...Object.fromEntries(Array.from({ length: 9 }, (_, index) => [`T${index + 1}.md`, '# Task\n\nPart of #PLAN.'])) });
     assert.match(printed(() => filePlan({ args: [folder], options: { 'dry-run': true }, github: fakeGitHub() })).text, /^Note: 9 tasks and one review, after all of them\. Write a flow/);
+    const planned = (level) => {
+      write(folder, { 'plan.md': `# Long\n\nReview level: ${level}` });
+      return printed(() => filePlan({ args: [folder], options: { 'dry-run': true }, github: fakeGitHub() }));
+    };
+    assert.match(planned('light').text, /^PLAN: Long/, 'one review at the end is what a light plan is for');
+    assert.match(planned('deep').error.message, /plan\.md has review level "deep"; use one of light, standard, thorough/);
   });
   it('leaves the flow of an existing plan to its issue', (t) => {
     const folder = tempFolder(t);
@@ -206,7 +233,7 @@ describe('kit next on a plan with a flow', () => {
       ].join('\n'),
     );
     close(102, 103);
-    assert.match(ask(github).text, /^ready: #104 Review both \(review; opus, medium, review-build; revise 2\)\nprogress: 3 of 4 closed$/);
+    assert.match(ask(github).text, /^ready: #104 Review both \(review; opus, medium, review-build; standard level, revise 2\)\nprogress: 3 of 4 closed$/);
     close(104);
     assert.equal(ask(github).text, 'next: none\nprogress: all 4 closed');
   });

@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, symlinkSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
-import { EFFORTS, MAX_REVISE, TYPES } from '../scripts/lib/flow.mjs';
+import { DEFAULT_LEVEL, EFFORTS, LEVELS, MAX_REVISE, TYPES } from '../scripts/lib/flow.mjs';
 import { kindsTable, resolvePolicy } from '../scripts/lib/policy.mjs';
 import { KIT, tempFolder } from './helpers.mjs';
 
@@ -157,8 +157,15 @@ it("a flow's types, agents and limits are the same in the code, the docs and the
   const code = (value) => (value ? `\`${value}\`` : 'none');
   const rows = Object.entries(TYPES).map(([type, { about, skill, model, effort }]) => `| \`${type}\` | ${about} | ${code(skill)} | ${code(model)} | ${code(effort)} |`);
   assert.deepEqual(/<!-- types -->\n([\s\S]*?)\n<!-- \/types -->/.exec(read('docs/flow.md'))[1].split('\n').slice(2), rows);
-  const { type, effort, revise } = JSON.parse(read('docs/flow.schema.json')).properties.sessions.additionalProperties.properties;
-  assert.deepEqual([type.enum, effort.enum, revise.maximum], [Object.keys(TYPES), EFFORTS, MAX_REVISE]);
+  const levels = Object.entries(LEVELS).map(([level, { suits, readings, revise, recheck, effort }]) => `| \`${level}\` | ${suits} | ${readings} session${readings > 1 ? 's' : ''} | ${revise}${readings > 1 ? ' after each reading' : ''} | ${recheck ? 'yes' : 'no'} | \`${effort}\` |`);
+  assert.deepEqual(/<!-- levels -->\n([\s\S]*?)\n<!-- \/levels -->/.exec(read('docs/process.md'))[1].split('\n').slice(2), levels);
+  const { reviewLevel } = JSON.parse(read('docs/policy.schema.json')).properties;
+  assert.deepEqual([reviewLevel.enum, reviewLevel.default], [Object.keys(LEVELS), DEFAULT_LEVEL]);
+  assert.ok(read('docs/policy.md').includes(`| \`reviewLevel\` | \`${DEFAULT_LEVEL}\` |`));
+  assert.equal(TYPES.review.effort, LEVELS[DEFAULT_LEVEL].effort);
+  for (const level of Object.keys(LEVELS)) assert.ok(read('skills/review-build/SKILL.md').includes(`- **\`${level}\`:**`), level);
+  const { type, effort, level, revise } = JSON.parse(read('docs/flow.schema.json')).properties.sessions.additionalProperties.properties;
+  assert.deepEqual([type.enum, effort.enum, level.enum, revise.maximum], [Object.keys(TYPES), EFFORTS, Object.keys(LEVELS), MAX_REVISE]);
   for (const [role, { model, effort: usual }] of [['Worker', TYPES.build], ['Reviewer', TYPES.review]]) {
     assert.ok(read('skills/sentinel/references/claude-code.md').includes(`| ${role} | \`${model}\` | \`${usual}\` |`), role);
   }

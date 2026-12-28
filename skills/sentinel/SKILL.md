@@ -11,7 +11,9 @@ The orchestrator of a plan. `kit advance` does the bookkeeping: it merges, close
 
 ## Inputs
 
-`#<plan> [<worker skill>] [<integration branch>]`: the plan issue, the skill each worker runs (`next-subissue` by default, or what the plan's [flow](../../docs/flow.md) names), and a branch to use in place of a new one.
+`#<plan> [<worker skill>] [<integration branch>] [<review level>]`: the plan issue, the skill each worker runs (`next-subissue` by default, or what the plan's [flow](../../docs/flow.md) names), a branch to use in place of a new one, and how hard to review.
+
+A [review level](../../docs/process.md#review-levels) you are given, `light`, `standard` or `thorough`, goes into the plan issue before step 1, as a line `Review level: <level>` in place of any there. The scripts read it from the issue, so the next orchestrator finds it too. With none given, the plan's or the repo's holds. Don't change the level on your own judgment.
 
 ## Standing rules
 

@@ -111,7 +111,7 @@ function card(session, { x, y }, CARD) {
   const node = el('button', { type: 'button', className: `card ${state ?? ''}`, onclick: () => select(session.key) },
     el('span', { className: 'top' }, el('span', { textContent: `${label(session.key)} ${session.type}` }), el('span', { textContent: state === 'done' ? '✓ done' : (state ?? '') })),
     el('b', { textContent: session.title || session.key }),
-    el('small', { textContent: [session.type === 'owner' ? 'you' : `${session.model} ${session.effort}`, session.type === 'review' && (session.revise ? `revise ×${session.revise}` : 'report only')].filter(Boolean).join(' · ') }));
+    el('small', { textContent: [session.type === 'owner' ? 'you' : `${session.model} ${session.effort}`, session.level].filter(Boolean).join(' · ') }));
   node.dataset.key = session.key;
   node.style.cssText = `left:${x - CARD.width / 2}px;top:${y - CARD.height / 2}px;width:${CARD.width}px;height:${CARD.height}px;--type:var(--${session.type})`;
   return node;
@@ -175,7 +175,8 @@ function select(key) {
     ['Run by', agentOf(session)],
     ['Waits for', session.needs.map(name).join(', ') || 'nothing'],
     ['Then', sessions.filter((other) => other.needs.includes(key)).map((other) => name(other.key)).join(', ') || 'the final PR'],
-    session.type === 'review' && ['Findings', session.revise ? `Fixed in up to ${plural(session.revise, 'revision')}, and each fix is reviewed. What is left goes to the owner.` : 'Go to the owner as they are.'],
+    session.level && ['Level', `${session.level}${session.readings > 1 ? `: ${session.readings} sessions read all of it, one after the other` : ''}`],
+    session.level && ['Findings', !session.revise ? 'Go to the owner as they are.' : session.recheck ? `Fixed in up to ${plural(session.revise, 'revision')}${session.readings > 1 ? ' after each reading' : ''}, and each fix is reviewed. What is left goes to the owner.` : 'Fixed once. Nobody reviews the fix.'],
     session.lane && ['Lane', session.lane],
     links.length > 0 && ['On GitHub', el('span', {}, ...links.flatMap(([text, href], i) => [i ? ', ' : '', el('a', { textContent: text, href, target: '_blank', rel: 'noopener' })]))],
   ].filter(Boolean);
@@ -189,7 +190,7 @@ function show(raw) {
   const problems = flowProblems(raw);
   $('problems').replaceChildren(...problems.map((problem) => el('li', { textContent: problem })));
   if (problems.length > 0) return;
-  sessions = resolveFlow(raw, data.titles);
+  sessions = resolveFlow(raw, data.titles, data.level);
   $('name').textContent = document.title = raw.name ?? data.name;
   const steps = Math.max(...sessions.map((session) => session.step));
   const widest = Math.max(...sessions.map(({ step }) => sessions.filter((other) => other.step === step).length));

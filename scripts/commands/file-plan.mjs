@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { KitError } from '../lib/errors.mjs';
 import { flowBlock, flowText, lateReviews, MAX_FIRST_READS, resolveFlow, withFlow, withIssueNumbers } from '../lib/flow.mjs';
 import { connect } from '../lib/github.mjs';
-import { flatten, parseFlow, planProblems, readPlan, withNumbers } from '../lib/plan-files.mjs';
+import { flatten, parseFlow, planProblems, readPlan, reviewLevel, withNumbers } from '../lib/plan-files.mjs';
+import { loadPolicy } from '../lib/policy.mjs';
 import { permalinks } from '../lib/permalinks.mjs';
 import { blockers, dependencies, SUB_ISSUE_LIMIT, subIssues } from '../lib/plan-issue.mjs';
 
@@ -15,9 +16,9 @@ const mustSayPart = (key) => `${key} is past the ${SUB_ISSUE_LIMIT} sub-issues G
 const SPEC = /\]\((?:\.\/)?(?:SPEC\.md|spec\/)/;
 
 /** What to say about a plan whose reviews come late, before it is filed and hard to change. */
-function reviewNotes({ flow, children }) {
-  if (flow) return lateReviews(resolveFlow(flow));
-  if (children.length <= MAX_FIRST_READS) return [];
+function reviewNotes({ flow, children }, level) {
+  if (flow) return lateReviews(resolveFlow(flow, {}, level));
+  if (children.length <= MAX_FIRST_READS || level === 'light') return [];
   return [`${children.length} tasks and one review, after all of them. Write a flow with a review after each phase, so that none is the first to read more than ${MAX_FIRST_READS}.`];
 }
 
@@ -73,6 +74,7 @@ export function filePlan({ cwd, args, options, github }) {
   if (options.plan && !/^#?\d+$/.test(options.plan)) throw new KitError('--plan takes the number of an issue.', 2);
   const plan = readPlan(folder);
   const problems = planProblems(plan);
+  const level = reviewLevel(plan.body, 'plan.md', loadPolicy(cwd).reviewLevel);
   if (!plan.title && !options.plan) problems.push('There is no plan.md: write one, or pass --plan <existing issue>.');
   if (plan.flow && options.plan) problems.push("An existing plan's flow is in its issue: add the new sessions there, and leave flow.json out.");
   const drafts = flatten(plan).filter((node) => node.title);
@@ -98,7 +100,7 @@ export function filePlan({ cwd, args, options, github }) {
   const isBuild = ({ key, children }) => key !== 'PLAN' && children.length === 0 && (plan.flow?.sessions[key].type ?? 'build') === 'build';
   const unlinked = drafts.filter((node) => isBuild(node) && !SPEC.test(node.body)).map((node) => node.key);
   if (unlinked.length > 0 && unlinked.length < drafts.filter(isBuild).length) console.log(`Note: no link to the spec in ${unlinked.join(', ')}.\n`);
-  if (!options.plan) for (const note of reviewNotes(plan)) console.log(`Note: ${note}\n`);
+  if (!options.plan) for (const note of reviewNotes(plan, level)) console.log(`Note: ${note}\n`);
   if (options['dry-run']) return print(plan);
 
   file({ api: api ?? github ?? connect(cwd), plan, links, record, filed, number, before });

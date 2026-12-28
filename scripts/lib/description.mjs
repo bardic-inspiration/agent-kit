@@ -3,8 +3,11 @@
 const CLOSING = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+#(\d+)/gi;
 
 /** The text without code, where a comment or a `Closes #` is an example rather than the real thing. */
-const withoutCode = (body) => body.replace(/^(```|~~~)[\s\S]*?^\1.*$/gm, '').replace(/`[^`\n]*`/g, '');
+const withoutBlocks = (body) => body.replace(/^(```|~~~)[\s\S]*?^\1.*$/gm, '');
+const withoutCode = (body) => withoutBlocks(body).replace(/`[^`\n]*`/g, '');
 const withoutComments = (text) => text.replace(/<!--[\s\S]*?-->/g, '');
+/** The lines a text says itself, and not in a code block or a comment. */
+export const ownLines = (text) => withoutComments(withoutBlocks(text));
 
 /** The text without the blank lines around it and the indentation its lines share. */
 function dedent(text) {

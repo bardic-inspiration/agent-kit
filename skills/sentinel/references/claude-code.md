@@ -34,7 +34,7 @@ Run `kit advance` in the background, or with a timeout of 600000 ms: it runs the
 | Worker | `sonnet` | `medium` | The task arrives specified, with testable criteria and a gate behind it. |
 | Reviewer | `opus` | `medium` | It has to doubt what the plan and the builders took for granted, over the whole build. |
 
-A plan's flow names the model and effort of each of its sessions; a fix after a review runs on the worker's. Name the family, never a version, so each role follows its family's latest model. The orchestrator runs on whatever the owner started it with; low effort is enough, because the scripts do the counting.
+A reviewer's effort goes by the [review level](../../../docs/process.md#review-levels): `low` at `light`, `high` at `thorough`. A plan's flow names the model and effort of each of its sessions; a fix after a review runs on the worker's. Name the family, never a version, so each role follows its family's latest model. The orchestrator runs on whatever the owner started it with; low effort is enough, because the scripts do the counting.
 
 ## Context
 

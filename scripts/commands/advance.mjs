@@ -9,6 +9,7 @@ import { lateReviews, TYPES } from '../lib/flow.mjs';
 import { connect } from '../lib/github.mjs';
 import { onlyMergeLeft } from '../lib/handover.mjs';
 import { closeIssue } from '../lib/plan-issue.mjs';
+import { loadPolicy } from '../lib/policy.mjs';
 import { lastMerged, pullsFor, readRun, reviewStands, statusIn, trustedComments, waitsFor } from '../lib/run.mjs';
 
 const ROUNDS = 3;
@@ -16,7 +17,8 @@ const USAGE = 'kit advance <plan issue> [--working <sub-issues>] [--branch <bran
 const named = (skill) => (skill === 'handover' || Object.values(TYPES).some((type) => type.skill === skill) ? `agent-kit's \`${skill}\` skill` : `the \`${skill}\` skill`);
 
 /** What a new session is told, so that the orchestrator only has to pass it on. */
-function promptFor(job, { number, parent, branch, skill, verdict, fixes, last, handover, pull, failed }) {
+function promptFor(job, { number, parent, branch, session, verdict, fixes, last, reading, left, handover, pull, failed }) {
+  const { skill, level, readings, recheck } = session;
   const task = number === parent ? `plan #${parent}` : `sub-issue #${number} of plan #${parent}`;
   const ending = 'An orchestrator merges the PR, so end your turn once its checks are green, or once you have handed over or are blocked.';
   const builds = job === 'build' || job === 'fix';
@@ -25,8 +27,8 @@ function promptFor(job, { number, parent, branch, skill, verdict, fixes, last, h
     : `The base branch is \`${branch}\`: branch from it and open the PR into it. You may push to a new branch for this.`;
   const text = {
     build: `Run ${named(skill)} for ${task}. ${base} The PR says \`Closes #${number}\`. ${ending}`,
-    fix: `Fix the findings in ${verdict?.url}, in one PR. ${base} Check each finding against the code first, and say in the PR which you did not fix and why. Where a finding names a check that would find others of its kind, build that check first and fix what it finds. The PR says \`Part of #${number}\` and closes no issue. ${ending}`,
-    review: `Run ${named(skill)} on \`${branch}\` against ${task}.${fixes ? ` An earlier review is in ${verdict.url}, and ${fixes.join(', ')} fixes it: review what that changed and nothing else, and whether it settles the findings.${last ? ' Nothing is fixed after this review, so what you find goes to the owner.' : ''}` : ''} Report only: change no file, and post the findings as one comment on #${number}. End the comment with a line of its own: \`Verdict: fix\` when a finding should be fixed before the build merges, otherwise \`Verdict: pass\`.`,
+    fix: `Fix the findings in ${verdict?.url}, in one PR. ${base} Check each finding against the code first, and say in the PR which you did not fix and why. Where a finding names a check that would find others of its kind, build that check first and fix what it finds.${recheck === false ? ' At this plan\'s review level nobody reviews the fixes, so see each one work yourself.' : ''} The PR says \`Part of #${number}\` and closes no issue. ${ending}`,
+    review: `Run ${named(skill)} on \`${branch}\` against ${task}. Review at the \`${level}\` level.${reading ? ` This is reading ${reading} of ${readings}. Read all of it as if nobody had, and open the earlier reports on #${number} only once your own findings are written, to leave out what is settled.${left ? ` The findings in ${left.url} were left open: say for each whether it still stands.` : ''}` : ''}${fixes ? ` An earlier review is in ${verdict.url}, and ${fixes.join(', ')} fixes it: review what that changed and nothing else, and whether it settles the findings.${last ? ' Nothing is fixed after this review, so what you find goes to the owner.' : ''}` : ''} Report only: change no file, and post the findings as one comment on #${number}. End the comment with a line of its own: \`Verdict: fix\` when a finding should be fixed before the build merges, otherwise \`Verdict: pass\`.`,
     research: `${skill ? `Run ${named(skill)} for` : 'Answer the question in'} ${task}, working from \`${branch}\`. Change no file, and post the answer as one comment on #${number}. End the comment with a line of its own: \`Status: answered\`.`,
   }[job];
   const where = pull ? `, on the branch of PR #${pull.number}` : builds ? ', on the branch it names, or on a new one from the base if it names none' : '';
@@ -63,8 +65,8 @@ function tryMerge(context, pull) {
 
 /** Looks at every session that can move. Returns `changed` as soon as something merged or closed, because that changes what is ready. */
 function pass(context) {
-  const { github, parent, branch, skill, working, tried } = context;
-  const run = readRun(github, parent, { skill });
+  const { github, parent, branch, skill, level, working, tried } = context;
+  const run = readRun(github, parent, { skill, level });
   const lines = [];
   const ours = (pull) => pull.head.repo?.full_name === pull.base.repo.full_name; // never a fork's
   const openPulls = github.list(`/pulls?state=open&base=${encodeURIComponent(branch)}`).filter(ours);
@@ -86,7 +88,7 @@ function pass(context) {
     const status = statusIn(comments);
     const pull = pullsFor(openPulls, number)[0];
     const start = (job, agent, more = {}) => {
-      const prompt = promptFor(job, { number, parent, branch, skill: session.skill, handover: status?.said === 'handed over' && !(more.since > status.at) && status, ...more });
+      const prompt = promptFor(job, { number, parent, branch, session, handover: status?.said === 'handed over' && !(more.since > status.at) && status, ...more });
       lines.push(`start: ${about} (${job}; ${agent.model}, ${agent.effort})\n${prompt.replace(/^/gm, '  | ')}`);
     };
 
@@ -118,7 +120,7 @@ function pass(context) {
         states[session.key] = 'done';
         if (number === parent) continue; // The final PR closes the plan.
         closeIssue(github, number);
-        console.log(`closed: ${about}${stands.left ? `, with findings left for the owner in ${stands.left.url}` : ''}`);
+        console.log(`closed: ${about}${stands.left ? `, with findings left for the owner in ${stands.left.url}` : ''}${stands.unreviewed ? `, with ${stands.unreviewed.join(', ')} not reviewed, as its level says` : ''}`);
         return true;
       }
       start(stands.next, stands.next === 'fix' ? TYPES.build : session, stands);
@@ -159,6 +161,6 @@ export function advance({ cwd, args, options, github = connect(cwd) }) {
   const parent = issueNumber(args, USAGE);
   const working = new Set((options.working ?? '').split(/[\s,]+/).filter(Boolean).map((item) => issueNumber([item], USAGE)));
   const branch = options.branch ?? integrationBranch(github, parent);
-  const context = { cwd, github, parent, branch, skill: options.skill, working, tried: new Map() };
+  const context = { cwd, github, parent, branch, skill: options.skill, level: loadPolicy(cwd).reviewLevel, working, tried: new Map() };
   while (pass(context));
 }

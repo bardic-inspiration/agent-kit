@@ -68,10 +68,32 @@ In a build, **Criteria** says of each thing the task asked for whether it is met
 
 - **One task, one session.** A worker that outgrows its context budget pushes, answers each criterion on the issue, and stops; a fresh one reads the whole diff and continues ([`handover`](../skills/handover/SKILL.md)). Workers and reviewers aren't compacted, because a compacted session drifts from its spec.
 - **A session ends when its PR is green.** Waiting for the merge costs more than starting fresh if a conflict comes later.
-- **Whoever builds doesn't review, and whoever reviews doesn't fix.** Every fix is reviewed in turn, so the last thing to touch a build is a review.
+- **Whoever builds doesn't review, and whoever reviews doesn't fix.** Every fix is reviewed in turn, except at the `light` [level](#review-levels).
 - **An orchestrator hands over too,** sooner than a worker, because it reads its whole context at every check. What it knows is in one comment on the plan, which `kit notes` keeps.
 - **Scripts do the bookkeeping, agents the judging.** `kit advance` merges, closes, counts and says what to start. Sentinel looks inside the sessions and gets the build past what no script foresaw.
 - **Agents merge into integration branches only,** unless a repo's policy says otherwise.
+
+## Review levels
+
+How hard a build is reviewed goes by what a mistake in it would cost:
+
+<!-- levels -->
+| Level | Suits | Whole build read by | Rounds of fixes | Each fix reviewed | Reviewer's effort |
+|---|---|---|---|---|---|
+| `light` | Small changes that are easy to see and to undo | 1 session | 1 | no | `low` |
+| `standard` | Most work | 1 session | 1 | yes | `medium` |
+| `thorough` | What other work is built on, and what is complex or costly to get wrong | 2 sessions | 2 after each reading | yes | `high` |
+<!-- /levels -->
+
+At `thorough` the second session reads everything again without the first one's report, because a clean first review shows only what that reviewer looked for. [`review-build`](../skills/review-build/SKILL.md#how-deep) says what each level checks. `kit gate` runs the same checks on every PR at any level.
+
+Set it in the first of these places that applies:
+
+1. **One review:** its [`level`](flow.md#keys) in the plan's flow.
+2. **A plan:** a line in the plan issue, `Review level: light`. Change it at any time; `kit advance` reads it each time.
+3. **A repo:** [`reviewLevel`](policy.md#keys) in the policy.
+
+The final PR says at what level each review was made, how many there were, and which fixes nobody reviewed.
 
 ## What is enforced where
 

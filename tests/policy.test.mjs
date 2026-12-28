@@ -90,6 +90,7 @@ describe('a mistake in the policy file', () => {
     ['a kind that would match every PR', { kinds: { content: { paths: ['content/**'] } } }, /needs "head" or "title"/],
     ['generated files with no paths', { generated: { rebuild: 'npm run record' } }, /"generated" must be an object with "paths"/],
     ['a misspelled key for generated files', { generated: { paths: 'data/**', command: 'x' } }, /Unknown key "command" in "generated"/],
+    ['a review level it does not know', { reviewLevel: 'exhaustive' }, /"reviewLevel" must be one of light, standard, thorough/],
     ['a budget in words', { orchestratorBudget: '300k' }, /"orchestratorBudget" must be a whole number/],
     ['a broken pattern', { kinds: { content: { title: '(' } } }, /Kind "content": Invalid regular expression/],
   ]) {

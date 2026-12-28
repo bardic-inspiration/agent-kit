@@ -10,12 +10,23 @@ export const TYPES = {
   owner: { about: 'Waits for the owner to decide or do something' },
 };
 
+/**
+ * How hard a review looks. `readings` is how many sessions read all of it, each on its own; `revise`,
+ * how many rounds of fixes may follow each reading; `recheck`, whether a fix is itself reviewed.
+ */
+export const LEVELS = {
+  light: { suits: 'Small changes that are easy to see and to undo', readings: 1, revise: 1, recheck: false, effort: 'low' },
+  standard: { suits: 'Most work', readings: 1, revise: 1, recheck: true, effort: 'medium' },
+  thorough: { suits: 'What other work is built on, and what is complex or costly to get wrong', readings: 2, revise: 2, recheck: true, effort: 'high' },
+};
+export const DEFAULT_LEVEL = 'standard';
+
 export const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
 export const MAX_REVISE = 3;
 /** The most builds one review should be the first to read. */
 export const MAX_FIRST_READS = 8;
 const FLOW_KEYS = ['$schema', 'name', 'sessions'];
-const SESSION_KEYS = ['title', 'type', 'needs', 'lane', 'model', 'effort', 'skill', 'revise'];
+const SESSION_KEYS = ['title', 'type', 'needs', 'lane', 'model', 'effort', 'skill', 'level', 'revise'];
 
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 const asList = (value) => (typeof value === 'string' ? [value] : (value ?? []));
@@ -63,6 +74,10 @@ export function flowProblems(raw, { filed = false } = {}) {
     if ('model' in session && !/^[a-z]+$/.test(session.model)) problems.push(`${key}: "model" must be a model family, such as "opus", with no version.`);
     if ('effort' in session && !EFFORTS.includes(session.effort)) problems.push(`${key} has effort "${session.effort}"; use one of ${EFFORTS.join(', ')}.`);
     if (type === 'owner' && ['model', 'effort', 'skill'].some((name) => name in session)) problems.push(`${key} is the owner's, so it takes no model, effort or skill.`);
+    if ('level' in session) {
+      if (type !== 'review') problems.push(`${key}: only a review takes "level".`);
+      if (!Object.hasOwn(LEVELS, session.level)) problems.push(`${key} has level "${session.level}"; use one of ${Object.keys(LEVELS).join(', ')}.`);
+    }
     if ('revise' in session) {
       if (type !== 'review') problems.push(`${key}: only a review takes "revise".`);
       if (!Number.isInteger(session.revise) || session.revise < 0 || session.revise > MAX_REVISE) problems.push(`${key}: "revise" must be a whole number from 0 to ${MAX_REVISE}.`);
@@ -93,8 +108,14 @@ export function flowProblems(raw, { filed = false } = {}) {
   return problems;
 }
 
-/** A valid flow with every default filled in, and the step each session can start at. */
-export function resolveFlow(raw, titles = {}) {
+/** What a level makes of a review, unless the review says otherwise. A fix that nobody checks is made once. */
+export function atLevel(level, { revise = LEVELS[level].revise } = {}) {
+  const { suits, ...depth } = LEVELS[level];
+  return { level, ...depth, revise: depth.recheck ? revise : Math.min(revise, 1) };
+}
+
+/** A valid flow with every default filled in, and the step each session can start at. `level` is for the reviews that name none. */
+export function resolveFlow(raw, titles = {}, level = DEFAULT_LEVEL) {
   const needs = Object.fromEntries(Object.entries(raw.sessions).map(([key, session]) => [key, [...new Set(asList(session.needs))]]));
   const before = ancestors(needs);
   const steps = {};
@@ -104,8 +125,8 @@ export function resolveFlow(raw, titles = {}) {
     const { about, ...agent } = TYPES[type];
     return {
       ...agent,
-      ...(type === 'review' && { revise: 1 }),
       ...session,
+      ...(type === 'review' && { ...atLevel(session.level ?? level, session), ...(session.effort && { effort: session.effort }) }),
       key,
       type,
       title: titles[key] ?? session.title ?? '',
@@ -131,10 +152,10 @@ export function firstReads(sessions) {
   });
 }
 
-/** What to say about each review that comes too late to be the first to read so much. */
+/** What to say about each review that comes too late to be the first to read so much. One look at the end is what a light one is for. */
 export const lateReviews = (sessions) =>
   firstReads(sessions)
-    .filter(({ builds }) => builds.length > MAX_FIRST_READS)
+    .filter(({ key, builds }) => builds.length > MAX_FIRST_READS && sessions.find((session) => session.key === key).level !== 'light')
     .map(({ key, builds }) => `${key} is the first review of ${builds.length} builds. Put a review after each phase, and where lanes join, so that none is the first to read more than ${MAX_FIRST_READS}.`);
 
 /** The agent that runs a session, in a few words. */

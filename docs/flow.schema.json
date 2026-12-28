@@ -23,7 +23,8 @@
           "model": { "type": "string", "pattern": "^[a-z]+$", "description": "A model family, with no version" },
           "effort": { "enum": ["low", "medium", "high", "xhigh", "max"] },
           "skill": { "type": "string", "description": "The skill the session runs" },
-          "revise": { "type": "integer", "minimum": 0, "maximum": 3, "default": 1, "description": "For a review: how many times its findings are fixed. Every fix is followed by a review of it" }
+          "level": { "enum": ["light", "standard", "thorough"], "description": "For a review: how hard it looks. The plan's level by default" },
+          "revise": { "type": "integer", "minimum": 0, "maximum": 3, "description": "For a review: how many rounds of fixes may follow each reading. Set by the level by default" }
         }
       }
     }

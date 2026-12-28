@@ -9,7 +9,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { KitError } from './errors.mjs';
-import { flowProblems } from './flow.mjs';
+import { ownLines } from './description.mjs';
+import { DEFAULT_LEVEL, flowProblems, LEVELS } from './flow.mjs';
 
 const byName = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 // Not preceded by a path, so a link such as docs/x.md#api is left alone.
@@ -20,6 +21,14 @@ function readDraft(path, key) {
   const title = /^#\s+(.+)$/.exec(first)?.[1].trim();
   if (!title) throw new KitError(`${path} must start with "# <issue title>".`);
   return { key, title, body: rest.join('\n').trim(), children: [] };
+}
+
+/** The review level a plan sets for all of it, in a line such as "Review level: light", or else the repo's. `where` names the plan in the error. */
+export function reviewLevel(body, where, otherwise = DEFAULT_LEVEL) {
+  const word = /^[ \t>*_`-]*review level[*_]*:[ \t*_`]*([\w-]+)/im.exec(ownLines(body ?? ''))?.[1];
+  if (word === undefined) return otherwise;
+  if (!Object.hasOwn(LEVELS, word.toLowerCase())) throw new KitError(`${where} has review level "${word}"; use one of ${Object.keys(LEVELS).join(', ')}.`);
+  return word.toLowerCase();
 }
 
 /** A flow from its text, once it holds. `where` names it in the error. */

@@ -16,6 +16,7 @@ By Reif, on December 23, 2026:
 8. **Worker and review sessions are chunked, not compacted.** "Trouble with compaction in worker or review sessions is drift." Compacting orchestrators is more acceptable.
 
 9. **The orchestrator stays an agent, and calls scripts.** It is there to improvise and to see inside sessions, "just enough padding to catch a snag that could interrupt a build overnight". Decided on December 24, when moving its loop to GitHub Actions was proposed.
+10. **Review goes by what is at stake,** and the owner can set it. "Not everything needs exhaustive review. The more important or complex work does." Decided on December 28, after every build was to get the same depth.
 
 On December 24, Reif left most open questions to the kit's author, who decided:
 

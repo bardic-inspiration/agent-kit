@@ -3,15 +3,16 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { advance } from '../scripts/commands/advance.mjs';
 import { finalPull } from '../scripts/commands/plan.mjs';
-import { flowBlock } from '../scripts/lib/flow.mjs';
+import { atLevel, flowBlock, LEVELS } from '../scripts/lib/flow.mjs';
+import { reviewStands } from '../scripts/lib/run.mjs';
 import { description, fakeGitHub, printed, pull, repo, said } from './helpers.mjs';
 
 const BRANCH = 'integration/100-saves';
 const base = { ref: BRANCH };
 
 /** Plan #100: 101, then 102 beside 103, then review 104 with two revisions. */
-function plan(t, { flow = true, sessions = {}, blockedBy = { 102: [101], 103: [101], 104: [102, 103] }, closed = [], planBody = '', bodies = {}, extra = [], ...more } = {}) {
-  const { cwd, git, commit } = repo(t, { '.agents/kit.json': { checks: 'node check.js' }, 'check.js': "require('fs').existsSync('bad.txt') && (console.error('bad.txt is here'), process.exit(1))" });
+function plan(t, { flow = true, sessions = {}, blockedBy = { 102: [101], 103: [101], 104: [102, 103] }, closed = [], planBody = '', bodies = {}, extra = [], policy = {}, ...more } = {}) {
+  const { cwd, git, commit } = repo(t, { '.agents/kit.json': { checks: 'node check.js', ...policy }, 'check.js': "require('fs').existsSync('bad.txt') && (console.error('bad.txt is here'), process.exit(1))" });
   git('push', '-q', 'origin', `main:refs/heads/${BRANCH}`);
   const pulls = [];
   const block = { sessions: { 101: {}, 102: { lane: 'data' }, 103: { model: 'opus' }, 104: { type: 'review', revise: 2 }, ...sessions } };
@@ -172,6 +173,94 @@ describe('kit advance', () => {
     assert.doesNotMatch(text, /handed over in/, "the fixer's handover is not the reviewer's");
     comment(104, 'It broke a link.\nVerdict: fix', '2028-01-01T00:00:00Z');
     assert.match(turn(), /^closed: #104 Review both, with findings left for the owner in https:\S+#2028/);
+  });
+
+  describe('at a review level', () => {
+    const built = { closed: [101, 102, 103] };
+    const final = ({ github }) => printed(() => finalPull({ args: ['100'], options: {}, github })).text;
+
+    it('reviews once at light, and lets the fix in on its checks', (t) => {
+      const run = plan(t, { ...built, planBody: 'Visual fixes.\n\nReview level: light', sessions: { 104: { type: 'review' } } });
+      assert.match(run.turn(), /^start: #104 Review both \(review; opus, low\)[\s\S]*Review at the `light` level\./);
+      run.comment(104, 'A label is cut off.\nVerdict: fix', '2026-12-01T00:00:00Z');
+      assert.match(run.turn(), /^start: #104 Review both \(fix; sonnet, medium\)[\s\S]*nobody reviews the fixes, so see each one work yourself/);
+      run.open(4, 'Part of #104.');
+      assert.match(run.turn(), /^merged: PR 4 .*\nclosed: #104 Review both, with PR #4 not reviewed, as its level says\nprogress: 4 of 4 done/);
+      assert.match(final(run), /Reviews:\n\n- #104 Review both: `light` level, reviewed once\. Nobody reviewed the fixes in PR #4\./);
+    });
+    it('has a second session read everything again at thorough, though the first found nothing', (t) => {
+      const run = plan(t, { ...built, planBody: 'Review level: thorough', sessions: { 104: { type: 'review' } } });
+      assert.match(run.turn(), /^start: #104 Review both \(review; opus, high\)/);
+      assert.doesNotMatch(run.turn(), /This is reading/);
+      run.comment(104, 'Nothing.\nVerdict: pass', '2026-12-01T00:00:00Z');
+      assert.match(run.turn(), /^start: #104 Review both \(review; opus, high\)[\s\S]*This is reading 2 of 2\. Read all of it as if nobody had, and open the earlier reports on #104 only once/);
+      run.comment(104, 'It drops a save.\nVerdict: fix', '2026-12-02T00:00:00Z');
+      assert.match(run.turn(), /^start: #104 Review both \(fix;/);
+      run.open(4, 'Part of #104.');
+      assert.match(run.turn(), /^merged: PR 4 [\s\S]*start: #104 Review both \(review; [\s\S]*PR #4 fixes it: review what that changed and nothing else/);
+      run.comment(104, 'Settled.\nVerdict: pass', '2028-01-01T00:00:00Z');
+      assert.match(run.turn(), /^closed: #104 Review both\n/);
+      assert.match(final(run), /- #104 Review both: `thorough` level, reviewed 3 times\.$/);
+    });
+    it('asks the second reading about what the first left open', (t) => {
+      const run = plan(t, { ...built, sessions: { 104: { type: 'review', level: 'thorough', revise: 0 } } });
+      run.comment(104, 'Verdict: fix', '2026-12-01T00:00:00Z');
+      assert.match(run.turn(), /This is reading 2 of 2\.[\s\S]*The findings in https:\S+ were left open: say for each whether it still stands/);
+    });
+    it("takes the repo's level for a plan that names none, with a flow or without", (t) => {
+      const policy = { reviewLevel: 'light' };
+      assert.match(plan(t, { ...built, policy, sessions: { 104: { type: 'review' } } }).turn(), /\(review; opus, low\)/);
+      const plain = plan(t, { closed: [101, 102, 103, 104], flow: false, policy });
+      assert.match(plain.turn(), /^start: #100 Review the build \(review; opus, low\)[\s\S]*`light` level/);
+      plain.comment(100, 'Verdict: fix', '2026-12-01T00:00:00Z');
+      plain.open(4, 'Part of #100.');
+      assert.match(plain.turn(), /^merged: PR 4 .*\nprogress: 5 of 5 done\nfinished: open the final PR/);
+      assert.match(plan(t, { closed: [101, 102, 103, 104], flow: false, policy, planBody: 'Review level: thorough' }).turn(), /\(review; opus, high\)/);
+    });
+    it('counts rounds of fixes for each reading, and takes a verdict given twice for one', () => {
+      const at = (day) => `2026-01-0${day}T00:00:00Z`;
+      const stands = (level, revise, ...events) => {
+        const verdicts = events.flatMap((event, index) => (event === 'merged' ? [] : [said(`Verdict: ${event}`, { created_at: at(index + 1) })]));
+        const merged = events.flatMap((event, index) => (event === 'merged' ? [pull({ number: index, merged_at: at(index + 1), body: 'Part of #104.' })] : []));
+        return reviewStands({ key: '104', ...atLevel(level, { revise }) }, verdicts, merged);
+      };
+      assert.equal(stands('thorough', 1, 'fix', 'merged').last, false, 'the second reading may still send it back');
+      assert.equal(stands('thorough', 1, 'fix', 'merged', 'pass').reading, 2);
+      assert.equal(stands('thorough', 1, 'fix', 'merged', 'pass', 'fix').next, 'fix', 'a round of its own');
+      assert.equal(stands('thorough', 1, 'fix', 'merged', 'pass', 'fix', 'merged').last, true);
+      assert.equal(stands('standard', 1, 'fix', 'merged', 'fix', 'fix').next, 'done');
+      assert.equal(stands('standard', 1, 'pass', 'pass').next, 'done');
+    });
+    it('always ends, within the reviews its level allows, and never on a fix that nobody read unless it is light', () => {
+      const day = (count) => new Date(Date.UTC(2026, 0, 1 + count)).toISOString();
+      for (const level of Object.keys(LEVELS)) for (const revise of [undefined, 0, 1, 2, 3]) {
+        const session = { key: '104', type: 'review', ...atLevel(level, { revise }) };
+        const most = level === 'light' ? 1 : session.readings * (1 + session.revise);
+        for (let run = 0; run < 2 ** most; run += 1) {
+          const comments = [];
+          const merged = [];
+          let whole = 0;
+          let now = 0;
+          let stands = reviewStands(session, comments, merged);
+          while (stands.next !== 'done') {
+            now += 1;
+            if (stands.next === 'fix') merged.push(pull({ number: now, merged_at: day(now), body: 'Part of #104.' }));
+            else {
+              if (!stands.fixes) whole += 1;
+              // Each bit of `run` is one verdict, so that every order of them is played.
+              comments.push(said(`Verdict: ${(run >> comments.length) & 1 ? 'fix' : 'pass'}`, { created_at: day(now), html_url: `#${now}` }));
+            }
+            assert.ok(comments.length <= most, `${level}, revise ${revise}: ${comments.length} reviews`);
+            stands = reviewStands(session, comments, merged);
+          }
+          assert.equal(whole, session.readings, `${level}, revise ${revise}: every reading is made`);
+          const fixIsLast = merged.length > 0 && merged.at(-1).merged_at > comments.at(-1).created_at;
+          assert.equal(Boolean(stands.unreviewed), fixIsLast);
+          assert.ok(!fixIsLast || level === 'light');
+          assert.equal(Boolean(stands.left), !fixIsLast && /fix/.test(comments.at(-1).body));
+        }
+      }
+    });
   });
 
   it('reviews fixes that became tasks of their own, which the review waited for', (t) => {
