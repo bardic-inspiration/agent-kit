@@ -20,6 +20,7 @@ A [review level](../../docs/process.md#review-levels) you are given, `light`, `s
 - **Your authority is the integration branch.** `kit` refuses to merge what a person merges, and the final PR is one of those.
 - **Act without asking.** The stop conditions below are the only reasons to stop.
 - **Start fresh.** Your whole context is read again at every check. If this session wrote the plan or did other work, start the run in a new one, as under [Handing the run over](#handing-the-run-over), and end here.
+- **One session listens to a build.** You report to the owner in your own session, and nowhere else. The session that started you is not told how the build goes, and doesn't watch it: your platform's reference says how to cut that tie.
 - **State lives on GitHub.** `kit advance` reads it afresh each time. What it can't see goes in your notes, one comment on the plan that `kit notes` keeps, so that a fresh orchestrator can go on from there. A scratch file or the text of a scheduled check is no place for it.
 - **A reviewer only reports.** What you add to a review's prompt is scope, never leave to change a file, however small the fault: the last review is worth its independence. Keep the `kit-role:` line of every prompt as printed, because the hooks go by it.
 - **Never wait inside a turn.** End it, and let the next check wake you.
@@ -73,8 +74,8 @@ A usage limit stops every session at once, yours too. When one is near, have eac
 Hand over at 300k tokens of context, when the budget hook says so or when you see it yourself, and between two checks:
 
 1. Act on every line of the last `kit advance`, and write the notes so that someone who saw none of this could go on.
-2. Start one session whose prompt begins with the line `kit-role: orchestrator`. Tell it to run this skill for the plan, on the branch and with the worker skill you were given, to read `kit notes <plan>` first, and to continue at step 2.
-3. Once it is at work, stop your own checks and end. Start, message and merge nothing more: two orchestrators would do everything twice.
+2. Start one session whose prompt begins with the line `kit-role: orchestrator`. Tell it to run this skill for the plan, on the branch and with the worker skill you were given, to read `kit notes <plan>` first, to tell you when its repeating check is set, and to continue at step 2.
+3. Once it tells you that its own check is set, stop yours and end. Start, message and merge nothing more: two orchestrators would do everything twice.
 
 Whoever takes over treats the notes as claims, looks at every session they name, and sets a repeating check of its own.
 

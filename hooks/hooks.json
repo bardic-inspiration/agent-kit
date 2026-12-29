@@ -1,5 +1,5 @@
 {
-  "description": "Say which copy of the kit loaded. In repos with a .agents/kit.json: set up cloud sessions, keep sessions within their context budget, keep reviews from committing, and run quick checks before a turn ends.",
+  "description": "Say which copy of the kit loaded. In repos with a .agents/kit.json: set up cloud sessions, keep sessions within their context budget, keep reviews from committing, keep an orchestrator from waking the session that started it, and run quick checks before a turn ends.",
   "hooks": {
     "SessionStart": [
       {
@@ -37,6 +37,16 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/budget.mjs\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__ccd_session__start_session",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/own-session.mjs\"",
             "timeout": 10
           }
         ]

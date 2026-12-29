@@ -17,6 +17,8 @@ By Reif, on December 23, 2026:
 
 9. **The orchestrator stays an agent, and calls scripts.** It is there to improvise and to see inside sessions, "just enough padding to catch a snag that could interrupt a build overnight". Decided on December 24, when moving its loop to GitHub Actions was proposed.
 10. **Review goes by what is at stake,** and the owner can set it. "Not everything needs exhaustive review. The more important or complex work does." Decided on December 28, after every build was to get the same depth.
+11. **An orchestrator is a top-level session,** and the kit sees to it. A planning session that goes on listening to the build it started wastes turns. Decided on December 29.
+12. **The owner can trade usage for time.** A fast build runs wider and doesn't wait on GitHub between its PRs. Decided on December 29.
 
 On December 24, Reif left most open questions to the kit's author, who decided:
 
@@ -63,4 +65,4 @@ One PR each, with `/agent-kit:adopt`. core and ttrpg-library land every PR by sq
 - **What the builds showed:** changes proposed by evaluations are issues labeled [`kit-eval`](https://github.com/bardic-inspiration/agent-kit/issues?q=label%3Akit-eval).
 - **Antigravity built, live host verification left:** native plugin manifest (`.antigravity-plugin/plugin.json`), root `hooks.json`, native subagents (`agents/`), `.agents/skills.json`, standalone `kit pack`, and `references/antigravity.md` guides are in place. Live `agy plugin validate` and a Remote Agents run still need verification on a host with Antigravity installed; Antigravity transcript parsing (`PreInvocation` token count) is tracked in `#9`, and portable flows/adoption/Sentinel (`environment.json` template sync, non-Claude orchestration) in `#7`.
 - **The fourth platform.** Commits show Claude Code, Codex and Antigravity. Any agent that reads `~/.agents/skills/` is covered; another needs its own install steps.
-- **Untested:** an orchestrator handing over to another, the gate rebuilding generated files in a real repo, Codex in the cloud, and a repo calling the kit's workflows from outside.
+- **Untested:** an orchestrator detaching itself in the desktop app (its planner doing it has worked twice), an orchestrator handing over to another, the gate rebuilding generated files in a real repo, Codex in the cloud, and a repo calling the kit's workflows from outside.

@@ -11,7 +11,7 @@ const POLICY = '.agents/kit.json';
 
 it('every hook does nothing in a repo without a policy file, and outside a repo', (t) => {
   const { cwd } = repo(t);
-  for (const hook of ['session-start', 'budget', 'quick-checks', 'read-only']) {
+  for (const hook of ['session-start', 'budget', 'quick-checks', 'read-only', 'own-session']) {
     for (const folder of [cwd, tempFolder(t)]) {
       const { stdout, stderr, status } = runHook(hook, { cwd: folder, session_id: 'x', transcript_path: '/none', tool_input: { command: 'git push' } }, { CLAUDE_CODE_REMOTE: 'true' });
       assert.deepEqual([stdout, stderr, status], ['', '', 0], hook);
@@ -93,10 +93,19 @@ describe('the context budget', () => {
     for (const command of ['node /kit/skills/sentinel/scripts/kit.mjs advance 182', 'cd app && node "/a b/kit.mjs" advance "#182" --working 183', 'kit advance 182']) {
       assert.match(advance(command), /budget of 1k\. Hand over now\. Act on what `kit advance` printed.*`kit notes`/, command);
     }
-    assert.equal(advance('kit advance 182', 499), '');
+    assert.doesNotMatch(advance('kit advance 182', 499), /Hand over/);
     assert.equal(advance('kit next 182'), '');
     assert.equal(advance('kit advance 182', 600, 'kit-role: worker\nTest it'), '', 'a worker is one, whatever it runs');
     assert.match(advance('ls', 600, 'kit-role: orchestrator\nGo on'), /`kit notes`/);
+  });
+  it('tells an orchestrator to stand on its own, once', (t) => {
+    for (const start of [{ prompt: 'kit-role: orchestrator\nRun sentinel on #182' }, { prompt: '/agent-kit:sentinel #182', tool_input: { command: 'kit advance 182' } }]) {
+      const at = session(t, start);
+      assert.match(at(10), /report to the owner in this session.*If the owner started you, that is all.*detach_session`, call it once with session_id \\"self\\"/);
+      assert.equal(at(10), '');
+      assert.match(at(600), /Hand over now/);
+    }
+    assert.equal(session(t, { prompt: 'kit-role: worker\nBuild it', tokens: 10 }), '');
   });
   it('sends every handover to the issue, where the next session looks for it', (t) => {
     for (const role of ['worker', 'review']) {
@@ -123,6 +132,26 @@ describe('the context budget', () => {
   });
   it('leaves other sessions alone', (t) => assert.equal(session(t, { prompt: 'Fix the header', tokens: 2000 }), ''));
   it('leaves subagents alone', (t) => assert.equal(session(t, { tokens: 2000, agent_id: 'a1' }), ''));
+});
+
+describe('starting a session in the desktop app', () => {
+  const start = (t, tool_input, { files = { [POLICY]: {} }, ...event } = {}) => runHook('own-session', { cwd: repo(t, files).cwd, session_id: randomUUID(), tool_name: 'mcp__ccd_session__start_session', tool_input, ...event }).stdout;
+
+  it('tells whoever started an orchestrator to detach it', (t) => {
+    for (const prompt of [
+      'kit-role: orchestrator\n\nRun it.',
+      'You are the orchestrator of the interior studies.\nGo.',
+      '/agent-kit:sentinel #33',
+      'You build plan #33.\n\nRun the `/agent-kit:sentinel` skill for it.',
+    ]) assert.match(start(t, { prompt }), /detach_session` with that id/, prompt);
+  });
+  it('says nothing of any other session, or outside a repo with a policy', (t) => {
+    assert.equal(start(t, { title: '#34', prompt: 'kit-role: worker\n\nBuild it. An orchestrator merges the PR.' }), '');
+    for (const prompt of ['Fix the sentinel docs.', 'Review the orchestrator hook in PR #40.', 'Report to the orchestrator when done.', 'Fix what `/agent-kit:sentinel` says of handovers.', 'kit-role: review\n\nRun the sentinel tests.']) assert.equal(start(t, { title: 'Sentinel', prompt }), '', prompt);
+    assert.equal(start(t, { proposal_id: 'task_1' }), '');
+    assert.equal(start(t, { prompt: 'kit-role: orchestrator' }, { files: {} }), '');
+    assert.equal(start(t, { prompt: 'kit-role: orchestrator' }, { agent_id: 'a1' }), '');
+  });
 });
 
 describe('a review session', () => {

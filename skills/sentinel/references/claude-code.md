@@ -1,6 +1,6 @@
 # sentinel in Claude Code
 
-Sentinel needs a cloud session: starting and scheduling sessions exists only there.
+Sentinel needs a cloud session. Only there can a session start others without the owner's word each time, and set itself a repeating check.
 
 ## Tools
 
@@ -26,6 +26,15 @@ In the prompts `kit advance` prints, write kit skills by their full name, such a
 - **After one:** `list_events` with `kinds: ["result"]` shows which sessions ended on it. Send each its last message again, which `kinds: ["user"]` shows.
 
 Run `kit advance` in the background, or with a timeout of 600000 ms: it runs the repo's full checks for each PR that is ready.
+
+## One listener
+
+An orchestrator stands on its own, whoever started it. How the tie is cut depends on where it was started:
+
+- **In the desktop app,** `start_session` nests the new session under the one that called it, and wakes the caller after every turn the new one takes. The caller ends that with `mcp__ccd_session_mgmt__detach_session` and the new session's id, which makes it a top-level session. An orchestrator that nobody let go calls it for itself, with `session_id: "self"`. In a repo with a policy, a hook reminds both.
+- **In the cloud,** `create_session` always records a parent, and no tool removes it. That costs nothing by itself, because a parent is woken by a message and not by its child's turns. So an orchestrator sends `@parent` nothing, except that its check is set when it takes a run over.
+
+If you planned the build and a note about one of the orchestrator's turns still reaches you, detach it and end the turn without repeating the note. In December 2026 one planning session was woken 35 times in nine hours to repeat what its orchestrator had already told the owner, and read 13 million tokens of its own context again to do it.
 
 ## Models
 
