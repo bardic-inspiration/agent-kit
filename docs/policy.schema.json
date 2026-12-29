@@ -54,6 +54,7 @@
       }
     },
     "reviewLevel": { "enum": ["light", "standard", "thorough"], "description": "How hard a build is reviewed when its plan doesn't say", "default": "standard" },
+    "buildSpeed": { "enum": ["normal", "fast"], "description": "How a build trades tokens for time when its plan doesn't say", "default": "normal" },
     "strictChecks": { "type": "boolean", "description": "Whether a branch must be up to date with the default branch to merge", "default": true },
     "budget": { "type": "integer", "description": "Tokens of context after which a worker or review session hands over", "default": 500000 },
     "orchestratorBudget": { "type": "integer", "description": "Tokens of context after which an orchestrator hands over", "default": 300000 },

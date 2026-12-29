@@ -51,6 +51,8 @@ Tasks point at the spec and never restate it. Commit and push the branch before 
 
 **Set the review level** by what a mistake would cost: `light` for small changes that are easy to see and to undo, such as visual fixes; `thorough` for what other work is built on, or what is complex or costly to get wrong, such as the core of an engine or a saved format; `standard` for the rest. [Review levels](../../docs/process.md#review-levels) says what each does. Use the owner's choice if they made one. Otherwise propose one with its reason, and leave the line out when it is the repo's own. Where one part of the plan matters more than the rest, write a flow and give that part a review with a `level` of its own.
 
+**For a fast build,** write a flow and make it wide: put what several tasks share into one small foundation, and then let as many run together as change different files. Without a flow, each task's "Depends on:" line decides what waits: name the sub-issues by number, or write `Depends on: nothing.` A task that says neither waits for all before it.
+
 For a flow, sketch `flow.json` before any task's body, with a title per session, and draw it with `kit flow <folder>`:
 
 - **Split where nothing is shared.** Sessions that can run at the same time change different files. Where two would edit the same one, move that edit into the foundation before them or the session that joins them. A file that every lane regenerates is shared too: leave it to one session after the lanes, or name it under [`generated`](../../docs/policy.md#generated-files) in the policy.
@@ -96,7 +98,7 @@ What this task leaves alone.
 
 With a flow, leave out "Depends on": its `needs` become GitHub's "blocked by" links. A review's body names what to review and links the spec sections to hold it to; a research session's, the question and what its answer decides; an owner session's, what you need from them.
 
-The plan's body has the goal, a line `Review level: <level>` if it isn't the repo's own, what "done" means as a checklist under `## Done when`, what is out of scope, and the decisions you made that the owner may want to reverse.
+The plan's body has the goal, a line `Review level: <level>` if it isn't the repo's own, a line `Build speed: fast` if the owner wants it built [fast](../../docs/process.md#build-speed), what "done" means as a checklist under `## Done when`, what is out of scope, and the decisions you made that the owner may want to reverse.
 
 Run `kit file-plan <folder> --dry-run`, then without `--dry-run`. It checks the references and order, files the issues, links them in order and confirms the result. If it stops partway, run it again: it files nothing twice.
 

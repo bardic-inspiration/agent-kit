@@ -16,7 +16,7 @@ One sub-issue, one PR, one session. The plan gives the order, the sub-issue give
 
 ## Steps
 
-1. **Find the task.** `kit next <plan>` gives the next open sub-issue, what blocks it and any open PR for it. For a plan with a [flow](../../docs/flow.md) it lists every session that is ready: take the first `build` with no open PR. Stop and say so when something blocks it or nothing is left. When a PR or a handover comment shows an earlier session began it, continue on that branch, and take over as [`handover`](../handover/SKILL.md#taking-over) says.
+1. **Find the task.** When the request names the sub-issue, that is it. Otherwise `kit next <plan>` gives the next open sub-issue, what blocks it and any open PR for it. For a plan with a [flow](../../docs/flow.md) it lists every session that is ready: take the first `build` with no open PR. Stop and say so when something blocks it or nothing is left. When a PR or a handover comment shows an earlier session began it, continue on that branch, and take over as [`handover`](../handover/SKILL.md#taking-over) says.
 2. **Read** the sub-issue and its comments, the spec section it links to, and the docs both cite. Where the plan's flow has it wait for a `research` or `owner` session, read the answer on that issue too. Read what they cite, not the whole plan.
 3. **Branch** from the base: `kit branch <type> <sub-issue> --base <base> --create`. Keep an existing task branch on resumption, or the branch your platform requires. Confirm it includes the intended base before editing.
 4. **Build what the task asks.** Write its acceptance criteria as tests first. Move what you built from the spec into `docs/` in the same PR. Before you repeat a limit or a workaround that an issue or doc states, check it against the code.
@@ -32,7 +32,7 @@ One sub-issue, one PR, one session. The plan gives the order, the sub-issue give
    - **Testing:** `kit verify`'s lines, which tests are new, and what you checked by hand.
 
    `kit check-pr <pr>` says what the description lacks. It compares it with the sub-issue, which CI's check can't.
-7. **See it to green, then stop watching.** Fix a red check at its cause, on the same branch, and merge the base in if it conflicts. Tests and checks keep their strength, and pushed history stays as it is. When every check is green the session is done: stop watching and end. Merging is the owner's or the orchestrator's, and a conflict that comes later gets a fresh session.
+7. **See it to green, then stop watching.** Fix a red check at its cause, on the same branch, and merge the base in if it conflicts. Tests and checks keep their strength, and pushed history stays as it is. When every check is green the session is done: stop watching and end. Merging is the owner's or the orchestrator's, and a conflict that comes later gets a fresh session. When the request says that the plan is built [fast](../../docs/process.md#build-speed), end once the PR is open and `kit check-pr` passes: say so to the session that started you, and leave GitHub's checks to the orchestrator.
 
 ## Handing over
 

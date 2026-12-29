@@ -44,3 +44,15 @@ A line starting `kit-role:` marks a session as a `worker`, `review` or `orchestr
 - **Reviews.** `git commit` and `git push` are refused in one.
 
 Start the next orchestrator with `create_session`, on the integration branch and with no model named, so that it runs on yours. `list_sessions` with `children: true` shows only what a session started itself, so it finds yours by the ids in the notes. A compacted worker can drift from its spec, so workers and reviewers are never compacted. An orchestrator can be, but handing over costs less.
+
+## Building fast
+
+What a [fast build](../../../docs/process.md#build-speed) runs its builders in:
+
+- **Sessions of their own, as usual.** Each has a machine to itself, so many full test runs don't slow each other. In each prompt, "the session that started you" is `@parent`: a `send_message` there wakes you.
+- **Subagents of yours, when their checks are light.** They start in seconds, with no machine to set up. Start each `start` line of a `build` or `fix` as a background subagent with `isolation: "worktree"`, the model printed and the prompt printed. You are woken as each one ends. Add three things to its prompt: that its worktree starts from the default branch, so it makes its own with `kit branch <type> <sub-issue> --base <integration branch> --create`; that it runs the policy's `setup` first; and that it pushes early, because a worktree goes when this machine does. Run no more at once than the machine can test at once, about one for every two cores. No budget hook watches a subagent, so give it only what fits one session. Before you hand over, let those at work end, since they end with you, and list any that didn't in your notes.
+- **Reviews always get a session,** because there a hook keeps them from changing anything, and it doesn't see a subagent's role.
+
+**With ultracode on,** Claude Code plans a workflow for each large task. Don't put the build in one: a workflow's script can't run `kit`, and it hands back nothing until its slowest agent has ended, so finished PRs would wait. Background subagents end one by one. A workflow suits what has one answer at the end, such as sweeping the whole build for one kind of fault.
+
+`send_later` at 10 minutes, in place of 20, covers a report that got lost.

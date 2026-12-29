@@ -118,7 +118,8 @@ export function finalPull({ cwd, args, options, github = connect(cwd) }) {
     .sort((a, b) => a.merged_at.localeCompare(b.merged_at));
   if (pulls.length === 0) throw new KitError(`No PR has merged into ${branch}.`);
 
-  const { plan, tasks, sessions } = readRun(github, parent, { level: loadPolicy(cwd).reviewLevel });
+  const policy = loadPolicy(cwd);
+  const { plan, speed, tasks, sessions } = readRun(github, parent, { level: policy.reviewLevel, speed: policy.buildSpeed });
   const collect = (textOf) => pulls.map((pull) => [pull, textOf(pull.body ?? '')]).filter(([, text]) => text !== '');
   const quoted = ([pull, text]) => `**#${pull.number} ${pull.title}**\n\n${text}`;
   const open = tasks.filter((task) => task.state === 'open');
@@ -163,6 +164,7 @@ export function finalPull({ cwd, args, options, github = connect(cwd) }) {
     ...(decisions ? ['## Decisions', decisions] : []),
     '## Testing',
     `<!-- What \`kit verify\` printed on ${at}: if the branch moves, run it again. Then the reviews' findings and what became of each. -->`,
+    speed === 'fast' && "Built fast: the PRs above merged on the checks that the kit ran on the merged result, without waiting for GitHub's.",
     `Reviews:\n\n${depth.join('\n')}`,
     ...(unchecked.length > 0 ? ['Not checked by the reviews:', ...unchecked.map(([url, text]) => `${url}\n\n${text}`)] : []),
   ].filter(Boolean).join('\n\n');
