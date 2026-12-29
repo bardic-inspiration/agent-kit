@@ -100,6 +100,8 @@ describe('the plugin', () => {
   });
   it('registers hooks that exist', () => {
     for (const [, path] of read('hooks/hooks.json').matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/([^"\\]+)/g)) assert.ok(existsSync(join(KIT, path)), path);
+    const after = JSON.parse(read('hooks/hooks.json')).hooks.PostToolUse.find(({ matcher }) => matcher === 'mcp__ccd_session__start_session');
+    assert.match(after?.hooks[0].command ?? '', /own-session\.mjs/, 'no other tool wakes its caller at every turn');
     const rootHooks = JSON.parse(read('hooks.json'));
     const group = rootHooks[antigravity.name];
     assert.ok(group && typeof group === 'object');

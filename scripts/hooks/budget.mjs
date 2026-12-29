@@ -9,6 +9,9 @@ const REPEAT_EVERY = 25_000;
 /** An owner starts an orchestrator in their own words, so it is known by the command that only it runs. */
 const ORCHESTRATES = /\bkit(?:\.mjs)?["']?\s+advance\s+["']?#?\d/;
 
+/** Said once to every orchestrator, because the session that started it, if one did, can't be relied on to let go. */
+const ON_ITS_OWN = 'You run this plan on your own: report to the owner in this session, and nowhere else. If the owner started you, that is all. If another session did, it shouldn\'t listen to the build. Send it nothing, except that your repeating check is set when it hands a run over to you. And if you have the tool `mcp__ccd_session_mgmt__detach_session`, call it once with session_id "self", or it is woken after each of your turns. If that fails, go on.';
+
 const NEXT = {
   review: 'Change nothing. Then comment on the issue you were given with your findings, their evidence, the revisions reviewed and what remains unchecked, ending with the line "Status: handed over". Put it in your reply only if you have no issue or can\'t post there. Then stop: a fresh session continues from that comment. The kit\'s `handover` skill has the steps.',
   worker: 'If your PR waits only for its checks or its merge, you are finished: say so in your reply and stop, without a handover. Otherwise finish the step in hand, commit and push it, then comment on the issue you were given with each acceptance criterion as met, not met or not checked, the last full test run and its commit, each design rule the work breaks, what is left and anything the branch does not show, ending with the line "Status: handed over". Put it in your reply only if you have no issue or can\'t post there. Then stop: a fresh session continues from that comment. The kit\'s `handover` skill has the steps.',
@@ -36,7 +39,11 @@ runHook(({ event, root, policy, host }) => {
     writeFileSync(roleMemo, unknown);
     return tell(hookEventName, `The kit doesn't know the role "${unknown}" in "kit-role: ${unknown}", so it treats this session as a worker. It knows worker, review and orchestrator. If you review, change nothing. Say so in your last message, so that whoever wrote the prompt can correct the next one.`, host);
   }
-  if (tokens !== null && tokens < limit) return;
+  if (tokens !== null && tokens < limit) {
+    if (role !== 'orchestrator' || existsSync(roleMemo)) return;
+    writeFileSync(roleMemo, role);
+    return tell(hookEventName, ON_ITS_OWN, host);
+  }
 
   const memo = join(gitDir, `kit-budget-${id}`);
   const previous = existsSync(memo) ? readFileSync(memo, 'utf8') : null;
