@@ -66,8 +66,8 @@ const mergedAt = () => new Date(Date.parse('2027-01-01') + (merges += 1) * 1000)
 /** A comment by someone with access to the repo. */
 export const said = (body, fields) => ({ body, author_association: 'OWNER', created_at: '2026-01-02T00:00:00Z', html_url: 'https://github.com/owner/repo/issues/1#c1', ...fields });
 
-/** GitHub, in memory: the part of its API the kit calls. */
-export function fakeGitHub({ issues = [], pulls = [], subIssues = {}, checkRuns = [], branches = [], comments = {}, blockedBy = {}, compare = {}, workflowRuns = [], commitDate = '2026-01-01T00:00:00Z' } = {}) {
+/** GitHub, in memory: the part of its API the kit calls. `checkRuns` can be a function of the commit; `onMerge` does to a real remote what a merge would, and may refuse. */
+export function fakeGitHub({ issues = [], pulls = [], subIssues = {}, checkRuns = [], branches = [], comments = {}, blockedBy = {}, compare = {}, workflowRuns = [], onMerge = () => {}, statuses = () => [], commitDate = '2026-01-01T00:00:00Z' } = {}) {
   let nextNumber = 100;
   const state = { issues: new Map(issues.map((issue) => [issue.number, { id: issue.number * 1000, state: 'open', body: '', ...issue }])), subIssues, comments, blockedBy, calls: [] };
   const find = (number) => {
@@ -97,7 +97,7 @@ export function fakeGitHub({ issues = [], pulls = [], subIssues = {}, checkRuns 
     ['POST', /^\/issues\/(\d+)\/dependencies\/blocked_by$/, ([number], body) => {
       (state.blockedBy[number] ??= []).push([...state.issues.values()].find((issue) => issue.id === body.issue_id).number);
     }],
-    ['GET', /^\/compare\/(\w+)\.\.\./, ([sha]) => ({ status: compare[sha] ?? 'ahead' })],
+    ['GET', /^\/compare\/(\w+)\.\.\.(.+)$/, ([sha, head]) => ({ status: typeof compare === 'function' ? compare(sha, head) : (compare[sha] ?? 'ahead') })],
     ['GET', /^\/commits\/\w+$/, () => ({ commit: { committer: { date: commitDate } } })],
     ['PATCH', /^\/issues\/(\d+)$/, ([number], body) => Object.assign(find(number), body)],
     ['GET', /^\/issues\/(\d+)\/sub_issues/, ([number]) => (state.subIssues[number] ?? []).map(find)],
@@ -108,13 +108,15 @@ export function fakeGitHub({ issues = [], pulls = [], subIssues = {}, checkRuns 
     ['GET', /^\/pulls\/(\d+)$/, ([number]) => pulls.find((pull) => pull.number === Number(number))],
     ['GET', /^\/pulls\/(\d+)\/files/, ([number]) => pulls.find((pull) => pull.number === Number(number)).files.map((filename) => ({ filename }))],
     ['PUT', /^\/pulls\/(\d+)\/merge$/, ([number]) => {
-      Object.assign(pulls.find((candidate) => candidate.number === Number(number)), { state: 'closed', merged: true, merged_at: mergedAt() });
+      const target = pulls.find((candidate) => candidate.number === Number(number));
+      onMerge(target);
+      Object.assign(target, { state: 'closed', merged: true, merged_at: mergedAt() });
       return { merged: true };
     }],
     ['GET', /^\/pulls\?state=(\w+)(?:&base=([^&]+))?/, ([wanted, base]) => pulls.filter((pull) => pull.state === wanted && (!base || pull.base.ref === decodeURIComponent(base))).toSorted((a, b) => b.number - a.number)], // newest first, as GitHub lists them
-    ['GET', /^\/commits\/\w+\/check-runs/, () => ({ check_runs: checkRuns })],
+    ['GET', /^\/commits\/(\w+)\/check-runs/, ([sha]) => ({ check_runs: typeof checkRuns === 'function' ? checkRuns(sha) : checkRuns })],
     ['GET', /^\/actions\/runs\?head_sha=\w+/, () => ({ workflow_runs: workflowRuns })],
-    ['GET', /^\/commits\/\w+\/status$/, () => ({ statuses: [] })],
+    ['GET', /^\/commits\/(\w+)\/status$/, ([sha]) => ({ statuses: statuses(sha) })],
     ['GET', /^\/git\/matching-refs\/heads\/(.+)$/, ([prefix]) => branches.filter((name) => name.startsWith(prefix)).map((name) => ({ ref: `refs/heads/${name}` }))],
   ];
   const request = (method, path, body) => {

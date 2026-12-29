@@ -5,7 +5,8 @@ import { flowText } from './flow.mjs';
 import { subIssues } from './plan-issue.mjs';
 import { parseFlow } from './plan-files.mjs';
 
-const planOf = (branch) => Number(/^integration\/(\d+)-/.exec(branch)?.[1]);
+/** The plan an integration branch builds, or NaN when its name gives none. */
+export const planOf = (branch) => Number(/^integration\/(\d+)-/.exec(branch)?.[1]);
 
 /** What the description lacks in verdicts. Whether something is met is for people to read, so an unmet one passes. */
 function unjudged(pull, wanted, where) {

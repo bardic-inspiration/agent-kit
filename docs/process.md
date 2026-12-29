@@ -67,7 +67,7 @@ In a build, **Criteria** says of each thing the task asked for whether it is met
 ## Sessions
 
 - **One task, one session.** A worker that outgrows its context budget pushes, answers each criterion on the issue, and stops; a fresh one reads the whole diff and continues ([`handover`](../skills/handover/SKILL.md)). Workers and reviewers aren't compacted, because a compacted session drifts from its spec.
-- **A session ends when its PR is green.** Waiting for the merge costs more than starting fresh if a conflict comes later.
+- **A session ends when its PR is green,** or in a [fast build](#build-speed) when it is open. Waiting for the merge costs more than starting fresh if a conflict comes later.
 - **Whoever builds doesn't review, and whoever reviews doesn't fix.** Every fix is reviewed in turn, except at the `light` [level](#review-levels).
 - **An orchestrator hands over too,** sooner than a worker, because it reads its whole context at every check. What it knows is in one comment on the plan, which `kit notes` keeps.
 - **Scripts do the bookkeeping, agents the judging.** `kit advance` merges, closes, counts and says what to start. Sentinel looks inside the sessions and gets the build past what no script foresaw.
@@ -94,6 +94,34 @@ Set it in the first of these places that applies:
 3. **A repo:** [`reviewLevel`](policy.md#keys) in the policy.
 
 The final PR says at what level each review was made, how many there were, and which fixes nobody reviewed.
+
+## Build speed
+
+A build waits for GitHub's checks before each merge. When time is short and usage isn't, build it fast:
+
+<!-- speeds -->
+| | `normal` | `fast` |
+|---|---|---|
+| Suits | Most work | When time is short and usage is not |
+| A step PR merges once | GitHub's checks have passed, and the kit's own on the merged result | the kit's own checks pass on the merged result |
+| PRs that are ready together | are gated one after another | are gated as one, with one run of the checks |
+| Tasks of a plan with no flow | run in order | run side by side, each after what its "Depends on:" line names |
+| A builder ends | when GitHub's checks are green | when `kit verify` passes and the PR is open |
+| The orchestrator looks | at each check it has set | also whenever a builder reports |
+<!-- /speeds -->
+
+Everything else is the same at both speeds. Every PR passes the full checks merged with what landed before it, reviews go by the plan's level, and the final PR waits for GitHub and for the owner.
+
+**The checks run in worktrees.** `kit gate` merges a PR with the branch in a worktree of its own and runs `checks` there, so it needs them in the policy. A PR that has none to run waits for GitHub as usual, such as a docs-only one where the policy sets no `docsChecks`. When several PRs are ready, `kit advance` squashes them one onto another in one worktree and runs the checks once. If those pass, all of them merge. If they fail, it tries half as many, down to the one at fault. One that conflicts is left out, and its session is told.
+
+**A check that only GitHub runs can fail after its PR has merged.** One that has failed by the time of the gate still stops the PR. One that fails later is printed by `kit advance` as `late`, until a PR built on that merge passes it or 30 more have merged. The final PR has to pass them all.
+
+Set it in the first of these places that applies:
+
+1. **A plan:** a line in the plan issue, `Build speed: fast`. Change it at any time.
+2. **A repo:** [`buildSpeed`](policy.md#keys) in the policy.
+
+Wide lanes cost conflicts: of 156 merges of the base in the kit's largest build, 125 conflicted. What keeps them apart is a [flow](flow.md) whose lanes share no files, with files that a command writes named as [generated](policy.md#generated-files).
 
 ## What is enforced where
 

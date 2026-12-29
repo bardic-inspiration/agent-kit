@@ -10,6 +10,17 @@ export const dependencies = (body) => {
   return [...line.matchAll(/#(\d+)/g)].map((match) => Number(match[1]));
 };
 
+/**
+ * The same, for a build that starts a task on the strength of it: none when "Depends on:" says "nothing",
+ * else the numbers after it, or undefined when it says neither, in which case nobody knows.
+ */
+export function statedDependencies(body) {
+  const line = /\bdepends on:[*_ \t]*(.*)$/im.exec(body ?? '')?.[1] ?? '';
+  if (/^(?:nothing|none|no other task)\b/i.test(line)) return [];
+  const numbers = [...line.matchAll(/#(\d+)/g)].map((match) => Number(match[1]));
+  return numbers.length > 0 ? numbers : undefined;
+}
+
 export const subIssues = (github, parent) => github.list(`/issues/${parent}/sub_issues`);
 
 /** What GitHub says an issue is blocked by. `here` is false for an issue of another repo. */

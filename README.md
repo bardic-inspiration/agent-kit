@@ -12,7 +12,7 @@ The process bardic-inspiration projects share, for people and their coding agent
 | `grill-me` | You have a plan and want it challenged. |
 | `write-spec` | The goal is clear. It writes the design and files a plan of one-PR tasks, in order or as a graph of parallel lanes. |
 | `next-subissue` | You want the next task of a plan built. |
-| `sentinel` | You want a whole plan built while you are away, reviewed [as hard as it deserves](docs/process.md#review-levels). Cloud sessions of Claude Code only. |
+| `sentinel` | You want a whole plan built while you are away, reviewed [as hard as it deserves](docs/process.md#review-levels) and built [as fast as you need](docs/process.md#build-speed). Cloud sessions of Claude Code only. |
 | `review-build` | A PR or a finished build needs a review that changes nothing. |
 | `handover` | A session is running out of room, or you want to continue what another one left. |
 | `evaluate` | You want work scored against criteria, and scored again later. |

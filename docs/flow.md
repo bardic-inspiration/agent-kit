@@ -1,6 +1,6 @@
 # Flows
 
-A flow says which sessions build a plan, what each one waits for, and which agent runs it. A plan whose tasks run one after another needs none. Write one when some of the work can run side by side, when a review belongs in the middle, or when a task needs an agent other than the usual one.
+A flow says which sessions build a plan, what each one waits for, and which agent runs it. A plan whose tasks run one after another needs none, and in a [fast build](process.md#build-speed) one without a flow runs side by side by its "Depends on" lines. Write one when some of the work can run side by side, when a review belongs in the middle, or when a task needs an agent other than the usual one.
 
 It is one JSON file, `flow.json`, beside the drafts that [`write-spec`](../skills/write-spec/SKILL.md) files. `kit file-plan` turns its `needs` into GitHub's own "blocked by" links between the issues, and puts the rest, under real issue numbers, in the plan issue. From then on GitHub holds it all, and [`sentinel`](../skills/sentinel/SKILL.md) reads it there.
 

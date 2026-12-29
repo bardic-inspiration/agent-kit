@@ -3,8 +3,8 @@
 import { namedIssues, partOf } from './description.mjs';
 import { KitError } from './errors.mjs';
 import { ancestors, atLevel, flowStates, flowText, resolveFlow, TYPES } from './flow.mjs';
-import { parseFlow, reviewLevel } from './plan-files.mjs';
-import { blockers, dependencies, subIssues } from './plan-issue.mjs';
+import { buildSpeed, parseFlow, reviewLevel } from './plan-files.mjs';
+import { blockers, dependencies, statedDependencies, subIssues } from './plan-issue.mjs';
 
 const isOpen = (issue) => issue.state === 'open';
 
@@ -89,16 +89,35 @@ function statesOf(sessions, done) {
 /** What a waiting session waits for. */
 export const waitsFor = ({ needs, outside }, states) => [...needs.filter((need) => states[need] !== 'done').map((need) => `#${need}`), ...outside].join(', ');
 
-/** Any plan as sessions. One with no flow is its tasks in order, then one review, reported on the plan itself. */
-export function readRun(github, parent, { skill, level } = {}) {
+/**
+ * What each task waits for in a plan with no flow: the one before it. In a fast build it is only what
+ * its "Depends on:" line names, so that the rest run side by side, and one that doesn't say waits for
+ * all before it. When those lines go round in a circle nothing could start, so the order holds.
+ */
+function needsInOrder(tasks, speed) {
+  const keys = tasks.map((task) => String(task.number));
+  const inOrder = keys.map((_, index) => keys.slice(0, index).slice(-1));
+  if (speed !== 'fast') return inOrder;
+  const needs = tasks.map((task, index) => {
+    const stated = statedDependencies(task.body)?.map(String);
+    return stated ? keys.filter((key) => key !== keys[index] && stated.includes(key)) : keys.slice(0, index);
+  });
+  const before = ancestors(Object.fromEntries(keys.map((key, index) => [key, needs[index]])));
+  return keys.some((key) => before[key].has(key)) ? inOrder : needs;
+}
+
+/** Any plan as sessions. One with no flow is its tasks in order, then one review, reported on the plan itself. `level` and `speed` are the repo's, for a plan that sets none. */
+export function readRun(github, parent, { skill, level, speed: usual } = {}) {
   const tasks = subIssues(github, parent);
   if (tasks.length === 0) throw new KitError(`#${parent} has no sub-issues.`);
   const plan = github.get(`/issues/${parent}`);
   const flow = planFlow(github, parent, { level, children: tasks, plan });
-  if (flow) return flow;
+  const speed = buildSpeed(plan.body, `#${parent}`, usual);
+  if (flow) return { ...flow, speed };
   const { about, ...agent } = TYPES.build;
   const { about: _, ...reviewer } = TYPES.review;
   const isTask = (number) => tasks.some((task) => task.number === number);
+  const needs = needsInOrder(tasks, speed);
   const sessions = tasks.map((task, index) => ({
     ...agent,
     ...(skill && { skill }),
@@ -106,11 +125,11 @@ export function readRun(github, parent, { skill, level } = {}) {
     type: 'build',
     title: task.title,
     closedAt: task.closed_at,
-    needs: index > 0 ? [String(tasks[index - 1].number)] : [],
+    needs: needs[index],
     outside: isOpen(task) ? dependencies(task.body).filter((number) => !isTask(number) && isOpen(github.get(`/issues/${number}`))).map((number) => `#${number}`) : [],
   }));
-  sessions.push({ ...reviewer, ...atLevel(reviewLevel(plan.body, `#${parent}`, level)), key: String(parent), type: 'review', title: 'Review the build', needs: [sessions.at(-1).key], outside: [] });
-  return { plan, tasks, sessions, states: statesOf(sessions, new Set(tasks.filter((task) => !isOpen(task)).map((task) => String(task.number)))), strangers: [] };
+  sessions.push({ ...reviewer, ...atLevel(reviewLevel(plan.body, `#${parent}`, level)), key: String(parent), type: 'review', title: 'Review the build', needs: speed === 'fast' ? sessions.map(({ key }) => key) : [sessions.at(-1).key], outside: [] });
+  return { plan, speed, tasks, sessions, states: statesOf(sessions, new Set(tasks.filter((task) => !isOpen(task)).map((task) => String(task.number)))), strangers: [] };
 }
 
 /** Anyone can comment on a public repo; only people and apps with access to it can move a build along. */

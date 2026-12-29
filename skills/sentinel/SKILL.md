@@ -11,9 +11,11 @@ The orchestrator of a plan. `kit advance` does the bookkeeping: it merges, close
 
 ## Inputs
 
-`#<plan> [<worker skill>] [<integration branch>] [<review level>]`: the plan issue, the skill each worker runs (`next-subissue` by default, or what the plan's [flow](../../docs/flow.md) names), a branch to use in place of a new one, and how hard to review.
+`#<plan> [<worker skill>] [<integration branch>] [<review level>] [<build speed>]`: the plan issue, the skill each worker runs (`next-subissue` by default, or what the plan's [flow](../../docs/flow.md) names), a branch to use in place of a new one, how hard to review, and how fast to build.
 
 A [review level](../../docs/process.md#review-levels) you are given, `light`, `standard` or `thorough`, goes into the plan issue before step 1, as a line `Review level: <level>` in place of any there. The scripts read it from the issue, so the next orchestrator finds it too. With none given, the plan's or the repo's holds. Don't change the level on your own judgment.
+
+A [build speed](../../docs/process.md#build-speed), `normal` or `fast`, goes in the same way, as a line `Build speed: <speed>`. Fast is for when the owner is short of time and not of usage, so it is theirs to choose. When they start the run in those words, or ask for as much at once as possible, that is the choice. What it changes for you is [below](#building-fast).
 
 ## Standing rules
 
@@ -46,7 +48,9 @@ A [review level](../../docs/process.md#review-levels) you are given, `light`, `s
    | `owner` | Only the owner can do this. Put it in your report. |
    | `not in the flow` | Part of the plan, and in no session. If the build needs it, [give it a session](../../docs/flow.md#changing-a-filed-flow). Otherwise put it in your report. |
    | `left alone` | If one of your sessions opened it, have it name the issue it is for. Otherwise put it in your report: a PR the owner opened is theirs to merge. |
-   | `note` | A review comes late in the plan. If it has a flow, [add one](../../docs/flow.md#changing-a-filed-flow) after the phase it names, and otherwise put it in your report. |
+   | `note` | Do what it says. For a review that comes late in the plan: if the plan has a flow, [add one](../../docs/flow.md#changing-a-filed-flow) after the phase it names, and otherwise put it in your report. |
+   | `again` | Only in a fast build. Start what it printed, then run it once more with those under `--working`, and with any you have no room for yet. The PRs it names are gated then. |
+   | `late` | A check on GitHub failed after its PR had merged. Give it to a session that is building near it, or [file it as a task](../../docs/flow.md#changing-a-filed-flow). The final PR can't merge with it red. |
    | `finished` | Go to step 5. |
 4. **Keep the notes, then end the turn.** When something in them has changed, write them again with `kit notes <plan> --write <file>`: the branch and worker skill, each running session's id, its sub-issue and what you last told it, what you tell every session, each snag and the way past it, and what you meant to do next. Make sure one repeating check is set for the whole run. At the check, go to step 2.
 5. **Open the final PR.**
@@ -59,6 +63,17 @@ A [review level](../../docs/process.md#review-levels) you are given, `light`, `s
 
    Open it into the default branch, titled for the plan. `kit check-pr <pr>` must pass.
 6. **Report** in one message: the final PR, and what needs the owner. Stop the repeating check.
+
+## Building fast
+
+`kit advance` does most of it: it waits for no GitHub check on a step PR, lands what is ready together, and prints every task that can run. Your part is that nothing waits for you:
+
+- **Start everything it prints, at once.** Add to each prompt that the session tells you when its PR is open.
+- **Act on each report as it comes:** go to step 2 then, and not at the next check. A session that says its PR is open is done, so leave it out of `--working` even if its turn is still ending. The repeating check stays, for a session that ends without a word.
+- **Run one `kit advance` at a time.** Two would gate the same PRs and start the same tasks. If one is running when a report comes, let it finish and run it once more. The PRs that came in meanwhile then land together.
+- **Send a `failed` line to its session straight away.** A conflict grows with every merge it waits through.
+
+Keep the reviews where the plan has them. A step that merged without GitHub's word leans on them more.
 
 ## More findings than one PR holds
 

@@ -7,8 +7,9 @@ import { connect } from '../lib/github.mjs';
 import { matchesAny } from '../lib/globs.mjs';
 import { closeLinkedIssues } from '../lib/plan-issue.mjs';
 import { changedFiles, readPull } from '../lib/pull-request.mjs';
-import { recordProblems } from '../lib/record.mjs';
-import { gitIn } from '../lib/shell.mjs';
+import { buildSpeed } from '../lib/plan-files.mjs';
+import { planOf, recordProblems } from '../lib/record.mjs';
+import { gitIn, pause } from '../lib/shell.mjs';
 import { pullProblems } from './policy.mjs';
 import { runChecks } from './verify.mjs';
 
@@ -118,28 +119,49 @@ function rebuildGenerated({ inside, worktree, policy, pull, conflicts }) {
     if (inside.try('ls-remote', 'origin', `refs/heads/${pull.head}`)?.split('\t')[0] !== pull.headSha) throw new KitError(`PR ${pull.number} was pushed to during the gate. Run it again.`, EXIT.pending);
     throw new KitError(`PR ${pull.number} conflicts with ${pull.base} in generated files alone. They were rebuilt, but the push was refused: merge ${pull.base} into ${pull.head}, run the policy's "rebuild" and push.\n\n${error.message}`);
   }
-  throw new KitError(`PR ${pull.number} conflicted with ${pull.base} in generated files alone. They are rebuilt and pushed as ${inside('rev-parse', '--short', 'HEAD')}, which waits for its checks.`, EXIT.pending);
+  const error = new KitError(`PR ${pull.number} conflicted with ${pull.base} in generated files alone. They are rebuilt and pushed as ${inside('rev-parse', '--short', 'HEAD')}, which waits for its checks.`, EXIT.pending);
+  error.rebuilt = inside('rev-parse', 'HEAD');
+  throw error;
 }
 
-/**
- * Runs the checks on what the merge would produce, in a worktree of its own, so the checkout here is
- * left alone. Returns false when CI already ran them (`ranInCI`) on a commit that holds the base's tip.
- */
-function checkMerged({ cwd, policy, pull, checks, ranInCI, merge }) {
-  const git = gitIn(cwd);
-  git('fetch', '-q', 'origin', pull.base);
-  const base = git('rev-parse', 'FETCH_HEAD');
-  git('fetch', '-q', 'origin', pull.sameRepo ? pull.head : `pull/${pull.number}/head`);
-  const head = git('rev-parse', 'FETCH_HEAD');
-  if (head !== pull.headSha) throw new KitError(`PR ${pull.number} was pushed to during the gate. Run it again.`, EXIT.pending);
-  if (ranInCI && git.ok('merge-base', '--is-ancestor', base, head)) return false;
-
+/** Does something in a new worktree at a commit, so the checkout here is left alone, and clears it away. */
+function inWorktree(git, commit, work) {
   // Outside .git, because test runners skip everything under it.
   const folder = mkdtempSync(join(tmpdir(), 'kit-gate-'));
   const worktree = join(folder, 'merged');
-  git('worktree', 'add', '-q', '--detach', worktree, head);
+  git('worktree', 'add', '-q', '--detach', worktree, commit);
   try {
-    const inside = gitIn(worktree);
+    return work(worktree, gitIn(worktree));
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+    git.try('worktree', 'prune');
+  }
+}
+
+/** Fetches a branch and gives its commit. */
+function fetched(git, ref) {
+  git('fetch', '-q', 'origin', ref);
+  return git('rev-parse', 'FETCH_HEAD');
+}
+
+/** The commit of a PR, once it is certain that it is still the one GitHub's checks are about. */
+function headOf(git, pull) {
+  const head = fetched(git, pull.sameRepo ? pull.head : `pull/${pull.number}/head`);
+  if (head !== pull.headSha) throw new KitError(`PR ${pull.number} was pushed to during the gate. Run it again.`, EXIT.pending);
+  return head;
+}
+
+/**
+ * Runs the checks on what the merge would produce. Returns false when CI already ran them (`ranInCI`)
+ * on a commit that holds the base's tip.
+ */
+function checkMerged({ cwd, policy, pull, checks, ranInCI, merge }) {
+  const git = gitIn(cwd);
+  const base = fetched(git, pull.base);
+  const head = headOf(git, pull);
+  if (ranInCI && git.ok('merge-base', '--is-ancestor', base, head)) return false;
+
+  return inWorktree(git, head, (worktree, inside) => {
     if (!inside.ok(...AS_KIT, 'merge', '-q', '--no-edit', base)) {
       const conflicts = listed(inside('diff', '--name-only', '--diff-filter=U', '-z'));
       const { paths, rebuild } = policy.generated;
@@ -150,10 +172,7 @@ function checkMerged({ cwd, policy, pull, checks, ranInCI, merge }) {
     const failed = runChecks([...policy.setup, ...checks], worktree).find((result) => !result.ok);
     if (failed) throw new KitError(`PR ${pull.number}: \`${failed.command}\` failed on the merged result. The end of its output:\n\n${failed.output}`);
     return true;
-  } finally {
-    rmSync(folder, { recursive: true, force: true });
-    git.try('worktree', 'prune');
-  }
+  });
 }
 
 /**
@@ -165,10 +184,30 @@ export function gate({ cwd, args, options, github = connect(cwd) }) {
   console.log(gatePull({ cwd, github, number: args[0], merge: options.merge }));
 }
 
-export function gatePull({ cwd, github, number, merge = false }) {
-  const policy = loadPolicy(cwd);
+/** Whether a PR is a step of a build whose plan is built fast. `speed` is given by a caller that has read the plan. */
+function isFast({ github, policy, pull, kind, speed }) {
+  if (kind.name !== 'step') return false;
+  const plan = speed ? undefined : planOf(pull.base);
+  return (speed ?? (plan ? buildSpeed(github.get(`/issues/${plan}`).body, `#${plan}`, policy.buildSpeed) : policy.buildSpeed)) === 'fast';
+}
+
+const isNew = (github, sha) => Date.now() - Date.parse(github.get(`/commits/${sha}`).commit.committer.date) < 5 * 60_000;
+
+/**
+ * What GitHub still has to say before a PR can go on, if anything. A fast build goes on without that,
+ * but only when the policy says what to run here in its place. When it doesn't, the gate can come by
+ * before GitHub has even listed its checks.
+ */
+function waitingFor({ github, policy, pull, kind, checks, ci, speed }) {
+  const fast = () => isFast({ github, policy, pull, kind, speed });
+  if (ci.pending.length > 0) return checks.length > 0 && fast() ? '' : ci.pending.join(', ');
+  return ci.total === 0 && checks.length === 0 && fast() && isNew(github, pull.headSha) ? "GitHub's checks to start" : '';
+}
+
+/** Everything about a PR that can be judged before its checks run here, or an error that says what is wrong. */
+function vet({ github, policy, number, merge, speed }) {
   const pull = readPull(github, number);
-  if (pull.merged) return `PR ${pull.number} has already merged.`;
+  if (pull.merged) return { pull };
   if (pull.state !== 'open') throw new KitError(`PR ${pull.number} is closed.`);
   if (pull.draft) throw new KitError(`PR ${pull.number} is a draft.`);
 
@@ -182,17 +221,120 @@ export function gatePull({ cwd, github, number, merge = false }) {
 
   const ci = ciState(github, pull.headSha, policy.requiredChecks);
   if (ci.failed.length > 0) throw new KitError(`PR ${pull.number} has failing checks:\n${ci.failed.map((line) => `  - ${line}`).join('\n')}`);
-  if (ci.pending.length > 0) throw new KitError(`PR ${pull.number} is waiting for ${ci.pending.join(', ')}.`, EXIT.pending);
+  const waiting = waitingFor({ github, policy, pull, kind, checks, ci, speed });
+  if (waiting) throw new KitError(`PR ${pull.number} is waiting for ${waiting}.`, EXIT.pending);
 
   // The policy promises that CI ran `checks`, and says nothing of what a docs-only change or a kind runs in their place.
   const usual = !docsOnly && checks.join('\n') === policy.checks.join('\n');
   const ranInCI = usual && policy.checksInCI.length > 0 && policy.checksInCI.every((name) => ci.passed.includes(name));
-  const ranHere = checkMerged({ cwd, policy, pull, checks, ranInCI, merge });
-  const local = !ranHere ? `nothing here, because ${policy.checksInCI.map((name) => `\`${name}\``).join(', ')} ran the checks on this commit` : checks.length > 0 ? checks.map((command) => `\`${command}\``).join(', ') : 'no local checks';
-  const ran = `${local}; ${ci.total > 0 ? `${ci.total} on GitHub` : 'no checks on GitHub'}`;
-  if (!merge) return `PR ${pull.number} passes the gate (${ran}).`;
+  return { pull, kind, checks, ci, ranInCI };
+}
 
+const quoted = (names) => names.map((name) => `\`${name}\``).join(', ');
+const onGitHub = (ci) => `${ci.total > 0 ? `${ci.total} on GitHub` : 'no checks on GitHub'}${ci.pending.length > 0 ? `, without waiting for ${ci.pending.join(', ')}` : ''}`;
+
+/** Merges a PR that passed, pinned to the commit that did, and closes its issues. `ran` says what it passed. */
+function land({ github, pull, kind, ran }) {
   github.put(`/pulls/${pull.number}/merge`, { merge_method: kind.merge, sha: pull.headSha, commit_title: `${pull.title} (#${pull.number})`, commit_message: pull.body });
   const closed = closeLinkedIssues(github, pull);
   return `PR ${pull.number} passed the gate (${ran}) and merged into ${pull.base} by ${kind.merge}. Closed: ${closed.map((number) => `#${number}`).join(', ') || 'nothing'}.`;
+}
+
+export function gatePull({ cwd, github, number, merge = false, speed }) {
+  const policy = loadPolicy(cwd);
+  const { pull, kind, checks, ci, ranInCI } = vet({ github, policy, number, merge, speed });
+  if (pull.merged) return `PR ${pull.number} has already merged.`;
+  const ranHere = checkMerged({ cwd, policy, pull, checks, ranInCI, merge });
+  const local = !ranHere ? `nothing here, because ${quoted(policy.checksInCI)} ran the checks on this commit` : quoted(checks) || 'no local checks';
+  const ran = `${local}; ${onGitHub(ci)}`;
+  return merge ? land({ github, pull, kind, ran }) : `PR ${pull.number} passes the gate (${ran}).`;
+}
+
+/** Right after one merge GitHub can refuse the next for a moment, while it works out what the branch now holds. */
+function landSoon(job) {
+  for (let left = 3; ; left -= 1) {
+    try {
+      return land(job);
+    } catch (error) {
+      if (error.status !== 405 || left === 0) throw error;
+      pause(2);
+    }
+  }
+}
+
+/**
+ * Gates several PRs into one branch as a single result, so that the checks run once for all of them and
+ * not once for each. They are squashed one onto another in a worktree, as GitHub will do it. One that
+ * isn't ready, or conflicts with those before it, is left out for the gate to judge alone.
+ *
+ * Returns what merged. `failed` is set when the checks failed, which says that one of them is at fault
+ * and not which; `drifted`, when the branch ends up holding something else than what was checked.
+ */
+export function gateTogether({ cwd, github, numbers, branch, speed }) {
+  const policy = loadPolicy(cwd);
+  const git = gitIn(cwd);
+  const ready = numbers.flatMap((number) => {
+    try {
+      const job = vet({ github, policy, number, merge: true, speed });
+      return job.pull.merged || !job.pull.sameRepo ? [] : [{ ...job, head: headOf(git, job.pull) }];
+    } catch (error) {
+      if (error instanceof KitError) return [];
+      throw error;
+    }
+  });
+  if (ready.length < 2) return { merged: [] };
+
+  return inWorktree(git, fetched(git, branch), (worktree, inside) => {
+    const jobs = ready.filter(({ head, pull }) => {
+      if (inside.ok(...AS_KIT, 'merge', '-q', '--squash', head)) {
+        inside(...AS_KIT, 'commit', '-q', '--allow-empty', '--no-verify', '-m', `PR ${pull.number}`);
+        return true;
+      }
+      inside('reset', '-q', '--hard');
+      return false;
+    });
+    if (jobs.length < 2) return { merged: [] };
+    const all = jobs.map(({ pull }) => `#${pull.number}`).join(', ');
+    const checks = [...new Set(jobs.flatMap((job) => job.checks))];
+    const failed = runChecks([...policy.setup, ...checks], worktree).find((result) => !result.ok);
+    if (failed) return { merged: [], failed: `${all}: \`${failed.command}\` failed on all of them merged together` };
+
+    const tested = inside('rev-parse', 'HEAD^{tree}');
+    const merged = [];
+    for (const job of jobs) {
+      try {
+        merged.push(landSoon({ github, ...job, ran: `${quoted(checks) || 'no local checks'}, once for ${all}; ${onGitHub(job.ci)}` }));
+      } catch (error) {
+        if (error instanceof KitError) break; // The gate meets it again alone, and says why.
+        throw error;
+      }
+    }
+    const now = git.ok('fetch', '-q', 'origin', branch) && git.try('rev-parse', 'FETCH_HEAD^{tree}');
+    return { merged, drifted: now !== tested };
+  });
+}
+
+/** How many merged PRs to look back over for a check that failed since. */
+const LOOK_BACK = 30;
+
+/**
+ * GitHub checks that failed on PRs after they merged. A later PR settles one by passing the same check
+ * with that merge in its branch; one built beside it says nothing of it. A check that was cancelled
+ * judged nothing.
+ */
+export function lateFailures(github, mergedPulls) {
+  const found = [];
+  const later = [];
+  for (const pull of mergedPulls.toSorted((a, b) => b.merged_at.localeCompare(a.merged_at)).slice(0, LOOK_BACK)) {
+    const runs = [
+      ...currentRuns(github, pull.head.sha),
+      ...github.get(`/commits/${pull.head.sha}/status`).statuses.map(({ context, state, target_url }) => ({ name: context, conclusion: state, html_url: target_url ?? '' })),
+    ];
+    const holdsIt = ({ sha }) => ['ahead', 'identical'].includes(github.get(`/compare/${pull.merge_commit_sha}...${sha}`).status);
+    for (const run of runs.filter(({ conclusion }) => ['failure', 'timed_out', 'error'].includes(conclusion))) {
+      if (!later.some((other) => other.passed.includes(run.name) && holdsIt(other))) found.push(`PR #${pull.number} merged before ${run.name}: ${run.conclusion} ${run.html_url}`);
+    }
+    later.push({ sha: pull.head.sha, passed: runs.filter(({ conclusion }) => conclusion === 'success').map(({ name }) => name) });
+  }
+  return found;
 }

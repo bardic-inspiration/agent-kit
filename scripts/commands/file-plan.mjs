@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { KitError } from '../lib/errors.mjs';
 import { flowBlock, flowText, lateReviews, MAX_FIRST_READS, resolveFlow, withFlow, withIssueNumbers } from '../lib/flow.mjs';
 import { connect } from '../lib/github.mjs';
-import { flatten, parseFlow, planProblems, readPlan, reviewLevel, withNumbers } from '../lib/plan-files.mjs';
+import { buildSpeed, flatten, parseFlow, planProblems, readPlan, reviewLevel, withNumbers } from '../lib/plan-files.mjs';
 import { loadPolicy } from '../lib/policy.mjs';
 import { permalinks } from '../lib/permalinks.mjs';
 import { blockers, dependencies, SUB_ISSUE_LIMIT, subIssues } from '../lib/plan-issue.mjs';
@@ -75,6 +75,7 @@ export function filePlan({ cwd, args, options, github }) {
   const plan = readPlan(folder);
   const problems = planProblems(plan);
   const level = reviewLevel(plan.body, 'plan.md', loadPolicy(cwd).reviewLevel);
+  buildSpeed(plan.body, 'plan.md'); // Only to refuse one it doesn't know while that is cheap to put right.
   if (!plan.title && !options.plan) problems.push('There is no plan.md: write one, or pass --plan <existing issue>.');
   if (plan.flow && options.plan) problems.push("An existing plan's flow is in its issue: add the new sessions there, and leave flow.json out.");
   const drafts = flatten(plan).filter((node) => node.title);

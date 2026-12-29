@@ -11,6 +11,7 @@ import { basename, join } from 'node:path';
 import { KitError } from './errors.mjs';
 import { ownLines } from './description.mjs';
 import { DEFAULT_LEVEL, flowProblems, LEVELS } from './flow.mjs';
+import { DEFAULT_SPEED, SPEEDS } from './speed.mjs';
 
 const byName = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 // Not preceded by a path, so a link such as docs/x.md#api is left alone.
@@ -23,13 +24,16 @@ function readDraft(path, key) {
   return { key, title, body: rest.join('\n').trim(), children: [] };
 }
 
-/** The review level a plan sets for all of it, in a line such as "Review level: light", or else the repo's. `where` names the plan in the error. */
-export function reviewLevel(body, where, otherwise = DEFAULT_LEVEL) {
-  const word = /^[ \t>*_`-]*review level[*_]*:[ \t*_`]*([\w-]+)/im.exec(ownLines(body ?? ''))?.[1];
+/** What a plan sets for all of it, in a line such as "Review level: light", or else what the repo has. `where` names the plan in the error. */
+function setting(body, label, allowed, where, otherwise, end = '') {
+  const word = new RegExp(`^[ \\t>*_\`-]*${label}[*_]*:[ \\t*_\`]*([\\w-]+)${end}`, 'im').exec(ownLines(body ?? ''))?.[1];
   if (word === undefined) return otherwise;
-  if (!Object.hasOwn(LEVELS, word.toLowerCase())) throw new KitError(`${where} has review level "${word}"; use one of ${Object.keys(LEVELS).join(', ')}.`);
+  if (!allowed.includes(word.toLowerCase())) throw new KitError(`${where} has ${label} "${word}"; use one of ${allowed.join(', ')}.`);
   return word.toLowerCase();
 }
+export const reviewLevel = (body, where, otherwise = DEFAULT_LEVEL) => setting(body, 'review level', Object.keys(LEVELS), where, otherwise);
+/** The word has to end its line, because a plan can say other things of how fast something builds. */
+export const buildSpeed = (body, where, otherwise = DEFAULT_SPEED) => setting(body, 'build speed', Object.keys(SPEEDS), where, otherwise, '[*_`.]*[ \\t]*$');
 
 /** A flow from its text, once it holds. `where` names it in the error. */
 export function parseFlow(text, where, options) {

@@ -6,6 +6,7 @@ import { basename, dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { DEFAULT_LEVEL, EFFORTS, LEVELS, MAX_REVISE, TYPES } from '../scripts/lib/flow.mjs';
 import { kindsTable, resolvePolicy } from '../scripts/lib/policy.mjs';
+import { DEFAULT_SPEED, SPEEDS } from '../scripts/lib/speed.mjs';
 import { KIT, tempFolder } from './helpers.mjs';
 
 const read = (path) => readFileSync(join(KIT, path), 'utf8');
@@ -162,6 +163,11 @@ it("a flow's types, agents and limits are the same in the code, the docs and the
   const { reviewLevel } = JSON.parse(read('docs/policy.schema.json')).properties;
   assert.deepEqual([reviewLevel.enum, reviewLevel.default], [Object.keys(LEVELS), DEFAULT_LEVEL]);
   assert.ok(read('docs/policy.md').includes(`| \`reviewLevel\` | \`${DEFAULT_LEVEL}\` |`));
+  const { buildSpeed } = JSON.parse(read('docs/policy.schema.json')).properties;
+  assert.deepEqual([buildSpeed.enum, buildSpeed.default], [Object.keys(SPEEDS), DEFAULT_SPEED]);
+  assert.ok(read('docs/policy.md').includes(`| \`buildSpeed\` | \`${DEFAULT_SPEED}\` |`));
+  const [header, , suits] = /<!-- speeds -->\n([\s\S]*?)\n<!-- \/speeds -->/.exec(read('docs/process.md'))[1].split('\n');
+  assert.deepEqual([header, suits], [`| | ${Object.keys(SPEEDS).map(code).join(' | ')} |`, `| Suits | ${Object.values(SPEEDS).map((speed) => speed.suits).join(' | ')} |`]);
   assert.equal(TYPES.review.effort, LEVELS[DEFAULT_LEVEL].effort);
   for (const level of Object.keys(LEVELS)) assert.ok(read('skills/review-build/SKILL.md').includes(`- **\`${level}\`:**`), level);
   const { type, effort, level, revise } = JSON.parse(read('docs/flow.schema.json')).properties.sessions.additionalProperties.properties;

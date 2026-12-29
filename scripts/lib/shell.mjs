@@ -16,6 +16,9 @@ export function gitIn(cwd) {
   return git;
 }
 
+/** Waits without giving up the thread, since everything here runs one step at a time. */
+export const pause = (seconds) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, seconds * 1000);
+
 const ANSI = /\u001b\[[0-9;]*[A-Za-z]/g;
 
 /** Runs one of the policy's commands through the platform's shell and keeps the end of its output. */

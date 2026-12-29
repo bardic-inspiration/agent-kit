@@ -17,6 +17,7 @@
 | `checksInCI` | none | Names of the GitHub checks that together run all of `checks`. Once they have passed on a commit that holds the base's tip, `kit gate` doesn't run `checks` again. It still runs `docsChecks` and a kind's own checks. Leave it out if CI runs only a sample. |
 | `generated` | none | Files that a command writes: their `paths`, and the `rebuild` command that writes them. See [Generated files](#generated-files). |
 | `reviewLevel` | `standard` | How hard builds are reviewed: `light`, `standard` or `thorough`. A plan can say otherwise. See [Review levels](process.md#review-levels). |
+| `buildSpeed` | `normal` | How builds trade tokens for time: `normal` or `fast`. A plan can say otherwise. See [Build speed](process.md#build-speed). |
 | `strictChecks` | `true` | Whether a branch must be up to date with `main` to merge. |
 | `budget` | `500000` | Upper limit for worker and reviewer context. Hand over earlier for smaller windows or early compaction. |
 | `orchestratorBudget` | `300000` | The same for an orchestrator, which reads its whole context again each time it wakes. |
